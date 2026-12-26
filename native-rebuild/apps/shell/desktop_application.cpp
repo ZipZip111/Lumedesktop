@@ -1,4 +1,5 @@
 #include "apps/shell/desktop_application.h"
+#include "platform/windows/dynamic_island/browser_media_session.h"
 #include "platform/windows/folia_runtime_download.h"
 #include "apps/shell/desktop_service_lifecycle.h"
 #include "platform/windows/text_util.h"
@@ -300,9 +301,34 @@ struct DesktopApplication::State {
         if(!dockCover)return std::nullopt;
         return NowPlaying{media->app,dockCover};
     }
+    // Browser transport is independent of blocking Windows media API calls.
+    std::optional<dynamic_island::Media> ExternalMediaSnapshot(){
+        if(!browserMedia&&!options.verification&&!exiting&&thread){
+            const auto uiThread=thread;
+            browserMedia=std::make_unique<platform::windows::BrowserMediaSession>(
+                [uiThread]{PostThreadMessageW(uiThread,lume::window_ids::ShellWakeMessage,0,0);});
+        }
+        auto web=browserMedia?browserMedia->Snapshot():std::nullopt;
+        auto native=systemMedia.Snapshot();
+        if(web&&(!native||web->playing))return web;
+        return native;
+    }
+    void ExternalMediaControl(dynamic_island::Action action,const std::string& id={}){
+        auto media=ExternalMediaSnapshot();
+        if(!media||(!id.empty()&&media->id!=id))return;
+        if(media->id.rfind("wnp:",0)==0&&browserMedia)browserMedia->Control(*media,action,!media->playing);
+        else systemMedia.Control(action);
+    }
     std::optional<dynamic_island::Media> RequestExternalPlaying(
         const dynamic_island::Media& media, bool playing) {
         if(exiting||!media.available)return std::nullopt;
+        if(media.id.rfind("wnp:",0)==0&&browserMedia){
+            const auto current=browserMedia->Snapshot();
+            if(!current||current->id!=media.id||current->session!=media.session)return std::nullopt;
+            browserMedia->Control(*current,dynamic_island::Action::Toggle,playing);
+            auto updated=*current;updated.playing=playing;
+            return updated;
+        }
         auto updated=systemMedia.SetPlaying(media.session,media.id,playing);
         if(!updated)return std::nullopt;
         externalLyrics.Apply(*updated);
@@ -326,12 +352,12 @@ struct DesktopApplication::State {
         };
         if(!options.verification) {
             value.externalMedia=[this]{
-                auto media=systemMedia.Snapshot();
-                if(media)externalLyrics.Apply(*media);
+                auto media=ExternalMediaSnapshot();
+                if(media&&media->id.rfind("wnp:",0)!=0)externalLyrics.Apply(*media);
                 else externalLyrics.Clear();
                 return media;
             };
-            value.externalControl=[this](dynamic_island::Action action){systemMedia.Control(action);};
+            value.externalControl=[this](dynamic_island::Action action){ExternalMediaControl(action);};
             value.externalRequestPlaying=[this](const dynamic_island::Media& media,bool playing){
                 return RequestExternalPlaying(media,playing);
             };
@@ -796,9 +822,9 @@ struct DesktopApplication::State {
     // What another player is playing, as the music widget's snapshot; nothing
     // while Lume has a track of its own or no other player is active.
     std::optional<music::MusicSnapshot> ExternalMusic(const music::MusicSnapshot& own){
-        if(own.current||options.verification||!MusicWidgetOnDesktop())return std::nullopt;
-        const auto media=systemMedia.Snapshot();
-        if(!media||!media->available||media->app.empty()||media->id.empty()||media->id.size()>128)return std::nullopt;
+        if(options.verification||!MusicWidgetOnDesktop()||(own.current&&own.playing))return std::nullopt;
+        const auto media=ExternalMediaSnapshot();
+        if(!media||!media->available||media->app.empty()||media->id.empty()||media->id.size()>128||(own.current&&!media->playing))return std::nullopt;
         music::Track track;
         track.id=media->id;track.title=Utf8(media->title);track.artist=Utf8(media->artist);track.artwork=media->artwork;
         track.duration=std::isfinite(media->duration)&&media->duration>0?media->duration:0;
@@ -819,22 +845,22 @@ struct DesktopApplication::State {
     inline static State* externalMusicOwner=nullptr;
     static void CALLBACK ExternalMusicTick(HWND,UINT,UINT_PTR,DWORD){
         auto* self=externalMusicOwner;
-        if(!self||self->exiting||self->appliedGameIdle||!self->MusicWidgetOnDesktop())return;
+        if(!self||self->exiting||!self->MusicWidgetOnDesktop())return;
         const auto own=self->BuiltInMusicEnabled()?self->music.Snapshot():music::MusicSnapshot{};
-        if(!own.current)self->FeedMusicWidgets(own);
+        if(!own.current||!own.playing)self->FeedMusicWidgets(own);
     }
     void MusicDesktopCommand(const ui::MusicPageCommand& command){
         if(command.session==kExternalMusicSession){
             if(exiting)return;
             // The widget shows another player: its buttons work that player.
             if(command.action==ui::MusicAction::Toggle){
-                const auto media=systemMedia.Snapshot();
+                const auto media=ExternalMediaSnapshot();
                 if(!media||!media->available||media->id!=command.id)return;
                 if(auto updated=RequestExternalPlaying(*media,!media->playing))
                     dynamicIsland.UpdateExternal(std::move(*updated));
             }
-            else if(command.action==ui::MusicAction::Previous)systemMedia.Control(dynamic_island::Action::Previous);
-            else if(command.action==ui::MusicAction::Next)systemMedia.Control(dynamic_island::Action::Next);
+            else if(command.action==ui::MusicAction::Previous)ExternalMediaControl(dynamic_island::Action::Previous,command.id);
+            else if(command.action==ui::MusicAction::Next)ExternalMediaControl(dynamic_island::Action::Next,command.id);
             return;
         }
         if(!BuiltInMusicEnabled())return;
@@ -1263,7 +1289,7 @@ struct DesktopApplication::State {
         DrainMaterialCapturePermission();
         DrainReport();
         if(!BuiltInMusicEnabled()) {
-            if(!appliedGameIdle)FeedMusicWidgets({});
+            if(MusicWidgetOnDesktop())FeedMusicWidgets({});
             return;
         }
         while(!musicCommands.empty()) {
@@ -1277,8 +1303,8 @@ struct DesktopApplication::State {
         if(const auto state=musicOnline.DrainNotification())Post(*state);
         musicLibraryCoordinator.Process(musicLibrary.Drain());
         const auto snapshot=music.Snapshot();
+        if(MusicWidgetOnDesktop())FeedMusicWidgets(snapshot);
         if(!appliedGameIdle) {
-            FeedMusicWidgets(snapshot);
             dynamicIsland.Update(islandMediaAdapter.Project(snapshot,dynamicIsland.Snapshot().enabled));
         }
         musicLibraryCoordinator.SaveQueue(snapshot);
@@ -1504,6 +1530,7 @@ struct DesktopApplication::State {
     RadialSession radial;
     DockSession dock;
     platform::windows::SystemMediaSession systemMedia;
+    std::unique_ptr<platform::windows::BrowserMediaSession> browserMedia;
     ExternalLyrics externalLyrics;
     std::string dockCoverKey;
     std::shared_ptr<const platform::windows::WidgetBitmap> dockCover;

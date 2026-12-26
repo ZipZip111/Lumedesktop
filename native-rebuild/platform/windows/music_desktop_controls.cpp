@@ -571,6 +571,7 @@ struct MusicDesktopControls::Impl {
                 (snapshot.current->artwork != currentTrack->artwork ||
                  snapshot.current->source != currentTrack->source));
         state = std::move(next);
+        if(changedTooltip&&window->Handle())SetWindowTextW(window->Handle(),(L"Lume Music: "+state.title).c_str());
         currentTrack = snapshot.current;
         if (changedTrack) {
             changedCover=true;
