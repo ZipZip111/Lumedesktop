@@ -26,3 +26,6 @@ cmake --build --preset windows-release --parallel 6
 
 Исходный проект: https://github.com/HloongDev/Lumedesktop. Предложение русской локализации: https://github.com/HloongDev/Lumedesktop/issues/207.
 
+## Установщик
+
+[Инструкция установки и сборки установщика](packaging/lume-ru-installer/README.md). [Релизы](https://github.com/ZipZip111/Lumedesktop/releases).
