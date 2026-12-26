@@ -14,6 +14,7 @@ filter_unconventional = false
 filter_commits = false
 tag_pattern = '^v1\.1\.7-ru\.[0-9]+$'
 commit_parsers = [
+  { message = '^docs\(changelog\)', skip = true },
   { message = "^feat", group = "Добавлено" },
   { message = "^fix", group = "Исправлено" },
   { message = "^perf", group = "Оптимизация" },
