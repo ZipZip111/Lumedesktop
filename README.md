@@ -1,3 +1,5 @@
+[Russian community fork / README in Russian](README-RU.md)
+
 # Lume Desktop
 
 这是 Lume Windows 桌面客户端（壁纸、桌面组件、任务栏、Dock、灵动岛、音乐等）的源码。
