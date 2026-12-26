@@ -53,7 +53,7 @@ export function compactTimeReadings(capturedAt){
   const dayNumber=Date.UTC(year,month,day)/86400000;
   const firstQuarter=Math.floor(month/3)*3;
   const date=(y,m,n=1)=>Date.UTC(y,m,n)/86400000;
-  const weekday=t(['周日','周一','周二','周三','周四','周五','周六'][d.getDay()],['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()]);
+  const weekday=t(['周日','周一','周二','周三','周四','周五','周六'][d.getDay()],["Вс","Пн","Вт","Ср","Чт","Пт","Сб"][d.getDay()]);
   const values=[
     [2,`${weekday} ${String(day).padStart(2,'0')}`], [3,`${month+1}/${day}`], [4,weekday],
     [5,`${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`],

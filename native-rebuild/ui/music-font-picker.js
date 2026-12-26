@@ -102,7 +102,7 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
     for(const font of matches) {
       const {imported}=font;
       if(hasImports && group!==imported) {
-        rows.push({heading:true,label:imported?'已导入字体':'系统字体',height:25.5});group=imported;
+        rows.push({heading:true,label:imported?"Импортный шрифт":"Системные шрифты",height:25.5});group=imported;
       }
       rows.push({...font,height:31});
     }
@@ -110,10 +110,10 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
     const window=document.createElement('div');window.style.position='relative';window.style.height=`${offsets.at(-1)}px`;
     list.replaceChildren(window);list.scrollTop=0;renderRows();
     const current=dialog.dataset.currentFont;
-    dialog.querySelector('[data-music-font-current]').textContent=`当前：${current?labelFor(current):'默认字体'}`;
+    dialog.querySelector('[data-music-font-current]').textContent=`В настоящее время:${current?labelFor(current):"Шрифты по умолчанию"}`;
     const status=dialog.querySelector('[data-music-font-status]');
     if(status.getAttribute('role')!=='alert')
-      status.textContent=matches.length?'':families.length?'没有找到匹配字体。':'没有读取到可用字体。';
+      status.textContent=matches.length?'':families.length?"Не найдено ни одного подходящего шрифта.":"Никаких шрифтов нет.";
   }
 
   async function open(trigger,currentFamily='') {
@@ -163,42 +163,12 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
     opened.setAttribute('role','dialog');
     opened.setAttribute('aria-busy','true');
     // Historical GlobalSettingsTab font picker spacing/type and index.css music-frosted-surface.
-    opened.innerHTML=`<style>
-      .MusicFontPicker { position: relative; z-index: 20; width: 100%; min-width: 0; padding: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(0,0,0,.2); color: rgba(255,255,255,.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); font: 10px/1.5 ui-sans-serif, system-ui, sans-serif; }
-      .MusicFontPicker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
-      .MusicFontPicker header > div { min-width: 0; }
-      .MusicFontPicker h2 { font-size: 12px; line-height: 16px; font-weight: 600; }
-      .MusicFontPicker .MusicIcon { width: 14px; height: 14px; }
-      .MusicFontPicker button { padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; }
-      .MusicFontPicker button:hover, .MusicFontPicker button[aria-pressed="true"] { background: rgba(255,255,255,.1); }
-      .MusicFontPicker [data-music-font-close] { flex-shrink: 0; padding: 4px; border-radius: 6px; color: rgba(255,255,255,.6); }
-      .MusicFontPicker [data-music-font-close]:hover { color: #fff; }
-      .MusicFontPicker [data-music-font-current] { margin-top: 4px; color: rgba(255,255,255,.45); font-size: 9px; overflow-wrap: anywhere; }
-      .MusicFontPicker label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; background: rgba(255,255,255,.05); color: rgba(255,255,255,.45); }
-      .MusicFontPicker input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: #fff; font-size: 10px; }
-      .MusicFontPicker input::placeholder { color: rgba(255,255,255,.35); }
-      .MusicFontPicker [data-music-font-status] { padding: 12px 0; color: rgba(255,255,255,.45); }
-      .MusicFontPicker [data-music-font-status]:empty { display: none; }
-      .MusicFontPicker[aria-busy="true"] [data-music-font-status] { padding: 20px 0; text-align: center; color: rgba(255,255,255,.55); }
-      .MusicFontPicker [role="alert"] { color: #fecaca; }
-      .MusicFontPicker [data-music-font-list] { max-height: 160px; overflow-y: auto; padding-right: 4px; }
-      .MusicFontPicker [data-music-font-list] h3 { margin: 8px 0 4px; padding: 0 10px; font-size: 9px; font-weight: 500; color: rgba(255,255,255,.45); }
-      .MusicFontPicker [data-music-font-family] { display: block; width: 100%; min-height: 31px; font-size: 10px; text-align: left; overflow-wrap: anywhere; }
-      .MusicFontPicker .MusicFontPickerActions { display: flex; gap: 8px; margin-top: 12px; }
-      .MusicFontPicker [data-music-font-upload] { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 8px 12px; background: #fff; color: #09090b; font-weight: 600; }
-      .MusicFontPicker [data-music-font-upload]:disabled { opacity: .5; cursor: default; }
-      .MusicFontPicker [data-music-font-upload-error] { color: #fecaca; padding-top: 8px; }
-      .MusicFontPicker [data-music-font-reset] { width: auto; flex-shrink: 0; border: 1px solid rgba(255,255,255,.1); padding: 8px 12px; font-size: 10px; text-align: center; color: rgba(255,255,255,.75); }
-    </style>
-    <header><div><h2>选择字体</h2><p data-music-font-current></p></div><button type="button" data-music-font-close aria-label="关闭字体选择" title="关闭字体选择">${MUSIC_ICONS.close}</button></header>
-    <label>${MUSIC_ICONS.search}<input type="search" data-music-font-search aria-label="搜索字体" placeholder="搜索字体" autocomplete="off" autofocus></label>
-    <p data-music-font-status role="status" aria-live="polite">正在读取字体</p>
-    <div data-music-font-list></div>
-    ${onUpload||currentFamily?`<div class="MusicFontPickerActions">
-      ${onUpload?`<button type="button" data-music-font-upload>${MUSIC_ICONS.upload}<span>上传字体</span></button>`:''}
-      ${currentFamily?'<button type="button" data-music-font-family="" data-music-font-reset>恢复默认</button>':''}
+    opened.innerHTML=`<style>\n      .MusicFontPicker { position: relative; z-index: 20; width: 100%; min-width: 0; padding: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 12px; background: rgba(0,0,0,.2); color: rgba(255,255,255,.92); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px); box-shadow: 0 20px 25px -5px rgb(0 0 0 / .1), 0 8px 10px -6px rgb(0 0 0 / .1); font: 10px/1.5 ui-sans-serif, system-ui, sans-serif; }\n      .MusicFontPicker header { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }\n      .MusicFontPicker header > div { min-width: 0; }\n      .MusicFontPicker h2 { font-size: 12px; line-height: 16px; font-weight: 600; }\n      .MusicFontPicker .MusicIcon { width: 14px; height: 14px; }\n      .MusicFontPicker button { padding: 8px 10px; border: 0; border-radius: 8px; background: transparent; color: inherit; }\n      .MusicFontPicker button:hover, .MusicFontPicker button[aria-pressed=\"true\"] { background: rgba(255,255,255,.1); }\n      .MusicFontPicker [data-music-font-close] { flex-shrink: 0; padding: 4px; border-radius: 6px; color: rgba(255,255,255,.6); }\n      .MusicFontPicker [data-music-font-close]:hover { color: #fff; }\n      .MusicFontPicker [data-music-font-current] { margin-top: 4px; color: rgba(255,255,255,.45); font-size: 9px; overflow-wrap: anywhere; }\n      .MusicFontPicker label { display: flex; align-items: center; gap: 8px; padding: 8px 10px; margin-bottom: 12px; border: 1px solid rgba(255,255,255,.1); border-radius: 8px; background: rgba(255,255,255,.05); color: rgba(255,255,255,.45); }\n      .MusicFontPicker input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; background: transparent; color: #fff; font-size: 10px; }\n      .MusicFontPicker input::placeholder { color: rgba(255,255,255,.35); }\n      .MusicFontPicker [data-music-font-status] { padding: 12px 0; color: rgba(255,255,255,.45); }\n      .MusicFontPicker [data-music-font-status]:empty { display: none; }\n      .MusicFontPicker[aria-busy=\"true\"] [data-music-font-status] { padding: 20px 0; text-align: center; color: rgba(255,255,255,.55); }\n      .MusicFontPicker [role=\"alert\"] { color: #fecaca; }\n      .MusicFontPicker [data-music-font-list] { max-height: 160px; overflow-y: auto; padding-right: 4px; }\n      .MusicFontPicker [data-music-font-list] h3 { margin: 8px 0 4px; padding: 0 10px; font-size: 9px; font-weight: 500; color: rgba(255,255,255,.45); }\n      .MusicFontPicker [data-music-font-family] { display: block; width: 100%; min-height: 31px; font-size: 10px; text-align: left; overflow-wrap: anywhere; }\n      .MusicFontPicker .MusicFontPickerActions { display: flex; gap: 8px; margin-top: 12px; }\n      .MusicFontPicker [data-music-font-upload] { display: flex; flex: 1; align-items: center; justify-content: center; gap: 8px; min-width: 0; padding: 8px 12px; background: #fff; color: #09090b; font-weight: 600; }\n      .MusicFontPicker [data-music-font-upload]:disabled { opacity: .5; cursor: default; }\n      .MusicFontPicker [data-music-font-upload-error] { color: #fecaca; padding-top: 8px; }\n      .MusicFontPicker [data-music-font-reset] { width: auto; flex-shrink: 0; border: 1px solid rgba(255,255,255,.1); padding: 8px 12px; font-size: 10px; text-align: center; color: rgba(255,255,255,.75); }\n    </style>\n    <header><div><h2>Выберите шрифт</h2><p data-music-font-current></p></div><button type=\"button\" data-music-font-close aria-label=\"Близкий выбор шрифта\" title=\"Близкий выбор шрифта\">${MUSIC_ICONS.close}</button></header>
+    <label>${MUSIC_ICONS.search}<input type=\"search\" data-music-font-search aria-label=\"Поиск шрифтов\" placeholder=\"Поиск шрифтов\" autocomplete=\"off\" autofocus></label>\n    <p data-music-font-status role=\"status\" aria-live=\"polite\">Чтение шрифтов</p>\n    <div data-music-font-list></div>\n    ${onUpload||currentFamily?`<div class="MusicFontPickerActions">
+      ${onUpload?`<button type="button" data-music-font-upload>${MUSIC_ICONS.upload}<span>Скачать Fonts</span></button>`:''}
+      ${currentFamily?"<button type=\"button\" data-music-font-family=\"\" data-music-font-reset>Восстановить дефолт</button>":''}
     </div>`:''}${onUpload?'<p data-music-font-upload-error role="alert" hidden></p>':''}`;
-    opened.querySelector('[data-music-font-current]').textContent=`当前：${currentFamily?labelFor(currentFamily):'默认字体'}`;
+    opened.querySelector('[data-music-font-current]').textContent=`В настоящее время:${currentFamily?labelFor(currentFamily):"Шрифты по умолчанию"}`;
     (trigger.closest('.MusicFontRow')||trigger).after(opened);
     trigger.setAttribute('aria-expanded','true');
     opened.querySelector('[data-music-font-list]').addEventListener('scroll',scheduleRows,{signal,passive:true});
@@ -219,7 +189,7 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
       if(!button || button.disabled)return;
       const error=opened.querySelector('[data-music-font-upload-error]');
       error.hidden=true;button.disabled=true;
-      button.querySelector('span').textContent='上传中';
+      button.querySelector('span').textContent="Загрузка";
       try {
         const family=await onUpload({signal});
         if(signal.aborted || dialog!==opened || !opened.isConnected || family===null)return;
@@ -231,9 +201,9 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
         opened.append(selection);selection.click();selection.remove();
       } catch {
         if(signal.aborted || dialog!==opened || !opened.isConnected)return;
-        error.textContent='上传字体失败，请检查字体文件。';error.hidden=false;
+        error.textContent="Не удалось загрузить шрифты. Проверьте файл шрифта.";error.hidden=false;
       } finally {
-        button.disabled=false;button.querySelector('span').textContent='上传字体';
+        button.disabled=false;button.querySelector('span').textContent="Скачать Fonts";
       }
     });
     opened.scrollIntoView({block:'nearest'});
@@ -244,7 +214,7 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
         const window=document.defaultView;
         if(!queryFonts && typeof window.queryLocalFonts!=='function') {
           opened.querySelector('[data-music-font-status]').setAttribute('role','alert');
-          opened.querySelector('[data-music-font-status]').textContent='当前环境无法读取本机字体。';
+          opened.querySelector('[data-music-font-status]').textContent="Текущая среда не позволяет прочитать шрифт машины.";
           return;
         }
         const fonts=await (queryFonts?queryFonts({signal}):window.queryLocalFonts());
@@ -260,7 +230,7 @@ export function createMusicFontPicker(root,{queryFonts,onUpload,getFontLabel}={}
       if(dialog!==opened || !opened.isConnected)return;
       const status=opened.querySelector('[data-music-font-status]');
       status.setAttribute('role','alert');
-      status.textContent='读取本机字体失败，请检查权限。';
+      status.textContent="Чтение шрифта провалилось, проверьте разрешения.";
     } finally {
       opened.setAttribute('aria-busy','false');
     }

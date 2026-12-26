@@ -9,7 +9,7 @@ export function widgetSizePercent(width,defaultWidth){
 }
 export function settingsWidgetSize(id,width,defaultWidth,disabled,scope,min=50){
   const value=Math.max(min,widgetSizePercent(width,defaultWidth));
-  return settingsRange(id,t('大小','Size'),value,min,300,'%',disabled,scope,'scale');
+  return settingsRange(id,t('大小',"Размер"),value,min,300,'%',disabled,scope,'scale');
 }
 export function syncWidgetSize(root,id,width,defaultWidth,disabled,min=50){
   const value=Math.max(min,widgetSizePercent(width,defaultWidth));

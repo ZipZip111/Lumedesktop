@@ -254,7 +254,7 @@ void NativeCalendarWindow::ShowMenu(POINT position) {
     const auto selection=preferences_.MaterialChoice();
     const auto command=LumeWidgetMenu::ShowActions(owner,position,false,false,false,false,
         selection==calendar::Material::FrostedGlass,true,preferences_.locked,true,
-        static_cast<int>(preferences_.theme),selection==calendar::Material::Solid,L"新建日历",
+        static_cast<int>(preferences_.theme),selection==calendar::Material::Solid,L"Новый календарь",
         selection==calendar::Material::None,true,true,selection==calendar::Material::Acrylic);
     if(!*alive)return;
     menuOpen_=false;if(window_!=owner||!IsWindow(owner))return;

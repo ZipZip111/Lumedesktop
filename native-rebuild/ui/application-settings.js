@@ -69,62 +69,62 @@ const text={
     diagnosticClearConfirm:'确定清除问题记录和运行事件吗？',
   },
   en:{
-    settings:'Settings',categories:'Settings categories',back:'Back',general:'General',performance:'Performance',user:'User settings',autostart:'Startup',updateReminders:'Update reminders',diagnostics:'Diagnostics & maintenance',support:'Report a problem',about:'About',agreement:'User agreement',
-    supportDescription:'If a component does not show, materials stop working, the taskbar misbehaves, the wallpaper stutters or Lume crashes, create a diagnostic report and send it to us so the cause can be found directly.',
-    supportPrivacy:'The report contains system and graphics information, component states, runtime logs and crash records. It never includes passwords, sign-in credentials or your location. It is saved on your desktop and you decide who receives it.',
-    supportCreate:'Create diagnostic report',supportLogs:'Open log folder',supportWorking:'Creating the diagnostic report…',
-    supportCopy:'Copy diagnostic info',supportCopying:'Collecting diagnostic info…',supportCopied:'Diagnostic info copied. Paste it into a comment or chat.',
-    supportChecks:'Startup self-check',supportChecking:'Checking…',supportCheckOk:'OK',supportCheckProblem:'Problem',supportCheckUnknown:'Unknown',supportFix:'Suggestion: ',
-    supportHelp:'For solutions, see',supportDocument:'Official bug troubleshooting guide',
-    supportDone:'Saved to your desktop: {file}. Please send this file to us.',supportFailed:'Could not create the report: {error}',supportUnavailable:'The diagnostic report is not available right now.',
-    language:'Language',languageDescription:'Choose the display language for Lume.',
-    interfaceScale:'Interface scale',interfaceScaleRatio:'Scale',
-    interfaceScaleDescription:'Scale the manager window, text and controls together. Default: 75%.',
-    pauseWhenFullscreen:'When another app is fullscreen',pauseWhenFocused:'When another app is in focus',pauseOnBattery:'When running on battery',
-    pauseInPowerSaver:'When Windows Energy Saver is on',pauseInRemoteDesktop:'When using Remote Desktop',resumeAfterLock:'Resume wallpaper after unlocking',
-    displayPausePolicy:'Pause scope',pauseAlgorithm:'Pause algorithm',pause:'Pause wallpaper',ignore:'Keep playing',
-    perDisplay:'Handle each display separately',allDisplays:'Pause all displays when any display triggers',
-    algorithmForeground:'Foreground app',algorithmAll:'All apps',algorithmGrid:'Grid',
-    performanceDescription:'Choose how dynamic wallpapers respond to fullscreen apps, system power state and multiple displays.',
-    autostartLabel:'Start Lume with Windows',
-    dataFolder:'User data folder',dataFolderDescription:'After changing the folder, fully quit and restart Lume to move your settings, tasks and related data.',
-    dataFolderPending:'Once you fully quit and restart Lume, your settings, tasks and related data will move to: {path}',
-    dataFolderCancel:'Select the current folder again to cancel the move.',
-    'data-directory-invalid':'Choose a valid folder other than a drive root, a parent of the current folder or a folder inside it.',
-    'data-directory-unwritable':'Lume cannot write to this folder. Choose a folder with write access.',
-    'data-directory-unavailable':'Your configured data folder is temporarily unavailable. Lume is using a fallback folder for this session. Check the original drive, then fully quit and restart Lume.',
-    'data-directory-conflict':'The destination already contains data with the same name. Choose an empty folder.',
-    'data-directory-save':'Could not save the folder change. Please try again.',
-    'data-move':'The move failed. Lume is still using the original folder. Please choose a folder again.',
-    wallpaperFolder:'Wallpaper folder',wallpaperFolderDescription:'After you restart Lume, new wallpapers will download here. Existing wallpapers will stay where they are.',
-    changeFolder:'Change…',
-    autostartDescription:'Start Lume automatically when you sign in to Windows.',version:'Version',checkUpdate:'Check for updates',
-    downloadUpdate:'Download and install',installUpdate:'Install now',loading:'Loading settings...',saving:'Saving...',
-    checking:'Checking for updates...',current:'You are up to date',available:'A compatible update is available',
-    incompatible:'This update is incompatible and cannot be installed directly.',downloading:'Downloading update',
-    ready:'Update downloaded and ready to install',installing:'Starting the installer...',error:'The update failed. Please try again.',
-    save:'Could not save. Your previous settings have been restored.',network:'Network connection failed. Please try again.',
-    startupError:'Could not save the startup setting. Please try again.',unavailable:'The host is disconnected. Settings were not saved.',
-    unsupported:'This operation is currently unavailable.',failure:'The operation failed. Please try again.',
-    readError:'Could not read the settings. Please try again.',balancedError:'Could not apply the wallpaper playback policy.',
-    balancedRollback:'Could not restore the wallpaper playback policy.',performanceError:'Could not apply the performance settings.',
-    performanceRollback:'Could not restore the performance settings.',startupRollback:'Could not restore the startup setting.',
-    startupConflict:'A startup entry belongs to another installation or is unrecognized. It has not been changed.',
-    updateDisabled:'Downloading and installing updates is not supported in this version.',
-    updateInvalid:'Update verification failed. The update cannot be installed.',updateTimeout:'The update check timed out. Please try again.',
-    updateCancelled:'Update check cancelled.',
-    diagnosticDescription:'Lume records module health and error states automatically. Add a note only if you want, then copy or export the redacted summary.',
-    diagnosticPrivacy:'Runtime summaries are stored locally. You choose whether to share an export; nothing is uploaded automatically. Window and runtime state cannot prove every pixel is rendered correctly.',
-    diagnosticSummary:'Additional description (optional)',diagnosticSummaryPlaceholder:'Add what you saw if you want to provide more context',
-    diagnosticCopy:'Copy diagnostic summary',diagnosticExport:'Export diagnostic package',
-    diagnosticClear:'Clear local records',diagnosticEvents:'{count} runtime events recorded',diagnosticNative:'Native diagnostics: {status}',
-    diagnosticMismatch:'{count} effect mismatches detected',diagnosticFault:'{count} native faults detected',
-    diagnosticNativeReady:'Recording normally',diagnosticNativeMemory:'Current process only',diagnosticNativeUnavailable:'Unavailable',diagnosticNativeFailed:'Local recording failed',
-    diagnosticMismatchDetail:'{component}: expected {expected}, observed {actual}{reason}',
-    diagnosticFaultDetail:'{component}: {code}{message}{count}',diagnosticReason:' ({reason})',diagnosticFaultMessage:' ({message})',diagnosticRepeat:'; repeated {count} times',
-    diagnosticCopied:'Diagnostic summary copied. You can send it to the developer or AI.',
-    diagnosticExported:'Diagnostic package exported.',diagnosticCleared:'Local diagnostic records cleared.',
-    diagnosticClearFailed:'Native records could not be cleared. Try again later.',diagnosticClearConfirm:'Clear the issue note and runtime events?',
+    settings:"Настройки",categories:"Категории настроек",back:"Назад",general:"Общие",performance:"Производительность",user:"Настройки пользователя",autostart:"Автозапуск",updateReminders:"Напоминания об обновлениях",diagnostics:"Диагностика и обслуживание",support:"Сообщить о проблеме",about:"О программе",agreement:"Пользовательское соглашение",
+    supportDescription:"Если виджет не отображается, материалы перестали работать, панель задач ведёт себя необычно, обои тормозят или Lume завершает работу со сбоем, создайте диагностический отчёт.",
+    supportPrivacy:"Отчёт содержит сведения о системе и видеокарте, состоянии компонентов, журналы и записи сбоев. Пароли, данные входа и местоположение не включаются. Отчёт сохраняется на рабочем столе, и вы решаете, кому его отправить.",
+    supportCreate:"Создать диагностический отчёт",supportLogs:"Открыть папку журналов",supportWorking:"Создание диагностического отчёта…",
+    supportCopy:"Копировать диагностическую информацию",supportCopying:"Сбор диагностической информации…",supportCopied:"Диагностическая информация скопирована. Вставьте её в комментарий или чат.",
+    supportChecks:"Самопроверка при запуске",supportChecking:"Проверка…",supportCheckOk:'OK',supportCheckProblem:"Проблема",supportCheckUnknown:"Неизвестно",supportFix:"Рекомендация: ",
+    supportHelp:"Инструкции см.",supportDocument:"Официальное руководство по устранению неполадок",
+    supportDone:"Сохранено на рабочем столе: {file}. Отправьте нам этот файл.",supportFailed:"Не удалось создать отчёт: {error}",supportUnavailable:"Диагностический отчёт пока недоступен.",
+    language:"Язык",languageDescription:"Выберите язык интерфейса Lume.",
+    interfaceScale:"Масштаб интерфейса",interfaceScaleRatio:"Масштаб",
+    interfaceScaleDescription:"Пропорционально изменяет размер окна, текста и элементов управления. По умолчанию 75%.",
+    pauseWhenFullscreen:"Когда другое приложение открыто на весь экран",pauseWhenFocused:"Когда другое приложение активно",pauseOnBattery:"При работе от батареи",
+    pauseInPowerSaver:"Когда включён режим экономии энергии Windows",pauseInRemoteDesktop:"При использовании удалённого рабочего стола",resumeAfterLock:"Возобновлять обои после разблокировки",
+    displayPausePolicy:"Область приостановки",pauseAlgorithm:"Алгоритм приостановки",pause:"Приостановить обои",ignore:"Продолжить воспроизведение",
+    perDisplay:"Учитывать каждый экран отдельно",allDisplays:"Приостановить на всех экранах, если условие выполнено на одном",
+    algorithmForeground:"Активное приложение",algorithmAll:"Все приложения",algorithmGrid:"Сетка",
+    performanceDescription:"Выберите, как живые обои реагируют на полноэкранные приложения, питание системы и разные экраны.",
+    autostartLabel:"Запускать Lume вместе с Windows",
+    dataFolder:"Папка данных пользователя",dataFolderDescription:"После изменения папки полностью выйдите из Lume и запустите его снова, чтобы перенести настройки, задачи и другие данные.",
+    dataFolderPending:"После полного выхода из Lume и повторного запуска настройки, задачи и другие данные будут перенесены в: {path}",
+    dataFolderCancel:"Чтобы отменить перенос, снова выберите текущую папку.",
+    'data-directory-invalid':"Выберите допустимую папку: не корень диска, не родительскую папку и не вложенную папку текущей.",
+    'data-directory-unwritable':"Lume не может записывать данные в эту папку. Выберите папку с правами на запись.",
+    'data-directory-unavailable':"Настроенная папка данных временно недоступна. В этом сеансе Lume использует резервную папку. Проверьте исходный диск, затем полностью выйдите и перезапустите Lume.",
+    'data-directory-conflict':"В папке назначения уже есть одноимённые данные. Выберите пустую папку.",
+    'data-directory-save':"Не удалось сохранить изменение папки. Повторите попытку.",
+    'data-move':"Не удалось перенести данные. Lume продолжает использовать прежнюю папку. Выберите папку снова.",
+    wallpaperFolder:"Папка обоев",wallpaperFolderDescription:"После перезапуска Lume новые обои будут загружаться сюда. Существующие обои останутся на прежнем месте.",
+    changeFolder:"Изменить…",
+    autostartDescription:"Автоматически запускать Lume при входе в Windows.",version:"Версия",checkUpdate:"Проверить обновления",
+    downloadUpdate:"Скачать и установить",installUpdate:"Установить сейчас",loading:"Загрузка настроек…",saving:"Сохранение…",
+    checking:"Проверка обновлений…",current:"Установлена последняя версия",available:"Доступно совместимое обновление",
+    incompatible:"Это обновление несовместимо и не может быть установлено напрямую.",downloading:"Загрузка обновления",
+    ready:"Обновление загружено и готово к установке",installing:"Запуск установщика…",error:"Не удалось обновить. Повторите попытку.",
+    save:"Не удалось сохранить. Предыдущие настройки восстановлены.",network:"Сетевая связь не работает, попробуйте еще раз.",
+    startupError:"Не удалось сохранить настройку автозапуска. Повторите попытку.",unavailable:"Связь с приложением потеряна. Настройки не сохранены.",
+    unsupported:"Эта операция сейчас недоступна.",failure:"Операция завершилась ошибкой. Повторите попытку.",
+    readError:"Не удалось прочитать настройки. Повторите попытку.",balancedError:"Не удалось применить правила воспроизведения обоев.",
+    balancedRollback:"Не удалось восстановить правила воспроизведения обоев.",performanceError:"Не удалось применить настройки производительности.",
+    performanceRollback:"Не удалось восстановить настройки производительности.",startupRollback:"Не удалось восстановить настройку автозапуска.",
+    startupConflict:"Запись автозапуска принадлежит другой установке или не распознана. Она не изменена.",
+    updateDisabled:"В этой версии загрузка и установка обновлений не поддерживаются.",
+    updateInvalid:"Не удалось проверить обновление. Его нельзя установить.",updateTimeout:"Истекло время проверки обновлений. Повторите попытку.",
+    updateCancelled:"Проверка обновлений отменена.",
+    diagnosticDescription:"Lume автоматически регистрирует состояние модулей и ошибки. При желании добавьте заметку, затем скопируйте или экспортируйте обезличенный отчёт.",
+    diagnosticPrivacy:"Сводки хранятся локально. Вы решаете, кому предоставить экспорт: ничего не отправляется автоматически. Состояние окна и приложения не гарантирует идеальное отображение каждого пикселя.",
+    diagnosticSummary:"Дополнительное описание (необязательно)",diagnosticSummaryPlaceholder:"Опишите, что вы увидели, если хотите уточнить проблему",
+    diagnosticCopy:"Копировать сводку диагностики",diagnosticExport:"Экспортировать диагностический пакет",
+    diagnosticClear:"Очистить локальные записи",diagnosticEvents:"Записано событий: {count}",diagnosticNative:"Нативная диагностика: {status}",
+    diagnosticMismatch:"Обнаружено несоответствий эффектов: {count}",diagnosticFault:"Обнаружено нативных сбоев: {count}",
+    diagnosticNativeReady:"Запись работает нормально",diagnosticNativeMemory:"Только текущий процесс",diagnosticNativeUnavailable:"Недоступно",diagnosticNativeFailed:"Не удалось записать локально",
+    diagnosticMismatchDetail:"{component}: ожидалось {expected}, фактически {actual}{reason}",
+    diagnosticFaultDetail:'{component}: {code}{message}{count}',diagnosticReason:' ({reason})',diagnosticFaultMessage:' ({message})',diagnosticRepeat:"; повторов: {count}",
+    diagnosticCopied:"Сводка диагностики скопирована. Её можно отправить разработчику.",
+    diagnosticExported:"Диагностический пакет экспортирован.",diagnosticCleared:"Локальные записи диагностики очищены.",
+    diagnosticClearFailed:"Не удалось очистить нативные записи. Повторите позже.",diagnosticClearConfirm:"Очистить описание проблемы и записи событий?",
   },
 };
 text['zh-TW']=Object.fromEntries(Object.entries(text['zh-CN']).map(([key,value])=>[
@@ -179,14 +179,14 @@ export function mountApplicationSettings(host,{bridge,onBack=()=>{},onLanguage=(
     <section class="application-settings__content"><h2 data-settings-heading></h2>
     <div class="application-settings__body"><div class="application-settings__panel" data-settings-panel="general">
     <div class="application-settings__fields"><label class="application-settings__field"><span class="application-settings__label" data-settings-text="language"></span>
-    <select data-setting="language"><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文</option><option value="en">English</option></select></label>
+    <select data-setting="language"><option value="en">Русский</option></select></label>
     <div class="application-settings__field"><label class="application-settings__switch-row"><span class="application-settings__label" data-settings-text="autostartLabel"></span>
     <input type="checkbox" role="switch" data-setting="autostart"></label></div>
     <div class="application-settings__field"><label class="application-settings__switch-row"><span class="application-settings__label" data-settings-text="updateReminders"></span>
     <input type="checkbox" role="switch" data-setting="updateReminders"></label></div>
     <div class="application-settings__field" data-interface-scale-control>
     <div class="application-settings__label" data-settings-text="interfaceScale"></div>
-    ${settingsRange('application-interface-scale','缩放比例',75,50,75,'%',true,'app-settings','interfaceScale')}</div>
+    ${settingsRange('application-interface-scale',"Масштаб",75,50,75,'%',true,'app-settings','interfaceScale')}</div>
     <div class="application-settings__field"><div class="application-settings__label" data-settings-text="dataFolder"></div>
     <div class="application-settings__path-row"><code class="application-settings__path" data-settings-path="data">—</code>
     <button type="button" class="application-settings__path-button" data-settings-action="chooseDataDirectory" data-settings-text="changeFolder"></button></div>
@@ -251,10 +251,10 @@ export function mountApplicationSettings(host,{bridge,onBack=()=>{},onLanguage=(
   host.replaceChildren(root);
   const $=selector=>root.querySelector(selector),panels=[...root.querySelectorAll('[data-settings-panel]')];
   const account=mountAccount($('[data-account-host]'),{bridge,onBusyChange:onAccountBusyChange});
-  let state={revision:-1,language:'zh-CN',performanceSettings:{...defaultPerformanceSettings},autostart:true,updateReminders:true,busy:false,error:'',update:{status:'idle',version:'',progress:0}};
-  let confirmed={language:'zh-CN',performanceSettings:{...defaultPerformanceSettings},autostart:true,updateReminders:true,interfaceScale:75};
+  let state={revision:-1,language:'en',performanceSettings:{...defaultPerformanceSettings},autostart:false,updateReminders:false,busy:false,error:'',update:{status:'idle',version:'',progress:0}};
+  let confirmed={language:'en',performanceSettings:{...defaultPerformanceSettings},autostart:false,updateReminders:false,interfaceScale:75};
   let section='general',pending=null,localError='',localNotice='',disposed=false,requested=false,
-    displayLanguage='zh-CN',pendingDiagnosticClear=null;
+    displayLanguage='en',pendingDiagnosticClear=null;
   const scroll=new Map();
   // 脱离文档或 display:none 后浏览器会把 scrollTop 读成 0，不能用它覆盖离开前的位置。
   const captureScroll=()=>{
@@ -357,9 +357,9 @@ export function mountApplicationSettings(host,{bridge,onBack=()=>{},onLanguage=(
       const evidence=$('[data-diagnostic-evidence]');
       if(evidence) {
         evidence.replaceChildren();
-        const componentName=value=>({dock:'Dock',taskbar:language==='en'?'Taskbar':'任务栏',wallpaper:language==='en'?'Wallpaper':'壁纸',
-          icons:language==='en'?'Desktop icons':'桌面图标',organizer:language==='en'?'Organizer':'图标收纳',weather:language==='en'?'Weather':'天气',
-          calendar:language==='en'?'Calendar':'日历',performance:language==='en'?'Performance':'性能',almanac:language==='en'?'Almanac':'黄历'})[value] || value;
+        const componentName=value=>({dock:'Dock',taskbar:language==='en'?"Панель задач":'任务栏',wallpaper:language==='en'?"Обои":'壁纸',
+          icons:language==='en'?"Иконки рабочего стола":'桌面图标',organizer:language==='en'?"Органайзер":'图标收纳',weather:language==='en'?"Погода":'天气',
+          calendar:language==='en'?"Календарь":'日历',performance:language==='en'?"Производительность":'性能',almanac:language==='en'?"Лунный календарь":'黄历'})[value] || value;
         for(const mismatch of mismatches.slice(0,12)) {
           const row=doc.createElement('p');
           row.className='application-settings__diagnostics-evidence-item';

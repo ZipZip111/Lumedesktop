@@ -4,70 +4,70 @@ import {settingsRange,syncSettingsRange,settingsWidgetSize,syncWidgetSize} from 
 import {glassSettingsSection} from './glass-settings.js';
 import {t} from './localization.js';
 
-const materials=()=>[['liquid-glass',t('液态玻璃','Liquid glass')],['frosted-glass',t('磨砂玻璃','Frosted glass')],['acrylic',t('亚克力材质','Acrylic')],['none',t('无材质','No material')]];
+const materials=()=>[['liquid-glass',t('液态玻璃',"Жидкое стекло")],['frosted-glass',t('磨砂玻璃',"Матовое стекло")],['acrylic',t('亚克力材质',"Акрил")],['none',t('无材质',"Без материала")]];
 // 样式一 is a 400×190 strip by default, 样式二 a 190×190 square by default.
-export const pomodoroStyles=()=>[['1',t('样式一','Style 1')],['2',t('样式二','Style 2')]];
+export const pomodoroStyles=()=>[['1',t('样式一',"Стиль 1")],['2',t('样式二',"Стиль 2")]];
 const pomodoroDefaultWidth=style=>style==='2'?190:400;
-const ranges=[['focus',()=>t('专注时长','Focus'),1,120,()=>t(' 分钟',' min')],['shortBreak',()=>t('短休息','Short break'),1,60,()=>t(' 分钟',' min')],
-  ['longBreak',()=>t('长休息','Long break'),1,60,()=>t(' 分钟',' min')],['rounds',()=>t('长休息前的专注次数','Focus sessions before a long break'),2,8,()=>t(' 轮',' rounds')]];
-const phaseName=phase=>phase==='focus'?t('专注','Focus'):phase==='shortBreak'?t('短休息','Short break'):t('长休息','Long break');
+const ranges=[['focus',()=>t('专注时长',"Фокус"),1,120,()=>t(' 分钟'," мин")],['shortBreak',()=>t('短休息',"Короткий перерыв"),1,60,()=>t(' 分钟'," мин")],
+  ['longBreak',()=>t('长休息',"Долгий перерыв"),1,60,()=>t(' 分钟'," мин")],["циклов",()=>t('长休息前的专注次数',"Фокус-сессии перед длительным перерывом"),2,8,()=>t(' 轮'," циклов")]];
+const phaseName=phase=>phase==='focus'?t('专注',"Фокус"):phase==='shortBreak'?t('短休息',"Короткий перерыв"):t('长休息',"Долгий перерыв");
 // What the timer is doing now, for the page's status line.
 export function pomodoroSummary(p){
-  if(!p.enabled||!p.running)return t('开启组件后可以开始计时','Turn the widget on to start the timer');
+  if(!p.enabled||!p.running)return t('开启组件后可以开始计时',"Включите виджет, чтобы запустить таймер");
   const minutes=Math.max(1,Math.ceil((p.remaining??0)/60));
-  const state=p.timing?t(`剩余约 ${minutes} 分钟`,`about ${minutes} min left`):t('已暂停','paused');
-  return `${phaseName(p.phase)} · ${state} · ${t(`第 ${p.round} / ${p.rounds} 轮`,`round ${p.round} of ${p.rounds}`)} · ${t(`今日 ${p.completed} 个番茄`,`${p.completed} today`)}`;
+  const state=p.timing?t(`剩余约 ${minutes} 分钟`,`о ${minutes} Мин левый`):t('已暂停',"на паузе");
+  return `${phaseName(p.phase)} · ${state} · ${t(`第 ${p.round} / ${p.rounds} 轮`,`цикл ${p.round} из ${p.rounds}`)} · ${t(`今日 ${p.completed} 个番茄`,`${p.completed} сегодня`)}`;
 }
 export function pomodoroStatus(state){
   if(state.pomodoroStatus==='saving')return '';
-  if(state.pomodoroStatus==='loading')return t('正在读取设置...','Loading settings...');
-  if(state.pomodoroStatus==='unavailable')return t('桌面宿主未连接，番茄钟设置未保存','Desktop host disconnected. Timer settings were not saved.');
+  if(state.pomodoroStatus==='loading')return t('正在读取设置...',"Загрузка настроек…");
+  if(state.pomodoroStatus==='unavailable')return t('桌面宿主未连接，番茄钟设置未保存',"Настольный хост отключен, настройки таймера не сохранены.");
   if(state.pomodoroStatus==='error')return {
-    runtime:t('番茄钟启动失败，请检查安装文件','Could not start the tomato timer. Check the installation files.'),
-    layer:t('无法把番茄钟放到桌面层，可能有更高权限的覆盖窗口；请关闭后重试','Could not place the tomato timer on the desktop layer. A higher-privilege overlay may block it; close it and try again.'),
-    save:t('番茄钟设置保存失败，已恢复此前设置，请重试','Could not save timer settings. Previous settings restored. Please try again.'),
-    rollback:t('番茄钟恢复失败，请重新启用组件','Could not restore the tomato timer. Enable it again.'),
-  }[state.pomodoroError]||t('番茄钟配置读取失败，当前使用默认设置；尚未保存','Could not load timer settings. Using defaults; not yet saved.');
-  if(state.pomodoroLoadStatus==='recovered')return t('已从备份恢复番茄钟配置，尚未保存到主配置','Timer settings restored from backup; not yet saved to the main configuration.');
-  if(state.pomodoroMaterialStatus==='transparent-fallback')return t('当前使用兼容材质','Using a compatible material.');
+    runtime:t('番茄钟启动失败，请检查安装文件',"Не удалось запустить томатный таймер. Проверить установочные файлы."),
+    layer:t('无法把番茄钟放到桌面层，可能有更高权限的覆盖窗口；请关闭后重试',"Не удалось разместить томатный таймер на настольном слое. Наложение с более высокой привилегией может заблокировать его; закрыть и попробовать еще раз."),
+    save:t('番茄钟设置保存失败，已恢复此前设置，请重试',"Не удалось сохранить настройки таймера. Предыдущие настройки восстановлены. Пожалуйста, попробуйте еще раз."),
+    rollback:t('番茄钟恢复失败，请重新启用组件',"Не удалось восстановить томатный таймер, включить его снова."),
+  }[state.pomodoroError]||t('番茄钟配置读取失败，当前使用默认设置；尚未保存',"Не удалось загрузить настройки таймера. Использование по умолчанию; еще не сохранено.");
+  if(state.pomodoroLoadStatus==='recovered')return t('已从备份恢复番茄钟配置，尚未保存到主配置',"Настройки таймера восстановлены из резервного копирования; еще не сохранены в основной конфигурации.");
+  if(state.pomodoroMaterialStatus==='transparent-fallback')return t('当前使用兼容材质',"Используется совместимый материал.");
   return '';
 }
 export function pomodoroNotice(state,{previousStatus,hasInlineStatus=false}={}){
   if(hasInlineStatus)return null;
   if(['error','unavailable','recovered'].includes(state.pomodoroStatus))return pomodoroStatus(state);
-  if(state.pomodoroStatus==='saved'&&previousStatus==='saving')return t('番茄钟设置已应用并保存','Timer settings applied and saved');
+  if(state.pomodoroStatus==='saved'&&previousStatus==='saving')return t('番茄钟设置已应用并保存',"Настройки таймера применены и сохранены");
   return null;
 }
 const timerButton=(action,label,disabled)=>`<button type="button" class="settings-reset-button clock-position-button" data-action="${action}" ${disabled?'disabled':''}><span class="settings-reset-button__label">${h(label)}</span></button>`;
-const toggleLabel=p=>p.timing?t('暂停','Pause'):t('开始','Start');
+const toggleLabel=p=>p.timing?t('暂停',"Пауза"):t('开始',"Начинать");
 export function pomodoroPage(state,tab='settings'){
-  const description=t('在桌面用番茄工作法计时：专注一段，休息一段，几轮之后长休息。','A tomato timer on your desktop: focus, take a short break, and a long break after a few rounds.');
+  const description=t('在桌面用番茄工作法计时：专注一段，休息一段，几轮之后长休息。',"Таймер Помодоро на рабочем столе: сосредоточьтесь, сделайте короткий перерыв, а после нескольких сеансов — длинный.");
   const disabled=state.pomodoroStatus==='saving',p=state.pomodoro,idle=disabled||!p.running;
   const defaultWidth=pomodoroDefaultWidth(p.style||'1');
   const body=tab==='settings'?
     settingsGroup(
-      `<div class="setting-row"><label data-pomodoro-summary>${h(pomodoroSummary(p))}</label><div class="clock-position">${timerButton('pomodoro-timer-toggle',toggleLabel(p),idle)}${timerButton('pomodoro-timer-skip',t('跳过这一段','Skip'),idle)}${timerButton('pomodoro-timer-restart',t('全部重置','Reset all'),idle)}</div></div>`,
-      t('计时','Timer'))+
+      `<div class="setting-row"><label data-pomodoro-summary>${h(pomodoroSummary(p))}</label><div class="clock-position">${timerButton('pomodoro-timer-toggle',toggleLabel(p),idle)}${timerButton('pomodoro-timer-skip',t('跳过这一段',"Скип."),idle)}${timerButton('pomodoro-timer-restart',t('全部重置',"Перезагрузить все"),idle)}</div></div>`,
+      t('计时',"таймер"))+
     settingsGroup(ranges.map(([key,label,min,max,unit])=>
-      `<div class="setting-row">${settingsRange(`pomodoro-${key}`,label(),p[key],min,max,unit(),disabled,'pomodoro',key)}</div>`).join(''),t('时长','Lengths'))+
+      `<div class="setting-row">${settingsRange(`pomodoro-${key}`,label(),p[key],min,max,unit(),disabled,'pomodoro',key)}</div>`).join(''),t('时长',"Длина"))+
     settingsGroup(
-      `<div class="setting-row"><label>${t('自动开始下一段','Start the next phase automatically')}</label>${toggle(p.autoStart,t('自动开始下一段','Start the next phase automatically'),'pomodoro-autoStart',disabled)}</div>`+
-      `<div class="setting-row"><label>${t('结束时播放提示音','Play a sound when a phase ends')}</label>${toggle(p.sound,t('结束时播放提示音','Play a sound when a phase ends'),'pomodoro-sound',disabled)}</div>`,
-      t('行为','Behaviour'))+
+      `<div class="setting-row"><label>${t('自动开始下一段',"Начните следующий этап автоматически.")}</label>${toggle(p.autoStart,t('自动开始下一段',"Начните следующий этап автоматически."),'pomodoro-autoStart',disabled)}</div>`+
+      `<div class="setting-row"><label>${t('结束时播放提示音',"Играть звук, когда фаза заканчивается")}</label>${toggle(p.sound,t('结束时播放提示音',"Играть звук, когда фаза заканчивается"),'pomodoro-sound',disabled)}</div>`,
+      t('行为',"Поведение"))+
     settingsGroup(
-      `<div class="setting-row"><label for="pomodoro-style">${t('番茄钟样式','Style')}</label>${settingsSelect('pomodoro-style',t('番茄钟样式','Style'),p.style||'1',pomodoroStyles(),disabled)}</div>`+
+      `<div class="setting-row"><label for="pomodoro-style">${t('番茄钟样式',"Стиль")}</label>${settingsSelect('pomodoro-style',t('番茄钟样式',"Стиль"),p.style||'1',pomodoroStyles(),disabled)}</div>`+
       `<div class="setting-row">${settingsWidgetSize('pomodoro-size',p.width??defaultWidth,defaultWidth,disabled,'pomodoro')}</div>`+
-      settingsColor('pomodoro-color',t('组件颜色','Component color'),p.color,disabled)+
-      `<div class="setting-row"><label for="pomodoro-material">${t('材质设置','Material')}</label>${settingsSelect('pomodoro-material',t('材质设置','Material'),p.material,materials(),disabled)}</div>`,
-      t('外观','Appearance'))+
+      settingsColor('pomodoro-color',t('组件颜色',"Компонентный цвет"),p.color,disabled)+
+      `<div class="setting-row"><label for="pomodoro-material">${t('材质设置',"Материал")}</label>${settingsSelect('pomodoro-material',t('材质设置',"Материал"),p.material,materials(),disabled)}</div>`,
+      t('外观',"Внешний вид"))+
     glassSettingsSection('pomodoro')+
     settingsReset('pomodoro-reset',disabled):
-    `<div class="settings-details"><h3>${t('功能说明','About this widget')}</h3><p>${h(description)}</p>
-      <p>${t('组件上有按钮：开始或暂停、把这一段重新开始。「跳过这一段」和「全部重置」（回到第一轮并清零今天的番茄数）在本页的「计时」里。专注一段结束记一个番茄，跳过的不算。','The widget has buttons to start or pause and to start the phase again. Skip and Reset all (back to the first round, today’s count cleared) are under Timer on this page. A finished focus session counts as one tomato; a skipped one does not.')}</p>
-      <p>${t('样式一是长条，样式二是方形；切换形状时窗口会换成对应大小。文字默认白色，可在「组件颜色」中修改。','Style 1 is a strip, style 2 a square; the window takes the matching size when the shape changes. Text is white by default and set with Component color.')}</p>
-      <p>${t('计时只在组件显示时进行：关闭组件会暂停。重新启动 Lume 后，正在进行的一段会回到开头并暂停，今天完成的番茄数保留到当天结束。','The timer runs only while the widget is shown: closing it pauses. After Lume restarts, a phase under way goes back to its start, paused; today’s count is kept until the day ends.')}</p>
+    `<div class="settings-details"><h3>${t('功能说明',"О виджете")}</h3><p>${h(description)}</p>
+      <p>${t('组件上有按钮：开始或暂停、把这一段重新开始。「跳过这一段」和「全部重置」（回到第一轮并清零今天的番茄数）在本页的「计时」里。专注一段结束记一个番茄，跳过的不算。',"Виджет имеет кнопки, чтобы начать или приостановить и начать фазу снова. Пропустить и сбросить все (назад к первому раунду, сегодняшний счет очищен) находятся под Таймером на этой странице. Завершенная фокус-сессия считается одним помидором; пропущенный не делает.")}</p>
+      <p>${t('样式一是长条，样式二是方形；切换形状时窗口会换成对应大小。文字默认白色，可在「组件颜色」中修改。',"Стиль 1 — полоса, стиль 2 — квадрат; окно принимает соответствующий размер при изменении формы. Текст по умолчанию белый и устанавливается с цветом Компонента.")}</p>
+      <p>${t('计时只在组件显示时进行：关闭组件会暂停。重新启动 Lume 后，正在进行的一段会回到开头并暂停，今天完成的番茄数保留到当天结束。',"Таймер работает, пока виджет открыт; закрытие виджета приостанавливает отсчёт. После перезапуска Lume текущая фаза возвращается к началу и ставится на паузу; число завершённых сеансов сохраняется до конца дня.")}</p>
     </div>`;
-  return settingsFrame({title:t('番茄钟','Tomato timer'),description,tab,body,status:pomodoroStatus(state),error:state.pomodoroStatus==='error',scope:'pomodoro'});
+  return settingsFrame({title:t('番茄钟',"Таймер Помодоро"),description,tab,body,status:pomodoroStatus(state),error:state.pomodoroStatus==='error',scope:'pomodoro'});
 }
 export function syncPomodoroControls(root,state){
   const disabled=state.pomodoroStatus==='saving',p=state.pomodoro,idle=disabled||!p.running;

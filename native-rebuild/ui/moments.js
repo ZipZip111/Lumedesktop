@@ -4,69 +4,69 @@ import {settingsRange,syncSettingsRange,settingsWidgetSize,syncWidgetSize} from 
 import {glassSettingsSection} from './glass-settings.js';
 import {t} from './localization.js';
 
-const materials=()=>[['liquid-glass',t('液态玻璃','Liquid glass')],['frosted-glass',t('磨砂玻璃','Frosted glass')],['acrylic',t('亚克力材质','Acrylic')],['none',t('无材质','No material')]];
+const materials=()=>[['liquid-glass',t('液态玻璃',"Жидкое стекло")],['frosted-glass',t('磨砂玻璃',"Матовое стекло")],['acrylic',t('亚克力材质',"Акрил")],['none',t('无材质',"Без материала")]];
 // 样式一 is a 400×190 strip by default, 样式二 a 190×190 square by default; either can be resized.
-export const momentsStyles=()=>[['1',t('样式一','Style 1')],['2',t('样式二','Style 2')]];
+export const momentsStyles=()=>[['1',t('样式一',"Стиль 1")],['2',t('样式二',"Стиль 2")]];
 const momentsDefaultWidth=style=>style==='2'?190:400;
 export const momentsLimit=60;
 export function momentsSummary(p){
   const count=p.items.length;
-  if(!count)return t('还没有添加照片或视频','No photos or videos yet');
+  if(!count)return t('还没有添加照片或视频',"Фото и видео пока нет");
   const videos=p.items.filter(item=>item.video).length,photos=count-videos;
-  return [photos?t(`${photos} 张照片`,`${photos} photo${photos===1?'':'s'}`):'',videos?t(`${videos} 个视频`,`${videos} video${videos===1?'':'s'}`):'']
+  return [photos?t(`${photos} 张照片`,`${photos} фото${photos===1?'':"с"}`):'',videos?t(`${videos} 个视频`,`${videos} видео${videos===1?'':"с"}`):'']
     .filter(Boolean).join(t('，',', '));
 }
 export function momentsStatus(state){
   if(state.momentsStatus==='saving')return '';
-  if(state.momentsStatus==='loading')return t('正在读取设置...','Loading settings...');
-  if(state.momentsStatus==='unavailable')return t('桌面宿主未连接，时光设置未保存','Desktop host disconnected. Moments settings were not saved.');
+  if(state.momentsStatus==='loading')return t('正在读取设置...',"Загрузка настроек…");
+  if(state.momentsStatus==='unavailable')return t('桌面宿主未连接，时光设置未保存',"Настольный хост отключен. Настройки моментов не сохранены.");
   if(state.momentsStatus==='error')return {
-    runtime:t('时光组件启动失败，请检查安装文件','Could not start the Moments widget. Check the installation files.'),
-    layer:t('无法把时光组件放到桌面层，可能有更高权限的覆盖窗口；请关闭后重试','Could not place the Moments widget on the desktop layer. A higher-privilege overlay may block it; close it and try again.'),
-    save:t('时光设置保存失败，已恢复此前设置，请重试','Could not save Moments settings. Previous settings restored. Please try again.'),
-    rollback:t('时光组件恢复失败，请重新启用组件','Could not restore the Moments widget. Enable it again.'),
-  }[state.momentsError]||t('时光配置读取失败，当前使用默认设置；尚未保存','Could not load Moments settings. Using defaults; not yet saved.');
-  if(state.momentsLoadStatus==='recovered')return t('已从备份恢复时光配置，尚未保存到主配置','Moments settings restored from backup; not yet saved to the main configuration.');
-  if(state.momentsMaterialStatus==='transparent-fallback')return t('当前使用兼容材质','Using a compatible material.');
+    runtime:t('时光组件启动失败，请检查安装文件',"Не удалось запустить виджет «Фотомоменты». Проверьте файлы приложения."),
+    layer:t('无法把时光组件放到桌面层，可能有更高权限的覆盖窗口；请关闭后重试',"Не удалось разместить виджет Moments на настольном слое. Наложение более высокой привилегии может заблокировать его; закрыть и попробовать еще раз."),
+    save:t('时光设置保存失败，已恢复此前设置，请重试',"Не удалось сохранить настройки Moments. Предыдущие настройки восстановлены. Пожалуйста, попробуйте еще раз."),
+    rollback:t('时光组件恢复失败，请重新启用组件',"Не удалось восстановить виджет «Фотомоменты». Включите его снова."),
+  }[state.momentsError]||t('时光配置读取失败，当前使用默认设置；尚未保存',"Не удалось загрузить настройки Moments. Используя дефолты; еще не сохранены.");
+  if(state.momentsLoadStatus==='recovered')return t('已从备份恢复时光配置，尚未保存到主配置',"Настройки фотомоментов восстановлены из резервной копии и ещё не сохранены.");
+  if(state.momentsMaterialStatus==='transparent-fallback')return t('当前使用兼容材质',"Используется совместимый материал.");
   return '';
 }
 export function momentsNotice(state,{previousStatus,hasInlineStatus=false}={}){
   if(hasInlineStatus)return null;
   if(['error','unavailable','recovered'].includes(state.momentsStatus))return momentsStatus(state);
-  if(state.momentsStatus==='saved'&&previousStatus==='saving')return t('时光设置已应用并保存','Moments settings applied and saved');
+  if(state.momentsStatus==='saved'&&previousStatus==='saving')return t('时光设置已应用并保存',"Настройки фотомоментов применены и сохранены");
   return null;
 }
 const button=(action,label,disabled)=>`<button type="button" class="settings-reset-button clock-position-button" data-action="${action}" ${disabled?'disabled':''}><span class="settings-reset-button__label">${h(label)}</span></button>`;
 // One row per file: its kind, its name and a button that takes it out.
 const list=(p,disabled)=>p.items.map((item,index)=>
-  `<div class="setting-row"><label>${h(item.video?t('视频','Video'):t('照片','Photo'))} · ${h(item.name)}</label><div class="clock-position">${button(`moments-remove-${index+1}`,t('移除','Remove'),disabled)}</div></div>`).join('');
+  `<div class="setting-row"><label>${h(item.video?t('视频',"Видео"):t('照片',"Фото"))} · ${h(item.name)}</label><div class="clock-position">${button(`moments-remove-${index+1}`,t('移除',"Удалить"),disabled)}</div></div>`).join('');
 const listKey=p=>p.items.map(item=>(item.video?'v:':'p:')+item.name).join('\n');
 export function momentsPage(state,tab='settings'){
-  const description=t('把自己的照片和视频放在桌面上。','Put your own photos and videos on the desktop.');
+  const description=t('把自己的照片和视频放在桌面上。',"Поместите свои собственные фотографии и видео на рабочий стол.");
   const disabled=state.momentsStatus==='saving',p=state.moments,full=p.items.length>=momentsLimit;
   const defaultWidth=momentsDefaultWidth(p.style||'1');
   const body=tab==='settings'?
     settingsGroup(
-      `<div class="setting-row"><label data-moments-summary>${h(momentsSummary(p))}</label><div class="clock-position">${button('moments-add',t('添加照片或视频','Add photos or videos'),disabled||full)}${button('moments-clear',t('全部移除','Remove all'),disabled||!p.items.length)}</div></div>`+
+      `<div class="setting-row"><label data-moments-summary>${h(momentsSummary(p))}</label><div class="clock-position">${button('moments-add',t('添加照片或视频',"Добавить фотографии или видео"),disabled||full)}${button('moments-clear',t('全部移除',"Удалить все"),disabled||!p.items.length)}</div></div>`+
       `<div data-moments-list data-key="${h(listKey(p))}">${list(p,disabled)}</div>`,
-      t('内容','Content'))+
+      t('内容',"Контент"))+
     settingsGroup(
-      `<div class="setting-row">${settingsRange('moments-interval',t('每张照片停留','Time per photo'),p.interval,3,600,t(' 秒',' s'),disabled,'moments','interval')}</div>`+
-      `<div class="setting-row"><label>${t('随机顺序','Shuffle')}</label>${toggle(p.shuffle,t('随机顺序','Shuffle'),'moments-shuffle',disabled)}</div>`,
-      t('轮播','Slideshow'))+
+      `<div class="setting-row">${settingsRange('moments-interval',t('每张照片停留',"Время на фото"),p.interval,3,600,t(' 秒',' s'),disabled,'moments','interval')}</div>`+
+      `<div class="setting-row"><label>${t('随机顺序',"Перетасовка")}</label>${toggle(p.shuffle,t('随机顺序',"Перетасовка"),'moments-shuffle',disabled)}</div>`,
+      t('轮播',"Слайд-шоу"))+
     settingsGroup(
-      `<div class="setting-row"><label for="moments-style">${t('时光样式','Style')}</label>${settingsSelect('moments-style',t('时光样式','Style'),p.style||'1',momentsStyles(),disabled)}</div>`+
+      `<div class="setting-row"><label for="moments-style">${t('时光样式',"Стиль")}</label>${settingsSelect('moments-style',t('时光样式',"Стиль"),p.style||'1',momentsStyles(),disabled)}</div>`+
       `<div class="setting-row">${settingsWidgetSize('moments-size',p.width??defaultWidth,defaultWidth,disabled,'moments')}</div>`+
-      `<div class="setting-row"><label for="moments-material">${t('材质设置','Material')}</label>${settingsSelect('moments-material',t('材质设置','Material'),p.material,materials(),disabled)}</div>`,
-      t('外观','Appearance'))+
+      `<div class="setting-row"><label for="moments-material">${t('材质设置',"Материал")}</label>${settingsSelect('moments-material',t('材质设置',"Материал"),p.material,materials(),disabled)}</div>`,
+      t('外观',"Внешний вид"))+
     glassSettingsSection('moments')+
     settingsReset('moments-reset',disabled):
-    `<div class="settings-details"><h3>${t('功能说明','About this widget')}</h3><p>${h(description)}</p>
-      <p>${t('在本页点「添加照片或视频」，或者把文件直接拖到组件上；还没有添加时组件显示一张自带的封面，鼠标移上去中间会出现添加按钮。一个组件最多 60 个文件。文件留在原处，这里只记住位置：移动或删除原文件后，它就显示不出来了。','Choose Add photos or videos on this page, or drop files on the widget; until then the widget shows a cover picture of its own, and an add button appears in its middle under the pointer. A widget holds up to 60 files. The files stay where they are and only their location is remembered: once the original is moved or deleted it can no longer be shown.')}</p>
-      <p>${t('画面铺满整个组件，多出的部分裁掉。视频静音循环播放。有多个文件时轮流显示：照片停留设定的秒数，视频播完一遍再换下一个。动图只显示第一帧。','The picture fills the whole widget and the overflow is cut off. Videos play without sound, over and over. With several files they take turns: a photo stays for the set number of seconds, a video plays through once. Animated images show their first frame only.')}</p>
-      <p>${t('样式一是长条，样式二是方形，两种都可以再拖动边缘调整大小。组件关闭或被完全遮住时不解码，不占资源。想同时放几组，在组件上右键「新建时光」。','Style 1 is a strip and style 2 a square; either can be resized by its edges. Nothing is decoded while the widget is closed or fully covered. For several sets at once, right-click the widget and choose New Moments.')}</p>
+    `<div class="settings-details"><h3>${t('功能说明',"О виджете")}</h3><p>${h(description)}</p>
+      <p>${t('在本页点「添加照片或视频」，或者把文件直接拖到组件上；还没有添加时组件显示一张自带的封面，鼠标移上去中间会出现添加按钮。一个组件最多 60 个文件。文件留在原处，这里只记住位置：移动或删除原文件后，它就显示不出来了。',"Выберите Добавить фотографии или видео на этой странице, или опустить файлы на виджет; до тех пор виджет показывает собственное изображение обложки, и кнопка добавления появляется в его середине под указателем. Виджет содержит до 60 файлов. Файлы остаются там, где они находятся, и запоминается только их местоположение: как только оригинал перемещается или удаляется, он больше не может быть показан.")}</p>
+      <p>${t('画面铺满整个组件，多出的部分裁掉。视频静音循环播放。有多个文件时轮流显示：照片停留设定的秒数，视频播完一遍再换下一个。动图只显示第一帧。',"Картинка заполняет весь виджет и перелив отключается. Видео воспроизводятся без звука, снова и снова. С несколькими файлами они берут обороты: фото остается на заданное количество секунд, видео проигрывается один раз. Анимированные изображения показывают только свой первый кадр.")}</p>
+      <p>${t('样式一是长条，样式二是方形，两种都可以再拖动边缘调整大小。组件关闭或被完全遮住时不解码，不占资源。想同时放几组，在组件上右键「新建时光」。',"Стиль 1 — полоса, а стиль 2 — квадрат; либо может быть изменен по краям. Ничто не декодируется, пока виджет закрыт или полностью покрыт. Для нескольких наборов сразу щелкните правой кнопкой мыши виджет и выберите Новые моменты.")}</p>
     </div>`;
-  return settingsFrame({title:t('时光','Moments'),description,tab,body,status:momentsStatus(state),error:state.momentsStatus==='error',scope:'moments'});
+  return settingsFrame({title:t('时光',"Фотомоменты"),description,tab,body,status:momentsStatus(state),error:state.momentsStatus==='error',scope:'moments'});
 }
 export function syncMomentsControls(root,state){
   const disabled=state.momentsStatus==='saving',p=state.moments;

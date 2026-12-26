@@ -6,7 +6,7 @@
 namespace lume::platform::windows {
 namespace {
 constexpr auto kBold=static_cast<WidgetTextWeight>(700),kSemi=static_cast<WidgetTextWeight>(600);
-const wchar_t* const kWeekdays[]={L"星期日",L"星期一",L"星期二",L"星期三",L"星期四",L"星期五",L"星期六"};
+const wchar_t* const kWeekdays[]={L"Воскресенье",L"Понедельник",L"Вторник",L"Среда",L"Четверг",L"Пятница",L"Суббота"};
 std::wstring Wide(const std::string& text){
     if(text.empty())return {};
     const int size=MultiByteToWideChar(CP_UTF8,0,text.data(),static_cast<int>(text.size()),nullptr,0);
@@ -27,11 +27,11 @@ float Fitted(WidgetCanvas& c,const std::wstring& text,float size,float width,Wid
 }
 }
 std::wstring CountdownLead(const countdown::Reading& r){
-    return !r.set?L"未设置":r.days>0?L"还有":r.days<0?L"已过去":r.countUp?L"第一天":L"就是今天";
+    return !r.set?L"Не задано":r.days>0?L"Осталось":r.days<0?L"Прошло":r.countUp?L"Первый день":L"Сегодня";
 }
 std::wstring CountdownDate(calendar::Date date){
     const int weekday=calendar::Weekday(date);
-    return std::to_wstring(date.year)+L"年"+std::to_wstring(date.month)+L"月"+std::to_wstring(date.day)+L"日"+
+    return std::to_wstring(date.year)+L" г. "+std::to_wstring(date.month)+L" мес. "+std::to_wstring(date.day)+L" д. "+
         (weekday>=0?std::wstring(L" ")+kWeekdays[weekday]:std::wstring{});
 }
 void DrawCountdown(WidgetCanvas& c,float width,float height,const countdown::Reading& r,const CountdownLook& look){
@@ -44,7 +44,7 @@ void DrawCountdown(WidgetCanvas& c,float width,float height,const countdown::Rea
     const auto title=Wide(r.title),lead=CountdownLead(r);
     const bool today=r.set&&r.days==0&&!r.countUp;
     const std::wstring days=!r.set?L"--":today?L"0":std::to_wstring(std::abs(r.days));
-    const std::wstring date=r.set?CountdownDate(r.target):L"在设置中选择日期";
+    const std::wstring date=r.set?CountdownDate(r.target):L"Выберите дату в настройках";
     // The title in bold with what is being counted after it, as one centred line.
     const auto heading=[&](float y,float size,float maximum){
         const float gap=size*.36f;
@@ -79,7 +79,7 @@ void DrawCountdown(WidgetCanvas& c,float width,float height,const countdown::Rea
         c.Text(title,f.At(28,13,110,20),Fitted(c,title,12.5f*k,108*k,kBold),rgb,a,kBold);
         const float size=Fitted(c,days,46*k,104*k,kSemi),numberWidth=c.MeasureText(days,size,kSemi);
         c.Text(days,f.At(14,40,124,60),size,accent,aa,kSemi);
-        c.Text(L"天",{f.X(14)+numberWidth+5*k,f.Y(72),20*k,18*k},11*k,accent,aa,kSemi);
+        c.Text(L"дн.",{f.X(14)+numberWidth+5*k,f.Y(72),20*k,18*k},11*k,accent,aa,kSemi);
         c.Text(lead,f.At(16,102,120,14),10*k,accent,.92f*aa,kSemi);
         const std::wstring shortDate=r.set?std::to_wstring(r.target.year)+L"/"+std::to_wstring(r.target.month)+L"/"+std::to_wstring(r.target.day):date;
         c.Text(shortDate,f.At(16,120,124,14),Fitted(c,shortDate,10*k,122*k,WidgetTextWeight::Normal),rgb,.6f*a,WidgetTextWeight::Normal);

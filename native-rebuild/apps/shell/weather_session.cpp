@@ -57,7 +57,7 @@ struct WeatherSession::Impl {
         instance(instance),path(std::move(path)),notify(std::move(notify)),openSettings(std::move(settings)),
         store(files?*files:localFiles),loaded(store.Load(this->path)),prefs(loaded.value),
         runtimeCity(prefs.city),
-        window(instance,L"Lume 天气",weather::WindowLimits,WithMenu(lume::platform::windows::WithGlassScope(WidgetWindowPorts{
+        window(instance,L"Lume — погода",weather::WindowLimits,WithMenu(lume::platform::windows::WithGlassScope(WidgetWindowPorts{
             [this](WidgetCanvas& canvas,float w,float h){DrawWeather(canvas,w,h,reading,runtimeCity,prefs.style);tooltip.Resize(w,h,prefs.style);},
             [this](WidgetAction action,const auto& bounds){Native(action,bounds);},
             [this]{Updated();},
@@ -232,7 +232,7 @@ struct WeatherSession::Impl {
     // The right-click menu also lists the four styles, as the settings page does.
     WidgetWindowPorts WithMenu(WidgetWindowPorts ports){
         ports.menu=[this](HWND owner,POINT point,const widget::Preferences& appearance){
-            return LumeWidgetMenu::ShowWeather(owner,point,prefs.style,appearance.frosted,appearance.locked,create?L"新建天气":nullptr,appearance.transparent,true,appearance.acrylic,prefs.city);
+            return LumeWidgetMenu::ShowWeather(owner,point,prefs.style,appearance.frosted,appearance.locked,create?L"Добавить виджет погоды":nullptr,appearance.transparent,true,appearance.acrylic,prefs.city);
         };
         ports.command=[this](UINT command,const widget::Preferences&){
             if(stopped||applying)return;

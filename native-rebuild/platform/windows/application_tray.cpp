@@ -31,11 +31,11 @@ bool ApplicationTray::ShowDiagnosticNotice(bool english) {
     NOTIFYICONDATAW notice{};
     notice.cbSize=sizeof(notice);notice.hWnd=window_;notice.uID=1;
     notice.uFlags=NIF_INFO;notice.dwInfoFlags=NIIF_WARNING;
-    lstrcpynW(notice.szInfoTitle,english?L"Lume diagnostics":L"Lume 诊断提醒",
+    lstrcpynW(notice.szInfoTitle,english?L"Диагностика люма":L"Lume — уведомление диагностики",
         static_cast<int>(sizeof(notice.szInfoTitle)/sizeof(wchar_t)));
     lstrcpynW(notice.szInfo,english
         ?L"A desktop effect may not be working. Open Diagnostics & maintenance for details."
-        :L"桌面效果可能未按设置生效，点击此处查看诊断与维护。",
+        :L"Эффекты рабочего стола могли примениться не по настройкам. Нажмите, чтобы открыть диагностику и обслуживание.",
         static_cast<int>(sizeof(notice.szInfo)/sizeof(wchar_t)));
     return Shell_NotifyIconW(NIM_MODIFY,&notice)!=FALSE;
 }
@@ -98,7 +98,7 @@ LRESULT CALLBACK ApplicationTray::WindowProc(HWND hwnd,UINT message,WPARAM wpara
         else if(lparam == WM_RBUTTONUP || lparam == WM_CONTEXTMENU) {
             POINT point{}; GetCursorPos(&point); SetForegroundWindow(hwnd);
             const UINT result=LumeWidgetMenu::ShowItems(hwnd,point,
-                {{L"打开 Lume",1},{L"导出诊断报告",3},{L"",0},{L"退出 Lume",2}},true,LumeWidgetMenu::Scope::Application);
+                {{L"Открыть Lume",1},{L"Экспортировать отчёт диагностики",3},{L"",0},{L"Выйти из Lume",2}},true,LumeWidgetMenu::Scope::Application);
             PostMessageW(hwnd,WM_NULL,0,0);
             if (self->handler_) {
                 if (const auto action = MapTrayCommand(result)) self->handler_(*action);

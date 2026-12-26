@@ -17,9 +17,9 @@ const NAVS = ["recommendations", "albums", "favorites", "recent", "local", "play
 const SCROLLERS = "[data-music-home-content], [data-music-home-sidebar], [data-music-scroll], .MusicContent, .MusicMain, .MusicPanelBody, .MusicPlayerPanel, .MusicPlaylistItems, .MusicSettingsBody, [data-music-font-list]";
 const FOCUS_KEYS = ["id", "data-music-search", "data-music-list-search", "data-music-progress", "data-music-rail-search", "data-music-rail-tab", "data-music-rail-playlist",
   "data-music-action", "data-music-quality-trigger", "data-music-quality-option", "data-music-nav", "data-music-playlist", "data-music-playlist-group", "data-music-online-provider", "data-music-provider-open", "data-music-file-input", "data-music-panel-tab", "data-music-preference", "data-music-setting", "data-music-color-reset", "data-music-sonnet-color", "data-music-sonnet-reset", "data-music-background-action", "data-music-cover-copy", "data-music-font-search", "data-music-font-family", "data-music-font-trigger"];
-const UNAVAILABLE = "\u97f3\u4e50\u64cd\u4f5c\u6682\u4e0d\u53ef\u7528";
-const IMPORT_FAILED = "\u65e0\u6cd5\u5bfc\u5165\u97f3\u4e50\u6587\u4ef6";
-const IMPORT_LIMIT = "\u4e00\u6b21\u6700\u591a\u5bfc\u5165 32 \u4e2a\u97f3\u4e50\u6587\u4ef6";
+const UNAVAILABLE = "Музыкальная операция пока недоступна";
+const IMPORT_FAILED = "Невозможно импортировать музыкальный файл";
+const IMPORT_LIMIT = "Импорт 32 музыкальных файлов одновременно";
 const loadMaterial=async(surface,options)=>{
   const {mountMusicMaterial}=await import('./music-material.js');
   if(!surface.isConnected || !options.isCurrent())return null;
@@ -193,7 +193,7 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
     try {
       const copied=await copySongInfo(document,state.current,{signal:started.controller.signal});
       if (!started.controller.signal.aborted && isCurrent(started))
-        notice(copied?'已复制歌曲信息':'复制歌曲信息失败');
+        notice(copied?"Копированная информация о песне":"Не удалось скопировать сообщение песни");
     } finally { if(copyOperation===started)copyOperation=null; }
   }
 
@@ -314,7 +314,7 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
     if(bar)bar.inert=immersive&&!immersiveRevealed;
     const button=surface.querySelector('[data-music-action="immersive"]');
     if(button) {
-      button.title=immersive?'退出沉浸模式':'沉浸模式';
+      button.title=immersive?"Режим погружения в выход":"Режим осеменения";
       button.setAttribute('aria-label',button.title);button.setAttribute('aria-pressed',String(immersive));
     }
     // In immersive mode the settings button comes up with the player bar.
@@ -430,12 +430,12 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
             backgroundCanvas.dataset.musicBackgroundState='error';
             backgroundCanvas.dataset.musicBackgroundId=backgroundRenderer?.getScene?.()?.media?.id||
               background.media?.id||'default-forest';
-            notice('音乐背景加载失败');
+            notice("Не удалось загрузить музыкальный фон");
           }});
       }
       const stage = surface.querySelector('[data-music-stage]');
       if (stage) {
-        visualizer=createVisualizer(stage,{ensureFont,onError:()=>notice('歌词字体或显示资源加载失败')});
+        visualizer=createVisualizer(stage,{ensureFont,onError:()=>notice("Синхронизация «%»")});
         // A lyric style may ask to seek to a tapped line; playback stays owned here.
         stage.addEventListener('lume-lyric-seek',event=>{
           const time=event.detail?.time;
@@ -445,7 +445,7 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
         effectHost.className='MusicEffects';effectHost.dataset.musicEffects='';
         effectHost.setAttribute('aria-hidden','true');
         stage.before(effectHost);
-        effects=createEffects(effectHost,{onError:()=>notice('音乐特效暂不可用')});
+        effects=createEffects(effectHost,{onError:()=>notice("Музыкальные спецэффекты пока недоступны")});
       }
     }
     for (const element of [surface, ...surface.querySelectorAll(SCROLLERS)]) {
@@ -571,12 +571,12 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
     const dialog=document.createElement('dialog');
     playlistDialog=dialog;
     dialog.className='MusicCollectionDialog';
-    dialog.setAttribute('aria-label',action==='create-playlist'?'新建歌单':'添加到歌单');
+    dialog.setAttribute('aria-label',action==='create-playlist'?"Новый Singlist":"Добавить в список песен");
     const form=document.createElement('form');form.method='dialog';
     const title=document.createElement('h2');
-    title.textContent=action==='create-playlist'?'新建歌单':'添加到歌单';
+    title.textContent=action==='create-playlist'?"Новый Singlist":"Добавить в список песен";
     const label=document.createElement('label');
-    label.textContent=action==='create-playlist'?'歌单名称':'选择歌单';
+    label.textContent=action==='create-playlist'?"Имя в списке":"Выберите список";
     const field=document.createElement(action==='create-playlist'?'input':'select');
     field.required=true;
     if(action==='create-playlist') {field.type='text';field.maxLength=120;field.autocomplete='off';}
@@ -585,8 +585,8 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
     }
     label.append(field);
     const actions=document.createElement('div');
-    const cancel=document.createElement('button');cancel.type='button';cancel.textContent='取消';
-    const save=document.createElement('button');save.type='submit';save.textContent=action==='create-playlist'?'创建':'添加';
+    const cancel=document.createElement('button');cancel.type='button';cancel.textContent="Отмена";
+    const save=document.createElement('button');save.type='submit';save.textContent=action==='create-playlist'?"создавать":"Добавить";
     save.disabled=action!=='create-playlist'&&!field.options.length;
     actions.append(cancel,save);form.append(title,label,actions);dialog.append(form);document.body.append(dialog);
     const opener=document.activeElement;
@@ -772,7 +772,7 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
       return;
     }
     const action = button.dataset.musicAction;
-    if(button.dataset.musicLocked&&['online-play','play-now'].includes(action)){notice(`${button.dataset.musicLocked}才能播放`);return;}
+    if(button.dataset.musicLocked&&['online-play','play-now'].includes(action)){notice(`${button.dataset.musicLocked}играть`);return;}
     const rowId=button.closest('[data-music-track-id]')?.dataset.musicTrackId||button.dataset.musicTrack||state.current?.id;
     if(action==='immersive') {
       view={...view,immersive:!view.immersive};
@@ -1204,7 +1204,7 @@ export function mountMusicView(root, {snapshot = initialMusicState(), viewState,
           const liked=musicTrackLiked(library,id);
           like.disabled=!canLikeMusicTrack(library,id);
           like.classList.toggle('is-active',liked);like.setAttribute('aria-pressed',String(liked));
-          like.title=liked?'取消喜欢':'喜欢';like.setAttribute('aria-label',like.title);
+          like.title=liked?"Снимите это.":"Нравится";like.setAttribute('aria-label',like.title);
         }
       }
     },

@@ -1023,9 +1023,9 @@ struct IslandWindow::Impl {
     void Expanded(float w, float alpha) {
         if (alpha <= .01f) return;
         if (!HasMedia()) {
-            canvas->Text(view.english ? L"Nothing playing" : L"暂无播放内容", {18, 54, w - 36, 24}, 16,
+            canvas->Text(view.english ? L"Ничего не воспроизводится" : L"Ничего не воспроизводится", {18, 54, w - 36, 24}, 16,
                          0xffffff, .88f * alpha, WidgetTextWeight::Semibold, WidgetTextAlign::Center);
-            canvas->Text(view.english ? L"Play music to see controls and lyrics" : L"播放音乐后显示控制与歌词", {18, 84, w - 36, 20}, 12,
+            canvas->Text(view.english ? L"Играть музыку, чтобы увидеть элементы управления и тексты" : L"Включите музыку, чтобы увидеть управление и текст песни", {18, 84, w - 36, 20}, 12,
                          0xa1a1a6, alpha, WidgetTextWeight::Normal, WidgetTextAlign::Center);
             return;
         }
@@ -1272,8 +1272,8 @@ struct IslandWindow::Impl {
         if(clipboard){
             constexpr std::size_t rows=5;
             constexpr float top=35,rowHeight=24;
-            if(tools->history.empty())empty(view.english?L"No clipboard history":L"还没有剪贴板记录",
-                view.english?L"Text, images and files appear here":L"复制的文字、图片和文件会显示在这里");
+            if(tools->history.empty())empty(view.english?L"Буфер обмена пуст":L"История буфера обмена пуста",
+                view.english?L"Тексты, изображения и файлы появляются здесь":L"Скопированные тексты, изображения и файлы появятся здесь");
             c.PushClip({14,32,w-28,h-62});
             for(const auto& cell:motion.cells){
                 const auto index=cell.index;
@@ -1294,7 +1294,7 @@ struct IslandWindow::Impl {
                 }else{
                     c.ImageResource(6211,{x+7,y+3,13,16});
                 }
-                auto label=copied?(view.english?L"Copied":L"已拷贝"):IslandClipLabel(entry,view.english);
+                auto label=copied?(view.english?L"Скопировано":L"Скопировано"):IslandClipLabel(entry,view.english);
                 for(auto& character:label)if(character==L'\r'||character==L'\n'||character==L'\t')character=L' ';
                 c.Text(FitWeightedText(c,label,r.width-65,11.5f,WidgetTextWeight::Normal),{x+27,y,r.width-65,22},11.5f,
                     copied?Green:0xffffff,(copied?1.f:.88f)*alpha,WidgetTextWeight::Normal);
@@ -1307,7 +1307,7 @@ struct IslandWindow::Impl {
             }
             c.PopClip();
             scrollBar(tools->history.size(),rows,clipboardOffset,top,rows*rowHeight-3);
-            c.Text(view.english?L"Clipboard history":L"剪贴板历史",{18,h-22,w-90,16},9,0xffffff,.36f*alpha);
+            c.Text(view.english?L"История буфера обмена":L"История буфера обмена",{18,h-22,w-90,16},9,0xffffff,.36f*alpha);
         }else{
             c.PushClip({14,32,w-28,h-62});
             for(const auto& motionCell:motion.cells){
@@ -1341,18 +1341,18 @@ struct IslandWindow::Impl {
             if(fileDragOver||tools->files.empty()){
                 c.DashedRounded({14.5f,35.5f,w-29,h-68},12,0xffffff,(fileDragOver?.66f:.28f)*alpha,1.2f);
                 c.ImageResource(6212,{w/2-13,59,26,26});
-                c.Text(view.english?L"Release to stage files":L"松开即可暂存",{24,96,w-48,21},12,0xffffff,.94f*alpha,WidgetTextWeight::Medium,WidgetTextAlign::Center);
+                c.Text(view.english?L"Откройте для себя файлы stage":L"Отпустите для временного хранения",{24,96,w-48,21},12,0xffffff,.94f*alpha,WidgetTextWeight::Medium,WidgetTextAlign::Center);
             }else if(stagedCount){
-                c.Text(view.english?L"Files ready":L"已暂存 "+std::to_wstring(stagedCount)+L" 个文件",{18,137,w-36,17},10,Green,.85f*alpha,WidgetTextWeight::Normal,WidgetTextAlign::Center);
+                c.Text(view.english?L"Файлы готовы":L"Временно сохранено "+std::to_wstring(stagedCount)+L" 个文件",{18,137,w-36,17},10,Green,.85f*alpha,WidgetTextWeight::Normal,WidgetTextAlign::Center);
             }
             if(!tools->files.empty()){
-                c.Text(copiedHit==204?(view.english?L"Copied":L"已拷贝"):(view.english?L"Copy all":L"复制全部"),
+                c.Text(copiedHit==204?(view.english?L"Скопировано":L"Скопировано"):(view.english?L"Копировать всё":L"Копировать всё"),
                     {18,h-22,w-90,16},9,copiedHit==204?Green:0xffffff,(copiedHit==204?1.f:.48f)*alpha);
                 toolHits.push_back({{14,h-26,84,24},204,{}});
             }
         }
         const int clear=clipboard?202:203;
-        c.Text(view.english?L"Clear":L"清除",{w-61,h-23,39,18},10,0xffffff,(hoverHit==clear?.9f:.48f)*alpha,WidgetTextWeight::Normal,WidgetTextAlign::Right);
+        c.Text(view.english?L"Очистить":L"Очистить",{w-61,h-23,39,18},10,0xffffff,(hoverHit==clear?.9f:.48f)*alpha,WidgetTextWeight::Normal,WidgetTextAlign::Right);
         toolHits.push_back({{w-66,h-27,50,24},clear,{}});
         for(auto& hit:toolHits)hit.rect.x+=viewSlide;
     }
@@ -1444,8 +1444,8 @@ struct IslandWindow::Impl {
         if(snow)for(int i=0;i<3;++i)c.Ellipse({x+4+static_cast<float>(i)*5,y+17,3,3},0xffffff,alpha);
     }
     std::wstring CalendarWeekday(calendar::Date d) const {
-        static constexpr const wchar_t* zh[7]{L"星期日",L"星期一",L"星期二",L"星期三",L"星期四",L"星期五",L"星期六"};
-        static constexpr const wchar_t* en[7]{L"Sunday",L"Monday",L"Tuesday",L"Wednesday",L"Thursday",L"Friday",L"Saturday"};
+        static constexpr const wchar_t* zh[7]{L"Воскресенье",L"Понедельник",L"Вторник",L"Среда",L"Четверг",L"Пятница",L"Суббота"};
+        static constexpr const wchar_t* en[7]{L"Воскресенье",L"Понедельник",L"Вторник",L"Среда",L"Четверг",L"Пятница",L"Суббота"};
         const int index=std::clamp(calendar::Weekday(d),0,6);
         return view.english?en[index]:zh[index];
     }
@@ -1475,11 +1475,11 @@ struct IslandWindow::Impl {
         auto& c=*canvas;
         const bool isToday=d==today;
         const auto weekday=CalendarWeekday(d);
-        c.Text(isToday?(view.english?L"Today · "+weekday:L"今天 · "+weekday):weekday,{x,y,paneWidth,15},11,
+        c.Text(isToday?(view.english?L"Сегодня "+weekday:L"今天 · "+weekday):weekday,{x,y,paneWidth,15},11,
             isToday?CalendarRed:0xffffff,(isToday?1.f:.58f)*alpha,WidgetTextWeight::Semibold);
         c.Text(std::to_wstring(d.day),{x-1,y+14,paneWidth,48},40,0xffffff,alpha,WidgetTextWeight::Bold);
         const auto& lunar=CachedCalendarInfo(d);
-        const std::wstring week=view.english?L"Week "+std::to_wstring(IsoWeek(d)):L"第"+std::to_wstring(IsoWeek(d))+L"周";
+        const std::wstring week=view.english?L"Неделя "+std::to_wstring(IsoWeek(d)):L"第"+std::to_wstring(IsoWeek(d))+L"周";
         const std::wstring line=view.english||lunar.lunarDate.empty()?week:lunar.lunarDate+L" · "+week;
         c.Text(FitWeightedText(c,line,paneWidth,10.5f,WidgetTextWeight::Normal),{x,y+62,paneWidth,15},10.5f,0xffffff,.58f*alpha);
         if(isToday&&weather.available){
@@ -1496,20 +1496,20 @@ struct IslandWindow::Impl {
         c.PushClip({x,tagY,paneWidth+14,20});
         const auto mark=CalendarMark(d);
         if(isToday){
-            if(!mark.first.empty())CalendarTag(x,tagY,(view.english?L"Today · ":L"今日 · ")+mark.first,{},mark.second,alpha);
+            if(!mark.first.empty())CalendarTag(x,tagY,(view.english?L"Сегодня ":L"Сегодня · ")+mark.first,{},mark.second,alpha);
             else for(int offset=1;offset<=60;++offset){
                 const auto next=calendar::AddDays(d,offset);if(!next)break;
                 const auto upcoming=CalendarMark(*next);if(upcoming.first.empty())continue;
-                const std::wstring when=offset==1?(view.english?L"tomorrow":L"明天"):
-                    view.english?L"in "+std::to_wstring(offset)+L" days":std::to_wstring(offset)+L" 天后";
+                const std::wstring when=offset==1?(view.english?L"завтра":L"Завтра"):
+                    view.english?L"в "+std::to_wstring(offset)+L" дн.":std::to_wstring(offset)+L" 天后";
                 CalendarTag(x,tagY,upcoming.first,when,false,alpha);
                 break;
             }
         }else{
             const auto days=CivilDays(d)-CivilDays(today);
             const auto count=std::to_wstring(days<0?-days:days);
-            const std::wstring relative=days==1?(view.english?L"Tomorrow":L"明天"):days==-1?(view.english?L"Yesterday":L"昨天"):
-                view.english?(days>0?L"In "+count+L" days":count+L" days ago"):count+(days>0?L" 天后":L" 天前");
+            const std::wstring relative=days==1?(view.english?L"Завтра":L"Завтра"):days==-1?(view.english?L"Вчера":L"Вчера"):
+                view.english?(days>0?L"в "+count+L" дн.":count+L" несколько дней назад"):count+(days>0?L" 天后":L" 天前");
             float at=x;
             if(!mark.first.empty())at+=CalendarTag(at,tagY,mark.first,{},mark.second,alpha)+5;
             CalendarTag(at,tagY,relative,{},false,alpha);
@@ -1519,7 +1519,7 @@ struct IslandWindow::Impl {
     void CalendarHeader(int year,int month,float x,float y,float alpha) {
         if(alpha<=.01f)return;
         static constexpr const wchar_t* zh[12]{L"一月",L"二月",L"三月",L"四月",L"五月",L"六月",L"七月",L"八月",L"九月",L"十月",L"十一月",L"十二月"};
-        static constexpr const wchar_t* en[12]{L"January",L"February",L"March",L"April",L"May",L"June",L"July",L"August",L"September",L"October",L"November",L"December"};
+        static constexpr const wchar_t* en[12]{L"Январь",L"Февраль",L"Март",L"Апрель",L"Май",L"Июнь",L"Июль",L"Август",L"Сентябрь",L"Октябрь",L"Ноябрь",L"Декабрь"};
         auto& c=*canvas;
         const std::wstring name=view.english?en[month-1]:zh[month-1];
         const float nameWidth=c.MeasureText(name,13,WidgetTextWeight::Semibold);
@@ -1598,7 +1598,7 @@ struct IslandWindow::Impl {
         const bool away=calendarSelected!=today||calendarYear!=today.year||calendarMonth!=today.month;
         if(away!=calendarPill){calendarPill=away;calendarPillAt=StartCalendarMotion();}
         const float pillT=EaseOut(Progress(calendarPillAt,PillSeconds)),pillShown=calendarPill?pillT:1-pillT;
-        const std::wstring todayLabel=view.english?L"Today":L"今天";
+        const std::wstring todayLabel=view.english?L"Сегодня":L"Сегодня";
         const float pillWidth=c.MeasureText(todayLabel,9.5f,WidgetTextWeight::Semibold)+14;
         const float right=gridX+gridWidth;
         if(pillShown>.01f){
@@ -1619,7 +1619,7 @@ struct IslandWindow::Impl {
             c.Line(cx+2*dir,cy,cx-2*dir,cy+4,0xffffff,(.58f+.42f*hover)*alpha,1.6f);
             workspaceHits.push_back({{cx-11,cy-11,22,22},id,{}});
         }
-        static constexpr const wchar_t* zhWeek=L"一二三四五六日";
+        static constexpr const wchar_t* zhWeek=L"ПВСЧПСВ";
         static constexpr const wchar_t* enWeek=L"MTWTFSS";
         const float cellWidth=gridWidth/7;
         for(int day=0;day<7;++day)
@@ -1657,10 +1657,10 @@ struct IslandWindow::Impl {
         const auto& rows = todoRows;
         const auto done=static_cast<std::size_t>(std::count_if(rows.begin(),rows.end(),[](const auto& task){return task.completed;}));
         const bool writable=todoWritable;
-        const std::wstring title=view.english?L"Today":L"今天";
+        const std::wstring title=view.english?L"Сегодня":L"Сегодня";
         const float titleWidth=c.MeasureText(title,13,WidgetTextWeight::Semibold);
         c.Text(title,{x,y,titleWidth+2,20},13,0xffffff,alpha,WidgetTextWeight::Semibold);
-        const std::wstring summary=rows.empty()?std::wstring{}:std::to_wstring(rows.size()-done)+(view.english?L" open":L" 项待办");
+        const std::wstring summary=rows.empty()?std::wstring{}:std::to_wstring(rows.size()-done)+(view.english?L" открытый":L" задач");
         c.Text(summary,{x+titleWidth+8,y+1,100,20},10.5f,0xffffff,.42f*alpha,WidgetTextWeight::Medium);
         // Completion ring: grey track, green arc for the completed share.
         const float rx=x+w-9,ry=y+10;
@@ -1670,7 +1670,7 @@ struct IslandWindow::Impl {
             c.AnnularSector(x+w/2,y+58,13,14.5f,0,360,0xffffff,.22f*alpha);
             c.Line(x+w/2-5,y+58,x+w/2-1.5f,y+61.5f,0xffffff,.45f*alpha,1.8f);
             c.Line(x+w/2-1.5f,y+61.5f,x+w/2+5.5f,y+54.5f,0xffffff,.45f*alpha,1.8f);
-            c.Text(view.english?L"Nothing due today":L"今天没有待办",{x,y+80,w,18},12,0xffffff,.82f*alpha,WidgetTextWeight::Medium,WidgetTextAlign::Center);
+            c.Text(view.english?L"Сегодня ничего не должно быть":L"Сегодня нет задач",{x,y+80,w,18},12,0xffffff,.82f*alpha,WidgetTextWeight::Medium,WidgetTextAlign::Center);
         }
         const float footY=y+TodoListBottom;
         const WidgetRect viewport{x-6,y+TodoListTop,w+12,TodoListBottom-TodoListTop};
@@ -1716,7 +1716,7 @@ struct IslandWindow::Impl {
         }
         c.PopClip();
         if(writable){
-            const std::wstring add=view.english?L"New":L"新待办";
+            const std::wstring add=view.english?L"Создать":L"Новая задача";
             const float addWidth=c.MeasureText(add,10.5f,WidgetTextWeight::Semibold)+28;
             const float addX=rows.empty()?x+(w-addWidth)/2:x;
             c.Rounded({addX,footY,addWidth,20},10,0x5b7bea,(hoverHit==720?.34f:.22f)*alpha);
@@ -1751,8 +1751,8 @@ struct IslandWindow::Impl {
 
         std::wstring count=L"—";
         std::wstring dateLabel=display.countdownCountUp?
-            (view.english?L"Start date not set":L"未设置起始日"):
-            (view.english?L"Target date not set":L"未设置目标日");
+            (view.english?L"Дата начала не установлена":L"Дата начала не задана"):
+            (view.english?L"Целевая дата не установлена":L"Целевая дата не задана");
         std::wstring intervalLabel;
         if(display.countdownDate>0){
             if(const auto date=calendar::AddDays({1970,1,1},display.countdownDate)){
@@ -1760,7 +1760,7 @@ struct IslandWindow::Impl {
                 const auto twoDigits=[](int value){return value<10?L"0"+std::to_wstring(value):std::to_wstring(value);};
                 const auto displayDate=std::to_wstring(date->year)+L"-"+twoDigits(date->month)+L"-"+twoDigits(date->day);
                 if(view.english){
-                    dateLabel=(display.countdownCountUp?L"Start: ":L"Target: ")+displayDate;
+                    dateLabel=(display.countdownCountUp?L"Начало: ":L"Цель: ")+displayDate;
                     if(display.countdownCountUp){
                         count=std::to_wstring(delta>=0?delta:-delta);
                         intervalLabel=delta>=0?count+L" days elapsed":count+L" days to start";
@@ -1777,18 +1777,18 @@ struct IslandWindow::Impl {
                     std::wstring yearLabel;
                     for(const auto digit:std::to_wstring(date->year))yearLabel+=digits[digit-L'0'];
                     const auto dayLabel=date->day>20&&date->day<30?L"廿"+std::wstring(1,digits[date->day%10]):chineseNumber(date->day);
-                    dateLabel=(display.countdownCountUp?L"起始日：":L"目标日：")+yearLabel+L"年"+
+                    dateLabel=(display.countdownCountUp?L"Начало:":L"Цель:")+yearLabel+L"年"+
                         chineseNumber(date->month)+L"月"+dayLabel;
                     if(display.countdownCountUp){
                         count=std::to_wstring(delta>=0?delta:-delta);
-                        intervalLabel=delta>=0?L"已经"+count+L"天":L"距离开始还有"+count+L"天";
+                        intervalLabel=delta>=0?L"Уже"+count+L"дн.":L"До начала осталось"+count+L"дн.";
                     }else if(delta<=0){
-                        count=std::to_wstring(-delta);intervalLabel=L"还有"+count+L"天";
-                    }else{count=L"0";intervalLabel=L"已到达目标日";}
+                        count=std::to_wstring(-delta);intervalLabel=L"Осталось "+count+L"дн.";
+                    }else{count=L"0";intervalLabel=L"Целевая дата наступила";}
                 }
             }
         }
-        const std::wstring title=display.countdownTitle.empty()?(view.english?L"Countdown":L"倒数日"):lume::text::Wide(display.countdownTitle);
+        const std::wstring title=display.countdownTitle.empty()?(view.english?L"Обратный отсчёт":L"Обратный отсчёт"):lume::text::Wide(display.countdownTitle);
         alpha*=display.countdownSolidAlpha/255.f;
         const auto tint=[&](unsigned white){
             const auto channel=[&](unsigned shift){return (((display.countdownSolidColor>>shift)&255)*(100-white)+255*white+50)/100;};
@@ -1806,7 +1806,7 @@ struct IslandWindow::Impl {
         const float numberWidth=dividerX-x-18.f;
         const float numberSize=std::min(54.f,numberWidth/(std::max<std::size_t>(1,count.size())*.62f));
         c.SerifText(count,{x+9,y+19,numberWidth,h*.52f},numberSize,ink,alpha,WidgetTextWeight::Bold,WidgetTextAlign::Center);
-        c.Text(view.english?L"days":L"天",{x+9,y+h*.61f,numberWidth,22},13.f,ink,alpha,
+        c.Text(view.english?L"дн.":L"дн.",{x+9,y+h*.61f,numberWidth,22},13.f,ink,alpha,
             WidgetTextWeight::Medium,WidgetTextAlign::Center);
 
         const float detailX=dividerX+18.f;
@@ -1833,20 +1833,20 @@ struct IslandWindow::Impl {
         if(c.PushClip({x,y+h-footer,w,footer})){
             c.Rounded(card,std::min(radius,footer*.5f),0xf4f3f1,alpha);c.PopClip();
         }
-        const auto title=display.countdownTitle.empty()?std::wstring(view.english?L"Countdown":L"倒数日"):lume::text::Wide(display.countdownTitle);
+        const auto title=display.countdownTitle.empty()?std::wstring(view.english?L"Обратный отсчёт":L"Обратный отсчёт"):lume::text::Wide(display.countdownTitle);
         const auto background=display.countdownBackgroundColor;
         const auto headerInk=(((background>>16)&255)*299+((background>>8)&255)*587+(background&255)*114)>180000?0x262626u:0xffffffu;
         c.Text(FitWeightedText(c,title,w-16,15,WidgetTextWeight::Semibold),{x+8,y,w-16,header},15,headerInk,alpha,
             WidgetTextWeight::Semibold,WidgetTextAlign::Center);
 
-        std::wstring number=L"—",dateLabel=view.english?L"Target: --":L"目标日：--";
+        std::wstring number=L"—",dateLabel=view.english?L"Цель: —":L"Цель: —";
         if(display.countdownDate>0){
             const auto target=calendar::AddDays({1970,1,1},display.countdownDate);
             if(target){
                 const int days=display.countdownDate-calendar::DaysSinceUnixEpoch(today);
                 number=std::to_wstring(std::max(0,days));
-                dateLabel=(display.countdownCountUp?(view.english?L"Start: ":L"起始日："):
-                    (view.english?L"Target: ":L"目标日："))+std::to_wstring(target->year)+L"-"+
+                dateLabel=(display.countdownCountUp?(view.english?L"Начало: ":L"Начало:"):
+                    (view.english?L"Цель: ":L"Цель:"))+std::to_wstring(target->year)+L"-"+
                     std::to_wstring(target->month)+L"-"+std::to_wstring(target->day)+L" "+CalendarWeekday(*target);
                 if(display.countdownCountUp){
                     const int delta=calendar::DaysSinceUnixEpoch(today)-display.countdownDate;
@@ -1880,8 +1880,8 @@ struct IslandWindow::Impl {
             c.Text(FitWeightedText(c,value,r.width,size,WidgetTextWeight::Medium),r,size,color,alpha*opacity,WidgetTextWeight::Medium);
         };
         if(display.expandedWidgets.empty()){
-            text(view.english?L"No enabled widgets":L"暂无启用的组件",{24,90,w-48,26},16);
-            text(view.english?L"Enable music in island settings":L"可在灵动岛设置中启用音乐",{24,122,w-48,22},12,0xa1a1a6);
+            text(view.english?L"Нет включенных виджетов":L"Нет включённых виджетов",{24,90,w-48,26},16);
+            text(view.english?L"Включите музыку в островных настройках":L"Включите музыку в настройках динамического острова",{24,122,w-48,22},12,0xa1a1a6);
             return;
         }
         const float naturalWidth=WorkspaceNaturalWidth();
@@ -1936,14 +1936,14 @@ struct IslandWindow::Impl {
                     c.Line(cx+4,y+32,cx+4,y+54,0xffffff,.7f*alpha,2);
                     c.Line(cx+4,y+32,cx+12,y+36,0xffffff,.7f*alpha,2);
                     c.AnnularSector(cx,y+55,0,5,0,360,0xffffff,.7f*alpha);
-                    c.Text(view.english?L"Nothing playing":L"暂无播放内容",{x,y+86,cardWidth,20},13,0xffffff,alpha,
+                    c.Text(view.english?L"Ничего не воспроизводится":L"Ничего не воспроизводится",{x,y+86,cardWidth,20},13,0xffffff,alpha,
                         WidgetTextWeight::Semibold,WidgetTextAlign::Center);
-                    c.Text(view.english?L"Play a song to begin":L"播放音乐后显示控制",{x,y+109,cardWidth,18},11,0xffffff,.45f*alpha,
+                    c.Text(view.english?L"Играть песню, чтобы начать":L"Включите музыку, чтобы увидеть управление",{x,y+109,cardWidth,18},11,0xffffff,.45f*alpha,
                         WidgetTextWeight::Normal,WidgetTextAlign::Center);
                 }
             }else if(kind==W::Focus){
                 c.Text(Duration(view.focusing?view.remaining:view.finished?0:1500),{x+10,y+23,cardWidth-20,30},24,0xffffff,alpha,WidgetTextWeight::Bold,WidgetTextAlign::Center);
-                text(view.focusing?(view.english?L"in focus":L"专注中"):view.finished?(view.english?L"well done":L"专注完成"):(view.english?L"a little focus":L"一段专注"),
+                text(view.focusing?(view.english?L"в фокусе":L"Фокусировка"):view.finished?(view.english?L"хорошо сделанный":L"Фокусировка завершена"):(view.english?L"Немного внимания":L"Сеанс фокусировки"),
                     {x+13,y+53,inner,17},9,0xe9a16b,.9f);
                 const float progress=view.focusing?static_cast<float>(view.remaining)/1500.f:view.finished?0.f:1.f;
                 const float arm=cardWidth-36,angle=(-18-24*(1-progress))*3.14159265f/180;
@@ -2026,7 +2026,7 @@ struct IslandWindow::Impl {
         }
         const float left = voice ? 90.f : 62.f, right = w - (update ? 42.f : 20.f);
         const auto heading = notice->transient ? notice->time :
-            (view.english ? L"To-do reminder" : L"待办提醒") + (notice->time.empty() ? std::wstring{} : L" · " + notice->time);
+            (view.english ? L"Напоминание о делах" : L"待办提醒") + (notice->time.empty() ? std::wstring{} : L" · " + notice->time);
         c.Text(FitWeightedText(c, heading, right - left, 11.5f, WidgetTextWeight::Normal), {left, cy - 21, right - left, 16}, 11.5f,
                0xffffff, .55f * alpha);
         c.Text(FitWeightedText(c, notice->title, right - left, 14.5f, WidgetTextWeight::Semibold), {left, cy - 4, right - left, 22}, 14.5f,
@@ -2043,7 +2043,7 @@ struct IslandWindow::Impl {
         const bool voice = static_cast<bool>(notice->audioLevel);
         if (voice) VoiceBars(58, 32, alpha);
         const float headingX = voice ? 86.f : 58.f;
-        c.Text(view.english ? L"Notification" : L"通知详情", {headingX, 21, w - headingX - 58, 22}, 12,
+        c.Text(view.english ? L"Уведомление" : L"Сведения об уведомлении", {headingX, 21, w - headingX - 58, 22}, 12,
                0xffffff, .55f * alpha);
         const float closeX = w - 42;
         c.Rounded({closeX, 18, 26, 26}, 13, 0xffffff, (hoverHit == 410 ? .16f : .08f) * alpha);
@@ -2381,10 +2381,10 @@ struct IslandWindow::Impl {
             return;
         }
         auto& c = *canvas;
-        c.Text(view.english ? L"Reminder history" : L"提醒历史", {20, 34, w - 40, 24}, 15, 0xffffff,
+        c.Text(view.english ? L"Напоминать историю" : L"История напоминаний", {20, 34, w - 40, 24}, 15, 0xffffff,
                alpha, WidgetTextWeight::Semibold);
         if (history->empty()) {
-            c.Text(view.english ? L"No reminders yet" : L"暂无提醒记录", {20, h / 2, w - 40, 22}, 13,
+            c.Text(view.english ? L"Напоминаний пока нет" : L"Нет напоминаний", {20, h / 2, w - 40, 22}, 13,
                    0xffffff, .5f * alpha, WidgetTextWeight::Normal, WidgetTextAlign::Center);
             return;
         }
@@ -2454,8 +2454,8 @@ struct IslandWindow::Impl {
         c.AnnularSector(31, 66, 0, 9, 0, 360, 0xff9f0a, alpha);
         c.Rounded({27.5f, 62, 7, 6}, 2, 0xffffff, alpha);
         c.Rounded({26, 67, 10, 1.6f}, .8f, 0xffffff, alpha);
-        c.Text(L"提醒", {48, 55, 120, 22}, 15, 0xffffff, alpha, WidgetTextWeight::Semibold);
-        c.Text(L"清空", {w - 66, 58, 44, 18}, 12, 0xffffff, (hoverHit == 540 ? .9f : .5f) * alpha, WidgetTextWeight::Normal,
+        c.Text(L"Напоминание", {48, 55, 120, 22}, 15, 0xffffff, alpha, WidgetTextWeight::Semibold);
+        c.Text(L"Очистить всё", {w - 66, 58, 44, 18}, 12, 0xffffff, (hoverHit == 540 ? .9f : .5f) * alpha, WidgetTextWeight::Normal,
                WidgetTextAlign::Right);
         reminderRows.clear();
         const std::size_t rows = std::min<std::size_t>(reminders.size(), 3);
@@ -2482,13 +2482,13 @@ struct IslandWindow::Impl {
             c.Text(fitted, {52, y + 3, textWidth, 19}, 13.5f, 0xffffff, (done ? .5f : .95f) * alpha, WidgetTextWeight::Semibold);
             if (done) c.Line(52, y + 13, 52 + std::min(textWidth, c.MeasureText(fitted, 13.5f, WidgetTextWeight::Semibold)), y + 15,
                              0xffffff, .45f * alpha, 1);
-            std::wstring detail = live ? (live->time.empty() ? entry.time : live->time) : L"已删除";
+            std::wstring detail = live ? (live->time.empty() ? entry.time : live->time) : L"Удалено";
             if (live && !live->notes.empty()) detail += (detail.empty() ? L"" : L" · ") + live->notes;
             c.Text(FitWeightedText(c, detail, textWidth, 11.5f, WidgetTextWeight::Normal), {52, y + 22, textWidth, 16}, 11.5f, 0xffffff,
                    .55f * alpha);
         }
         if (reminders.size() > rows)
-            c.Text(L"还有 " + std::to_wstring(reminders.size() - rows) + L" 条提醒", {22, 216, w - 44, 14}, 10.5f, 0xffffff,
+            c.Text(L"Ещё " + std::to_wstring(reminders.size() - rows) + L" напоминаний", {22, 216, w - 44, 14}, 10.5f, 0xffffff,
                    .45f * alpha);
     }
     void SetPage(IslandPage next, int direction = 0) {
@@ -2639,7 +2639,7 @@ struct IslandWindow::Impl {
             const float cy=h/2;
             canvas->Line(21,cy,25,cy+4,Green,opacity,1.8f);
             canvas->Line(25,cy+4,32,cy-5,Green,opacity,1.8f);
-            canvas->Text(view.english?L"Copied":L"已拷贝",{w-98,cy-10,77,20},12,0xffffff,opacity,
+            canvas->Text(view.english?L"Скопировано":L"Скопировано",{w-98,cy-10,77,20},12,0xffffff,opacity,
                 WidgetTextWeight::Medium,WidgetTextAlign::Right);
             return FinishShape();
         }
@@ -3105,10 +3105,10 @@ struct IslandWindow::Impl {
     void StagedMenu(std::size_t index,POINT point){
         if(index>=tools->files.size())return;
         const std::vector<LumeWidgetMenu::Action> actions{
-            {view.english?L"Open":L"打开",1,true},
-            {view.english?L"Copy":L"复制",2,true},
-            {view.english?L"Cut":L"剪切",3,true},
-            {view.english?L"Remove from tray":L"移出暂存",4,true}};
+            {view.english?L"Открыть":L"Открыть",1,true},
+            {view.english?L"Копировать":L"Копировать",2,true},
+            {view.english?L"Сокращение":L"Вырезать",3,true},
+            {view.english?L"Удалить из лотка":L"Убрать из временного хранения",4,true}};
         menuOpen=true;KillTimer(hwnd,CollapseTimer);
         const auto chosen=LumeWidgetMenu::ShowItems(hwnd,point,actions,true);
         menuOpen=false;
@@ -3121,10 +3121,10 @@ struct IslandWindow::Impl {
         if(!tools->stashEnabled)return;
         POINT at{};GetCursorPos(&at);
         std::vector<LumeWidgetMenu::Action> actions;
-        actions.push_back({view.english?L"Copy all files":L"复制全部暂存文件",1,!tools->files.empty()});
-        actions.push_back({view.english?L"Clear file tray":L"清空暂存（不删除文件）",2,!tools->files.empty()});
+        actions.push_back({view.english?L"Копировать все файлы":L"Копировать все временные файлы",1,!tools->files.empty()});
+        actions.push_back({view.english?L"Ясный файловый лоток":L"Очистить временное хранилище (не удаляя файлы)",2,!tools->files.empty()});
         for(std::size_t i=0;i<tools->files.size();++i)actions.push_back({std::filesystem::path(tools->files[i]).filename().wstring(),static_cast<UINT>(100+i),true});
-        if(tools->files.empty())actions.push_back({view.english?L"Drop files onto the island":L"将文件拖到灵动岛即可暂存",0,false});
+        if(tools->files.empty())actions.push_back({view.english?L"Бросьте файлы на остров":L"Перетащите файлы на динамический остров, чтобы временно сохранить их",0,false});
         menuOpen=true;const auto command=LumeWidgetMenu::ShowItems(hwnd,at,actions);menuOpen=false;
         if(command==2){tools->files.clear();compactData.files=0;stagedCount=0;SyncFileIcons();NotifyTools();Activity();if(page==IslandPage::Files)Place();else Animate();return;}
         std::vector<std::wstring> chosen;

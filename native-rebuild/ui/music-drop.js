@@ -35,7 +35,7 @@ export function mountMusicDrop(root, {isEnabled, onFiles, onError}) {
       if (!zoneFor(event)) return;
       const files = Array.from(event.dataTransfer.files);
       if (!files.length) return;
-      if (files.length > 32) { onError("一次最多导入 32 个音乐文件"); return; }
+      if (files.length > 32) { onError("Импорт 32 музыкальных файлов одновременно"); return; }
       onFiles(files);
     },
     dragend() { highlight(null); },

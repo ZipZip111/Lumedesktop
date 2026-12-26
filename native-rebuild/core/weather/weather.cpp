@@ -12,17 +12,21 @@ struct SearchCity {
     std::uint32_t id;
     double latitude, longitude;
     const char* name;
+    const char* timezone = "Asia/Shanghai";
 };
 constexpr SearchCity searchCities[] = {
 #include "core/weather/china_locations.inc"
 };
-static_assert(std::size(searchCities) <= SearchCityCapacity);
-constexpr bool SortedSearchCities() {
-    for (std::size_t index = 1; index < std::size(searchCities); ++index)
-        if (searchCities[index - 1].id >= searchCities[index].id) return false;
+constexpr SearchCity russianCities[] = {
+#include "core/weather/russia_locations.inc"
+};
+static_assert(std::size(searchCities) + std::size(russianCities) <= SearchCityCapacity);
+template<std::size_t N> constexpr bool SortedSearchCities(const SearchCity (&cities)[N]) {
+    for (std::size_t index = 1; index < N; ++index)
+        if (cities[index - 1].id >= cities[index].id) return false;
     return true;
 }
-static_assert(SortedSearchCities());
+static_assert(SortedSearchCities(searchCities) && SortedSearchCities(russianCities));
 
 bool Text(std::string_view text, std::size_t max) {
     return !text.empty() && text.size() <= max &&
@@ -82,12 +86,18 @@ std::optional<std::size_t> SearchCityIndex(std::string_view id) noexcept {
     if (parsed.ec != std::errc{} || parsed.ptr != end) return {};
     const auto* entry = std::lower_bound(std::begin(searchCities), std::end(searchCities), number,
         [](const SearchCity& city, std::uint32_t expected) { return city.id < expected; });
-    if (entry == std::end(searchCities) || entry->id != number) return {};
-    return static_cast<std::size_t>(entry - std::begin(searchCities));
+    if (entry != std::end(searchCities) && entry->id == number)
+        return static_cast<std::size_t>(entry - std::begin(searchCities));
+    const auto* russian = std::lower_bound(std::begin(russianCities), std::end(russianCities), number,
+        [](const SearchCity& city, std::uint32_t expected) { return city.id < expected; });
+    if (russian == std::end(russianCities) || russian->id != number) return {};
+    return std::size(searchCities) + static_cast<std::size_t>(russian - std::begin(russianCities));
 }
 std::optional<std::string> SearchCityId(std::size_t index) {
-    if (index >= std::size(searchCities)) return {};
-    return "geo-" + std::to_string(searchCities[index].id);
+    if (index < std::size(searchCities)) return "geo-" + std::to_string(searchCities[index].id);
+    index -= std::size(searchCities);
+    if (index >= std::size(russianCities)) return {};
+    return "geo-" + std::to_string(russianCities[index].id);
 }
 bool ValidCity(std::string_view id) {
     return id == "auto" || SearchCityIndex(id).has_value() ||
@@ -95,8 +105,9 @@ bool ValidCity(std::string_view id) {
 }
 std::optional<Location> NamedLocation(std::string_view id) {
     if (const auto index = SearchCityIndex(id)) {
-        const auto& city = searchCities[*index];
-        return Location{city.latitude, city.longitude, city.name, "Asia/Shanghai"};
+        const auto& city = *index < std::size(searchCities) ? searchCities[*index] :
+            russianCities[*index - std::size(searchCities)];
+        return Location{city.latitude, city.longitude, city.name, city.timezone};
     }
     for (const auto& city : Cities())
         if (city.id == id) return Location{city.latitude, city.longitude, city.name, "Asia/Shanghai"};

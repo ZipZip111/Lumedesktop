@@ -113,12 +113,12 @@ const unmountWallpaperDrop=mountWallpaperDrop(document,{
   isEnabled:()=>state.view==="wallpaperLocal" && state.wallpaper.status!=="busy" &&
     ["idle","error"].includes(state.wallpaperStatus),
   onError:text=>showNotice(text==="一次最多导入 32 个壁纸文件"
-    ? t("一次最多导入 32 个壁纸文件","You can import up to 32 wallpaper files at a time.") : text),
+    ? t("一次最多导入 32 个壁纸文件","За один раз можно импортировать до 32 файлов обоев.") : text),
   onFiles:files=>{
     if (bridge.dropFiles(files)) {
       notices.dismiss();
       dispatch({type:"request",scope:"wallpaper",key:"import"});
-    } else showNotice(t("无法接收拖入的文件，请使用添加壁纸或更新 WebView2 Runtime","Could not receive dropped files. Use Add wallpaper or update WebView2 Runtime."));
+    } else showNotice(t("无法接收拖入的文件，请使用添加壁纸或更新 WebView2 Runtime","Не удалось принять перетащенные файлы. Нажмите «Добавить обои» или обновите WebView2 Runtime."));
   },
 });
 const wallpaperPreview=createWallpaperPreviewController({
@@ -146,7 +146,7 @@ const musicDesktopController=createMusicDesktop({
     syncMusicDesktopSettings(content,value);
     glass.sync();
   },
-  onError:()=>showNotice(t('桌面音乐组件操作失败，请重试','Could not update the desktop music widget.')),
+  onError:()=>showNotice(t('桌面音乐组件操作失败，请重试',"Не удалось обновить музыкальный виджет на рабочем столе.")),
 });
 const unmountOrganizerTitleEditor=mountOrganizerTitleEditor(content,{getState:()=>state,
   save:(collectionId,title)=>request('organizer','rename',collectionId,title)});
@@ -195,7 +195,7 @@ const unmountExpandedWidgets=mountExpandedWidgetPicker(content,{
   onChange:code=>request('dynamicIsland','expandedLayout',code),
 });
 function notify(title) {
-  showNotice(t(`${title}暂未接入`,`${title} is not yet available`));
+  showNotice(t(`${title}暂未接入`,`${title} пока недоступно`));
 }
 function showNotice(text, options) {
   notices.show(text, options);
@@ -211,13 +211,13 @@ const modal = createLumeModalController(document, {
   onUpdateDownload: () => {
     const accepted = applicationSettings.downloadUpdate();
     if (!accepted)
-      showNotice(t("暂时无法开始更新，请稍后重试","Could not start the update. Please try again."));
+      showNotice(t("暂时无法开始更新，请稍后重试","Не удалось начать обновление. Повторите попытку."));
     return accepted;
   },
   onUpdateInstall: () => {
     const accepted = applicationSettings.installUpdate();
     if (!accepted)
-      showNotice(t("暂时无法安装更新，请稍后重试","Could not install the update. Please try again."));
+      showNotice(t("暂时无法安装更新，请稍后重试","Не удалось установить обновление. Повторите попытку."));
     return accepted;
   },
 });
@@ -299,7 +299,7 @@ function dispatch(event) {
         state=reduce(state,{type:"back"});
         render();
       } else syncWallpaperControls(content,state,wallpaperPreview.playing);
-      showNotice(t("壁纸已从我的壁纸移除","Wallpaper removed from My wallpapers."));
+      showNotice(t("壁纸已从我的壁纸移除","Обои удалены из «Мои обои»."));
       return;
     }
   }
@@ -365,7 +365,7 @@ function render() {
       break;
     case "home":
       {
-        const key=JSON.stringify([t('首页','Home'),state.wallpaper.catalogStatus,
+        const key=JSON.stringify([t('首页',"Главная"),state.wallpaper.catalogStatus,
           wallpaperHomeItems(state).map(item=>[item.id,item.title,item.width,item.height,item.kind,wallpaperHeroImageUrl(item)])]);
         if(rememberedHomeView?.key===key){
           if(!content.contains(rememberedHomeView.root))content.replaceChildren(rememberedHomeView.root);
@@ -409,7 +409,7 @@ function render() {
       if(page!==undefined){content.innerHTML=page;break;}
       const item = [...modules, ...widgets].find(item => item.title === unavailableTitle);
       content.innerHTML = unavailablePage(item ? localizedItem(item).title
-        : unavailableTitle === "此功能" ? t("此功能","This feature") : unavailableTitle);
+        : unavailableTitle === "此功能" ? t("Эта функция","Эта функция") : unavailableTitle);
     }
   }
   wallpaperScroll.restore(content,state);
@@ -497,7 +497,7 @@ function beginWallpaperPreview(item) {
   wallpaperPreviewLease={selectionId:item.id,revision:state.wallpaper.revision,started:false,
     retryAttempted:false,failedUrls:new Set(),assetSource:"",mediaUrl:""};
   if (!bridge.wallpaper("preview",{id:item.libraryItem?.id || item.id}))
-    failWallpaperPreview(t("宿主未连接，无法播放预览","Host disconnected. Preview playback is unavailable."));
+    failWallpaperPreview(t("宿主未连接，无法播放预览","Связь с приложением потеряна. Предпросмотр недоступен."));
 }
 function wallpaperPreviewSurface() {
   return {
@@ -521,7 +521,7 @@ function handleWallpaperPreviewFailure(lease,media,source,failedUrl) {
     void playWallpaperPreviewAttempt(lease,media,source,retry);
     return;
   }
-  failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Preview playback failed. Check the network or media file."));
+  failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Не удалось воспроизвести предпросмотр. Проверьте сеть или медиафайл."));
 }
 function playWallpaperPreviewAttempt(lease,media,source,url) {
   if (wallpaperPreviewLease!==lease) return;
@@ -549,14 +549,14 @@ function continueWallpaperPreview() {
     return;
   }
   if (state.wallpaper.error) {
-    failWallpaperPreview(wallpaperNotice(state) || t("壁纸预览暂时不可用，请重试","Wallpaper preview is temporarily unavailable. Please try again."));
+    failWallpaperPreview(wallpaperNotice(state) || t("壁纸预览暂时不可用，请重试","Предпросмотр обоев временно недоступен. Повторите попытку."));
     return;
   }
   const media=item.libraryItem && !item.libraryItem.missing ? {...item,url:item.libraryItem.url} : item;
   if (!media.url) return;
   const source=media.url,candidate=wallpaperAssetPreferredUrl(source);
   if (!candidate) {
-    failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Preview playback failed. Check the network or media file."));
+    failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Не удалось воспроизвести предпросмотр. Проверьте сеть или медиафайл."));
     return;
   }
   lease.started=true;
@@ -702,7 +702,7 @@ content.addEventListener("click", (event) => {
   else if (button.dataset.open) {
     const id = button.dataset.open;
     if(id==="music")openMusicDesktopSettings();
-    else if(id==="notes"){if(!bridge.notes("openWindow"))showNotice(t("便签暂不可用","Notes are unavailable"));}
+    else if(id==="notes"){if(!bridge.notes("openWindow"))showNotice(t("便签暂不可用","Заметки недоступны"));}
     else if (["widgets", "clock", "calendar", "performance", "pomodoro", "countdown", "moments", "spectrum", "almanac", "todayTodo", "weather","organizer","icons","taskbar","minimize","radial","dock","dynamicIsland"].includes(id)) {
       if(id==="dynamicIsland")tab="home";
       else if(id==="todayTodo")tab="todo";
@@ -712,7 +712,7 @@ content.addEventListener("click", (event) => {
     }
     else {
       unavailableTitle =
-        [...modules, ...widgets].find((i) => i.id === id)?.title || "此功能";
+        [...modules, ...widgets].find((i) => i.id === id)?.title || "Эта функция";
       dispatch({ type: "navigate", view: "unavailable" });
     }
   } else if (button.dataset.action === "notes-toggle") {
@@ -793,7 +793,7 @@ document.addEventListener("keydown",event=>{
   if (event.key==="Escape") {
     event.preventDefault();
     setWallpaperPanel(null,{restoreFocus:true});
-  } else if (state.wallpaperPanel==="targets" && ["ArrowDown","ArrowUp","Home","End"].includes(event.key)) {
+  } else if (state.wallpaperPanel==="targets" && ["ArrowDown","ArrowUp","Главная","End"].includes(event.key)) {
     const buttons=[...content.querySelectorAll("#wallpaper-target-menu button:not(:disabled)")];
     if (!buttons.length) return;
     event.preventDefault();
@@ -852,7 +852,7 @@ content.addEventListener("error",event=>{
       const media=item.libraryItem && !item.libraryItem.missing ? {...item,url:item.libraryItem.url} : item;
       handleWallpaperPreviewFailure(lease,media,lease.assetSource || media.url,
         lease.mediaUrl || event.target.currentSrc || event.target.src);
-    } else failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Preview playback failed. Check the network or media file."));
+    } else failWallpaperPreview(t("预览播放失败，请检查网络或媒体文件","Не удалось воспроизвести предпросмотр. Проверьте сеть или медиафайл."));
   }
 },true);
 // Native <details> toggle events do not bubble; capture also covers new pages.
@@ -906,12 +906,12 @@ const unsubscribe = bridge.subscribe((message) => {
     if(newlyDetected.length) {
       showedMismatchNotice=true;
       const mismatch=newlyDetected[0];
-      const component=({dock:'Dock',taskbar:t('任务栏','Taskbar'),wallpaper:t('壁纸','Wallpaper')})[mismatch.component]||mismatch.component;
+      const component=({dock:'Dock',taskbar:t('任务栏',"Панель задач"),wallpaper:t('壁纸',"Обои")})[mismatch.component]||mismatch.component;
       showNotice(newlyDetected.length>1
         ? t(`诊断发现 ${newlyDetected.length} 个效果不一致，包括 ${component}（当前状态：${mismatch.actual}）`,
-          `Diagnostics found ${newlyDetected.length} effect mismatches, including ${component} (observed: ${mismatch.actual}).`)
+          `Диагностика обнаружила ${newlyDetected.length} несоответствий эффектов, включая ${component} (фактически: ${mismatch.actual}).`)
         : t(`诊断发现 ${component} 已启用，但当前状态与预期不符（${mismatch.actual}）`,
-          `Diagnostics found ${component} enabled, but its observed state differs from the expected effect (${mismatch.actual}).`));
+          `Диагностика обнаружила ${component} включено, но фактическое состояние отличается от ожидаемого (${mismatch.actual}).`));
     }
     for(const key of [...announcedDiagnosticMismatches])if(!currentKeys.has(key))announcedDiagnosticMismatches.delete(key);
     for(const key of [...announcedDiagnosticFaults]) {
@@ -931,7 +931,7 @@ const unsubscribe = bridge.subscribe((message) => {
   if(issue&&!showedMismatchNotice&&!announcedDiagnosticFaults.has(issueKey)) {
     announcedDiagnosticFaults.add(issueKey);
     showNotice(t('Lume 发现组件运行异常，诊断记录已保存。打开“诊断与维护”查看详情。',
-      'Lume detected a component fault and saved diagnostic details. Open Diagnostics & maintenance to review them.'));
+      "Lume обнаружил сбой компонента и сохранил подробности. Откройте «Диагностика и обслуживание»."));
   }
   if(message.type==='diagnostics-state'&&diagnosticsRecorder.native().events.length===0&&
       diagnosticsRecorder.native().mismatches.length===0)announcedDiagnosticFaults.clear();
@@ -1031,5 +1031,5 @@ prepareInitialView(content).then(() => {
 }).catch(() => {
   // Keep the native startup deadline active; its visible error path handles
   // missing local assets instead of declaring an incomplete first page ready.
-  showNotice(t("首页资源加载失败，请检查安装包内的界面资源。","Could not load home page resources. Check the UI resources in the installation package."));
+  showNotice(t("首页资源加载失败，请检查安装包内的界面资源。","Не удалось загрузить ресурсы главной страницы. Проверьте файлы интерфейса в папке приложения."));
 });

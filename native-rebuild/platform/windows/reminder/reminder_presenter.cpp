@@ -197,7 +197,7 @@ struct ReminderPresenter::Impl : std::enable_shared_from_this<Impl> {
             bellPath.AddBezier(bx,by-6,bx+6,by-6,bx+4,by+1,bx+6,by+4);
             bellPath.AddLine(bx+6,by+4,bx-6,by+4);
             graphics.DrawPath(&bell,&bellPath); graphics.DrawArc(&bell,bx-2,by+4,4.f,4.f,0.f,180.f);
-            text(L"Lume · 日程提醒",{x+32,top,width-2*x-68,28},255);
+            text(L"Lume · Напоминание о событии",{x+32,top,width-2*x-68,28},255);
             entry.close = {width-x-28,top,28,28};
             if (entry.hover==1 || entry.pressed==1) Round(graphics,entry.close,6,Color(fg,entry.pressed==1?38:20));
             Gdiplus::Pen cross(color,1.5f);
@@ -206,12 +206,12 @@ struct ReminderPresenter::Impl : std::enable_shared_from_this<Impl> {
             graphics.DrawLine(&cross,cx+4.5f,cy-4.5f,cx-4.5f,cy+4.5f);
             const float titleY=top+28+(compact?6.f:10.f);
             const float titleHeight=compact?25.f:56.f;
-            text(entry.notice.title.empty()?L"日程提醒":entry.notice.title,{x,titleY,width-2*x,titleHeight},255,!compact,true);
+            text(entry.notice.title.empty()?L"Напоминание о событии":entry.notice.title,{x,titleY,width-2*x,titleHeight},255,!compact,true);
             text(entry.notice.time,{x,titleY+titleHeight+(compact?6.f:10.f),width-2*x,18},199);
             const float footerY=std::max(top+28.f,height-top-30.f);
             entry.open={width-x-74,footerY,74,30};
             Round(graphics,entry.open,6,Color(fg,entry.pressed==2?55:entry.hover==2?42:30),Color(fg,56));
-            text(L"查看日程",{entry.open.X+10,footerY,58,30},255);
+            text(L"Открыть расписание",{entry.open.X+10,footerY,58,30},255);
             text(entry.notice.status,{x,footerY,std::max(0.f,entry.open.X-x-10),30},217);
         }
         POINT origin{}; SIZE size{r.right,r.bottom};
@@ -296,7 +296,7 @@ bool ReminderPresenter::Show(const ReminderNotice& notice, const ReminderAppeara
         [&](const auto& entry){return Same(entry->notice,notice);})) return false;
     const auto entry=std::make_shared<Impl::Entry>(); entry->owner=self; entry->notice=notice;
     const auto g=self->Bounds(); entry->dpi=g.dpi;
-    if (!CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,kClass,L"Lume 日程提醒",WS_POPUP,
+    if (!CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW|WS_EX_NOACTIVATE,kClass,L"Lume — напоминание о событии",WS_POPUP,
         g.area.right-g.margin-g.width,g.area.bottom-g.margin-g.height,g.width,g.height,nullptr,nullptr,self->instance,entry.get())) return false;
     self->entries.push_back(entry);
     window_layer::Register(entry->window,window_layer::Kind::Popup);

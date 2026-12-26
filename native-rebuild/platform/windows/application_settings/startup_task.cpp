@@ -38,7 +38,7 @@ bool Connect(ComPtr<ITaskService>& service, ComPtr<ITaskFolder>& root) {
 std::wstring StartupTaskName() {
     // One task per Windows user: the task namespace is shared by the machine.
     const auto user = UserName();
-    return user.empty() ? std::wstring{} : L"Lume Startup (" + user + L")";
+    return user.empty() ? std::wstring{} : L"Lume Russian Startup (" + user + L")";
 }
 
 bool EnsureStartupTask(const std::wstring& executable, const std::wstring& arguments) {
@@ -122,7 +122,7 @@ bool RunEntryDisabledByUser() {
             0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS) return false;
     BYTE data[16]{};
     DWORD size = sizeof(data), type = 0;
-    const bool read = RegQueryValueExW(key, L"Lume", nullptr, &type, data, &size) == ERROR_SUCCESS &&
+    const bool read = RegQueryValueExW(key, L"LumeRussian", nullptr, &type, data, &size) == ERROR_SUCCESS &&
                       type == REG_BINARY && size >= 1;
     RegCloseKey(key);
     return read && (data[0] & 1) != 0;

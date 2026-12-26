@@ -424,8 +424,8 @@ MusicDesktopState ProjectMusicDesktopState(const music::MusicSnapshot& snapshot)
     state.canSeek = state.canToggle && state.duration > 0;
     state.playing = state.canToggle && snapshot.playing;
     if (!ready || !valid) state.title = snapshot.status == music::PlaybackStatus::Error ?
-        L"\u97f3\u4e50\u4fe1\u606f\u6682\u4e0d\u53ef\u7528" : L"\u6682\u65e0\u64ad\u653e";
-    else if (state.title.empty()) state.title = L"\u672a\u77e5\u6b4c\u66f2";
+        L"Музыка недоступна" : L"Ничего не играет";
+    else if (state.title.empty()) state.title = L"Неизвестный трек";
     return state;
 }
 
@@ -455,7 +455,7 @@ struct MusicDesktopControls::Impl {
         WidgetWindowPorts ports;
         ports.glassScope = lume::platform::windows::glass_scope::Music;
         ports.supportsNoMaterial = false;
-        ports.createLabel = L"新建音乐";  // Sends WidgetAction::Create.
+        ports.createLabel = L"Добавить музыку";  // Sends WidgetAction::Create.
         ports.draw = [this](WidgetCanvas& canvas, float w, float h) { Draw(canvas, w, h); };
         ports.interactiveAt = [this](float x, float y) { return Hit(x, y) >= 0; };
         ports.event = [this](HWND hwnd, UINT msg, WPARAM w, LPARAM l) { return Input(hwnd, msg, w, l); };
@@ -647,8 +647,8 @@ struct MusicDesktopControls::Impl {
         const auto layout = Geometry();
         const auto dpi = GetDpiForWindow(window->Handle());
         tooltipText = {
-            L"\u4e0a\u4e00\u9996", state.playing ? L"\u6682\u505c" : L"\u64ad\u653e",
-            L"\u4e0b\u4e00\u9996", L"\u64ad\u653e\u8fdb\u5ea6",
+            L"Предыдущий трек", state.playing ? L"Пауза" : L"Воспроизвести",
+            L"Следующий трек", L"Ход воспроизведения",
             state.title + L"\n" + state.artist + L"\n" + state.album};
         SetWindowTextW(window->Handle(), (L"Lume Music: "+state.title).c_str());
         for (UINT_PTR id = 1; id <= 5; ++id) {
@@ -934,7 +934,7 @@ struct MusicDesktopControls::Impl {
             canvas.Line(x, y, x+art.width*.22f, y+art.height*.1f, 0xffffff, .5f, 2);
             canvas.Rounded({x-8, y+art.height*.35f, 9, 6}, 3, 0xffffff, .5f);
         }
-        Ellipsis(canvas, state.title.empty() ? L"\u6682\u65e0\u64ad\u653e" : state.title,
+        Ellipsis(canvas, state.title.empty() ? L"Ничего не играет" : state.title,
             layout.title, layout.titleSize, 1, true);
         Ellipsis(canvas, state.canToggle ? (state.artist.empty() ? state.album : state.artist) : L"",
             layout.artist, layout.artistSize, .7f);

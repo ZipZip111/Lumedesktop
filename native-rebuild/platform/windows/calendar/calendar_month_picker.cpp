@@ -17,7 +17,7 @@ bool CalendarMonthPicker::Open(HINSTANCE instance,HWND owner,CalendarRect screen
     if(!renderer_->Initialize()) {renderer_.reset();return false;}
     WNDCLASSEXW wc{};wc.cbSize=sizeof(wc);wc.hInstance=instance;wc.lpfnWndProc=WindowProc;wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=kClass;
     if(!RegisterClassExW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS){renderer_.reset();return false;}
-    window_=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW,kClass,L"选择月份",WS_POPUP,static_cast<int>(screen.x),static_cast<int>(screen.y),MulDiv(static_cast<int>(width_),static_cast<int>(dpi),96),MulDiv(static_cast<int>(height_),static_cast<int>(dpi),96),owner,nullptr,instance,this);
+    window_=CreateWindowExW(WS_EX_LAYERED|WS_EX_TOOLWINDOW,kClass,L"Выбрать месяц",WS_POPUP,static_cast<int>(screen.x),static_cast<int>(screen.y),MulDiv(static_cast<int>(width_),static_cast<int>(dpi),96),MulDiv(static_cast<int>(height_),static_cast<int>(dpi),96),owner,nullptr,instance,this);
     if(!window_){renderer_.reset();return false;}
     window_layer::Register(window_,window_layer::Kind::Popup,owner);
     Paint(); ShowWindow(window_,SW_SHOW); SetFocus(window_); return true;

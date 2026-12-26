@@ -28,7 +28,7 @@ if (!stickyId) {
   close.type = "button";
   close.className = "NotesWindowClose";
   close.dataset.notesWindowClose = "";
-  close.title = close.ariaLabel = t("关闭便签", "Close notes");
+  close.title = close.ariaLabel = t("关闭便签", "Закрытые заметки");
   close.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 10 10M17 7 7 17"/></svg>';
   root.append(close);
   close.addEventListener("click", () => windowAction("close"));

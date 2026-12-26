@@ -8,7 +8,7 @@ const InertImage = Node.create({
   name: "inertImage", group: "inline", inline: true, atom: true,
   addAttributes: () => ({ alt: { default: "" }, src: { default: "" }, title: { default: null } }),
   parseHTML: () => [{ tag: "span[data-notes-image]" }],
-  renderHTML: ({ node }) => ["span", { "data-notes-image": "", class: "MdImage" }, node.attrs.alt || "图片"],
+  renderHTML: ({ node }) => ["span", { "data-notes-image": "", class: "MdImage" }, node.attrs.alt || "Фотографии"],
   markdownTokenName: "image",
   parseMarkdown: (token) => ({ type: "inertImage", attrs: { alt: token.text || "", src: token.href || "", title: token.title || null } }),
   renderMarkdown: (node) => `![${node.attrs.alt}](${node.attrs.src}${node.attrs.title ? ` "${node.attrs.title}"` : ""})`,
@@ -78,8 +78,8 @@ export function createNotesRichEditor(element, options = {}) {
       TaskList, TaskItem.configure({ nested: true }), TableKit.configure({ table: { resizable: false } }), InertImage,
       mathExtension(InlineMath, "math", options, selectFormula), mathExtension(BlockMath, "block", options, selectFormula)],
     editorProps: {
-      attributes: { class: "tiptap NotesRichContent", role: "textbox", "aria-multiline": "true", "aria-label": options.label || "便签正文",
-        "data-placeholder": options.placeholder || "写下你的想法…", spellcheck: "false" },
+      attributes: { class: "tiptap NotesRichContent", role: "textbox", "aria-multiline": "true", "aria-label": options.label || "Подпиши текст.",
+        "data-placeholder": options.placeholder || "Пишите свои мысли...", spellcheck: "false" },
       handleDOMEvents: { click: (_view, event) => {
         if (event.target.closest?.("a")) { event.preventDefault(); return true; }
         return false;

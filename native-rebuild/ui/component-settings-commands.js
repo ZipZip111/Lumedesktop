@@ -158,7 +158,7 @@ export function createComponentSettingsCommands({getState,request,send,showNotic
         else {
           target.value=String(state.minimize[key]);
           showNotice(t(`${key==='durationMs'?'动画时长':'任务栏显示时长'}需要填写 ${min} 到 ${max} 毫秒的整数`,
-            `${key==='durationMs'?'Animation duration':'Taskbar display duration'} must be an integer between ${min} and ${max} milliseconds.`));
+            `${key==='durationMs'?"Длительность анимации":"Время отображения панели задач"} должно быть целым числом между ${min} и ${max} Миллисекунды.`));
         }
         return true;
       }
@@ -166,7 +166,7 @@ export function createComponentSettingsCommands({getState,request,send,showNotic
         if(Number.isInteger(value)&&value>=3&&value<=60)request('icons','delay',value);
         else {
           target.value=String(state.icons.autoHideDelay);
-          showNotice(t('自动隐藏延迟需要填写 3 到 60 秒的整数','Auto-hide delay must be an integer between 3 and 60 seconds.'));
+          showNotice(t('自动隐藏延迟需要填写 3 到 60 秒的整数',"Автозадержка должна быть целым числом от 3 до 60 секунд."));
         }
         return true;
       }

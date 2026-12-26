@@ -14,26 +14,26 @@ const localTrack = track => track?.id?.startsWith('local-');
 const membershipBadges = new Set(['qq-green-vip','qq-super-vip','netease-vip','netease-svip','kugou-vip','qishui-vip']);
 const qualityOptions = {
   netease:[
-    ['hires','Hi-Res','Hi-Res 音质','netease-vip'],
-    ['lossless','无损','无损音质','netease-vip'],
-    ['high','极高','HQ · 最高 320kbps'],['standard','标准','128kbps'],
+    ['hires','Hi-Res',"Звук Hi-Res",'netease-vip'],
+    ['lossless',"Без повреждений","Без потери звука",'netease-vip'],
+    ['high',"Очень высоко.","HQ Highest 320 Кбит/с"],['standard',"Стандарт",'128kbps'],
   ],
   qq:[
-    ['hires','臻品音质','高解析无损','qq-super-vip'],
-    ['lossless','SQ无损品质','无损音质','qq-green-vip'],
-    ['high','HQ高品质','最高 320kbps','qq-green-vip'],
-    ['standard','标准品质','标准音质'],
+    ['hires',"произношение","Все в порядке.",'qq-super-vip'],
+    ['lossless',"SQ без потери качества","Без потери звука",'qq-green-vip'],
+    ['high',"Высокое качество HQ","Максимально 320 кбит/с",'qq-green-vip'],
+    ['standard',"Стандартное качество","Стандартный звук"],
   ],
   kugou:[
-    ['standard','128K','标准音质'],['high','320K','高品质','kugou-vip'],
-    ['lossless','无损','无损音质','kugou-vip'],['hires','Hi-Res','Hi-Res 音质','kugou-vip'],
+    ['standard','128K',"Стандартный звук"],['high','320K',"Высокое качество",'kugou-vip'],
+    ['lossless',"Без повреждений","Без потери звука",'kugou-vip'],['hires','Hi-Res',"Звук Hi-Res",'kugou-vip'],
   ],
-  qishui:[['standard','标准','平台提供的音源']],
+  qishui:[['standard',"Стандарт","Источники звука, предоставляемые Платформой"]],
 };
 // Higher membership tiers include the lower ones.
-const membershipNames = {'qq-green-vip':'QQ音乐绿钻','qq-super-vip':'QQ音乐超级会员',
-  'netease-vip':'网易云黑胶VIP','netease-svip':'网易云黑胶SVIP','kugou-vip':'酷狗VIP',
-  'qishui-vip':'汽水音乐会员'};
+const membershipNames = {'qq-green-vip':"Музыкальный зелёный бриллиант QQ",'qq-super-vip':"QQQ Музыка Супермен",
+  'netease-vip':"Черная лента с поддержкой Web VIP",'netease-svip':"Веб-безоблачный клей SVIP",'kugou-vip':"Крутая собака, VIP.",
+  'qishui-vip':"Член музыкальной соды."};
 const membershipCovers = {'qq-green-vip':['qq-green-vip','qq-super-vip'],'qq-super-vip':['qq-super-vip'],
   'netease-vip':['netease-vip','netease-svip'],'netease-svip':['netease-svip'],'kugou-vip':['kugou-vip'],
   'qishui-vip':['qishui-vip']};
@@ -44,7 +44,7 @@ export function musicMembershipBlocked(library, kind) {
   const provider=kind.split('-')[0];
   const account = library?.accounts?.find(item=>item.provider===provider);
   const held = (account?.memberships||[]).some(item=>item.active===true&&membershipCovers[kind].includes(item.kind));
-  return held ? '' : `需要${membershipNames[kind]}`;
+  return held ? '' : `Да.${membershipNames[kind]}`;
 }
 const audioQualities = new Set(Object.values(qualityOptions).flat().map(option=>option[0]));
 const escapeHtml = value => text(value).replace(/[&<>"']/g, character => ({
@@ -88,7 +88,7 @@ export function initialMusicState() {
 
 function normalizeTrack(track) {
   if (!track || typeof track !== 'object' || !text(track.id)) return null;
-  return {id:text(track.id), title:text(track.title) || '未知歌曲', artist:text(track.artist),
+  return {id:text(track.id), title:text(track.title) || "Неизвестная песня", artist:text(track.artist),
     album:text(track.album), source:text(track.source), artwork:safeImage(track.artwork),
     duration:Math.max(0, number(track.duration)), vipRequired:track.vipRequired===true,
     ...(membershipBadges.has(track.membershipBadge) ? {membershipBadge:track.membershipBadge} : {})};
@@ -144,22 +144,22 @@ export function musicCommand(action, fields = {}, state = initialMusicState()) {
 export function musicPlaybackError(error) {
   if (!error) return '';
   const refused = /^music-source-netease-code-(-?\d{1,9})$/.exec(error);
-  if (refused) return `网易云拒绝了本次播放请求（${refused[1]}），请稍后重试`;
+  if (refused) return `Интернет-облако отклонило этот запрос.${refused[1]}Пожалуйста, попробуйте еще раз позже.`;
   return {
-    'music-source-expired':'音乐平台登录已过期，请重新扫码登录',
-    'music-source-network':'网络连接失败，请检查网络后重试',
-    'music-source-unavailable':'音乐平台暂未提供可播放音源，请稍后重试',
-    'music-source-not-playable':'音乐平台未返回可播放音源，可以试试其他歌曲或音乐来源',
-    'music-source-protected-audio':'音乐平台仅提供受保护的音源，Lume 无法播放这首歌',
-    'music-source-unsupported':'音乐平台不支持当前播放方式，可以试试其他歌曲或音乐来源',
-    'music-source-timeout':'获取音源超时，请检查网络后重试',
-    'music-source-service':'音乐平台响应异常，请稍后重试',
-    'music-source-rate-limited':'音乐平台请求过于频繁，请稍后重试',
-    'music-source-preview-only':'音乐平台仅提供试听片段，当前账号无法播放完整版',
-    'music-source-entitlement':'当前音乐平台账号没有这首歌的播放权限',
-    'music-quality-buffering-timeout':'新音质缓冲较慢，已保留原音质播放，请稍后重试',
-    'load-failed':'这首歌的音频格式无法播放',
-  }[error] || '音乐操作未成功';
+    'music-source-expired':"Логин музыкальной платформы истек, пожалуйста, перекодируйте логин",
+    'music-source-network':"Подключение к сети не удалось. Проверьте сеть и попробуйте еще раз.",
+    'music-source-unavailable':"Музыкальная платформа еще не предоставила воспроизводимый источник звука. Пожалуйста, попробуйте еще раз позже.",
+    'music-source-not-playable':"Музыкальная платформа не возвращается к воспроизводимым источникам звука и может пробовать другие песни или источники музыки.",
+    'music-source-protected-audio':"Музыкальная платформа предоставляет только защищенные источники звука, и Lume не может воспроизводить эту песню.",
+    'music-source-unsupported':"Музыкальная платформа не поддерживает текущую игру, но может попробовать другие песни или музыкальные источники.",
+    'music-source-timeout':"Получите звук сверхурочно, проверьте сеть и попробуйте еще раз.",
+    'music-source-service':"Музыкальная платформа реагирует ненормально.Пожалуйста, попробуйте позже.",
+    'music-source-rate-limited':"Музыкальная платформа просит слишком часто. Пожалуйста, попробуйте еще раз позже.",
+    'music-source-preview-only':"Музыкальная платформа предоставляет только тестовые клипы, а текущий аккаунт не может воспроизводить полную версию.",
+    'music-source-entitlement':"Текущий аккаунт музыкальной платформы не имеет права воспроизводить эту песню.",
+    'music-quality-buffering-timeout':"Новый звуковой буфер медленный и оригинальный звук зарезервирован.",
+    'load-failed':"Аудио формат этой песни не воспроизводится.",
+  }[error] || "Музыкальная операция провалилась";
 }
 
 function artwork(track, className, fallback='disc') {
@@ -175,16 +175,16 @@ function membershipBadge(track) {
   const badge = track?.membershipBadge;
   if (badge === 'qq-green-vip' || badge === 'qq-super-vip') {
     const superVip = badge === 'qq-super-vip';
-    return `<span class="MusicSongMembership MusicSongMembership--qq-${superVip ? 'super' : 'green'}" data-song-membership-badge="${badge}" data-song-membership-icon="${badge}" title="${superVip ? 'QQ 超级会员' : 'QQ 绿钻会员'}" aria-label="${superVip ? 'QQ 超级会员' : 'QQ 绿钻会员'}"><img data-music-image src="https://y.qq.com/mediastyle/lv-icon/v14/2x/${superVip?'svip5':'vip5'}.png" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
+    return `<span class="MusicSongMembership MusicSongMembership--qq-${superVip ? 'super' : 'green'}" data-song-membership-badge="${badge}" data-song-membership-icon="${badge}" title="${superVip ? "QQQ Супермен" : "QQ, \"Зеленые бриллианты\"."}" aria-label="${superVip ? "QQQ Супермен" : "QQ, \"Зеленые бриллианты\"."}"><img data-music-image src="https://y.qq.com/mediastyle/lv-icon/v14/2x/${superVip?'svip5':'vip5'}.png" alt="" loading="lazy" decoding="async" draggable="false"></span>`;
   }
   if (badge === 'netease-vip' || badge === 'netease-svip') {
-    const label = badge === 'netease-svip' ? '网易云黑胶SVIP' : '网易云黑胶VIP';
+    const label = badge === 'netease-svip' ? "Веб-безоблачный клей SVIP" : "Черная лента с поддержкой Web VIP";
     return `<span class="MusicSongMembership MusicSongMembership--netease${badge === 'netease-svip' ? ' is-super' : ''}" data-song-membership-badge="${badge}" data-song-membership-provider="netease" title="${label}" aria-label="${label}">${icon('disc')}</span>`;
   }
   if (badge === 'kugou-vip') {
     return `<span class="MusicSongMembership MusicSongMembership--kugou" data-song-membership-badge="${badge}" data-song-membership-provider="kugou" title="酷狗VIP会员" aria-label="酷狗VIP会员">VIP</span>`;
   }
-  return track?.vipRequired ? '<span class="MusicTrackVip" title="需要会员或付费权益" aria-label="需要会员或付费权益">VIP</span>' : '';
+  return track?.vipRequired ? "<span class=\"MusicTrackVip\" title=\"Требуемые членские или платные проценты\" aria-label=\"Требуемые членские или платные проценты\">VIP</span>" : '';
 }
 
 function audioQualityControl(state, library) {
@@ -192,24 +192,23 @@ function audioQualityControl(state, library) {
   const memberships=library.accounts?.find(account=>account.provider===provider)?.memberships||[];
   const quality=state.audio?.quality;
   const switching=state.audio?.switching===true;
-  const requested=options.find(option=>option[0]===state.audio?.requestedQuality)?.[1]||'音质';
+  const requested=options.find(option=>option[0]===state.audio?.requestedQuality)?.[1]||"Звук звука";
   const fallback=!switching&&quality&&quality!==state.audio?.requestedQuality;
-  const label=!state.current?'音质':!onlineTrack(state.current)?'原始':
-    options.find(option=>option[0]===quality)?.[1]||'音质';
-  const title=(state.audio?.bitrate?`音质：${label} · ${Math.round(state.audio.bitrate/1000)}kbps`:`音质：${label}`)+
-    (switching?` · 正在切换至${requested}，继续播放${label}`:fallback?` · ${requested}暂不可用，已使用${label}`:'');
+  const label=!state.current?"Звук звука":!onlineTrack(state.current)?"Оригинал":
+    options.find(option=>option[0]===quality)?.[1]||"Звук звука";
+  const title=(state.audio?.bitrate?`Звук:${label} · ${Math.round(state.audio.bitrate/1000)}kbps`:`Звук:${label}`)+
+    (switching?` • Переключение на${requested}Продолжай играть.${label}`:fallback?` · ${requested}Пока не доступно, используется${label}`:'');
   const selectable=options.length>0&&state.session>0;
   return `<div class="MusicAudioQualityPicker" data-music-quality-picker>
-    <button type="button" class="MusicAudioQuality" data-music-quality data-music-quality-trigger title="${title}" aria-label="${title}" aria-busy="${switching}" aria-haspopup="menu" aria-expanded="false" ${selectable?'':'disabled'}>${switching?'切换中…':label}</button>
-    <div class="MusicAudioQualityMenu" data-music-quality-menu role="menu" aria-label="音质" hidden>${options.map(([value,name,detail,badge])=>{
+    <button type="button" class="MusicAudioQuality" data-music-quality data-music-quality-trigger title="${title}" aria-label="${title}" aria-busy="${switching}" aria-haspopup="menu" aria-expanded="false" ${selectable?'':'disabled'}>${switching?"Переключение...":label}</button>\n    <div class=\"MusicAudioQualityMenu\" data-music-quality-menu role=\"menu\" aria-label=\"Звук звука\" hidden>${options.map(([value,name,detail,badge])=>{
       if(provider==='qq'&&value==='standard'&&state.current.vipRequired)badge='qq-green-vip';
       const membership=memberships.find(item=>item.kind===badge);
       const blocked=musicMembershipBlocked(library,badge);
       const image=safeImage(membership?.iconUrl);
       const marker=image?`<span class="MusicQualityMembership${membership.active===false?' is-inactive':''}"><img data-music-image src="${escapeHtml(image)}" alt="" decoding="async"></span>`:
         badge?.startsWith('netease')?'':badge?membershipBadge({membershipBadge:badge}):'';
-      const status=switching&&value===state.audio?.requestedQuality?'正在切换…':
-        fallback&&value===state.audio?.requestedQuality?`暂不可用，当前播放${label}`:detail;
+      const status=switching&&value===state.audio?.requestedQuality?"Переключение...":
+        fallback&&value===state.audio?.requestedQuality?`Недоступно сейчас, текущая игра${label}`:detail;
       return `<button type="button" role="menuitemradio" aria-checked="${value===(quality||state.audio?.requestedQuality)}" data-music-quality-option="${value}"${blocked?` disabled aria-disabled="true" title="${blocked}"`:''}><span><span class="MusicQualityName">${name}${marker}</span><small>${blocked||status}</small></span><span class="MusicQualityCheck" aria-hidden="true">${icon('check')}</span></button>`;
     }).join('')}</div></div>`;
 }
@@ -220,30 +219,19 @@ function navButton(id, label, name, active) {
 
 function sidebar(state, view, library) {
   const playlists = (library.playlists || []).filter(item => (item.owned ? 'owned' : 'subscribed') === (view.playlistGroup || 'owned'));
-  const empty = view.playlistGroup === 'subscribed' ? '还没有收藏歌单' : '还没有自建歌单';
-  return `<aside class="MusicSidebar" data-music-home-sidebar aria-label="音乐导航">
-    <div class="MusicBrand">音乐</div>
-    <div class="MusicNavLabel">在线音乐</div><nav class="MusicNav" aria-label="在线音乐">
-      ${navButton('recommendations','首页','home',view.nav)}${navButton('albums','探索','discover',view.nav)}</nav>
-    <div class="MusicNavLabel MusicNavLabel--library">我的音乐</div><nav class="MusicNav" aria-label="我的音乐">
-      ${navButton('favorites','喜欢','heart',view.nav)}${navButton('recent','最近播放','recent',view.nav)}</nav>
+  const empty = view.playlistGroup === 'subscribed' ? "Коллекции пока нет." : "Мы еще не создали свой собственный список.";
+  return `<aside class=\"MusicSidebar\" data-music-home-sidebar aria-label=\"Музыкальный навигатор\">\n    <div class=\"MusicBrand\">Музыка</div>\n    <div class=\"MusicNavLabel\">Онлайн музыка</div><nav class=\"MusicNav\" aria-label=\"Онлайн музыка\">\n      ${navButton('recommendations',"Домашняя страница",'home',view.nav)}${navButton('albums',"Исследовать",'discover',view.nav)}</nav>\n    <div class=\"MusicNavLabel MusicNavLabel--library\">Моя музыка.</div><nav class=\"MusicNav\" aria-label=\"Моя музыка.\">\n      ${navButton('favorites',"Нравится",'heart',view.nav)}${navButton('recent',"Недавняя игра",'recent',view.nav)}</nav>
     <section class="MusicPlaylistLibrary"><div class="MusicPlaylistTabs">
-      <button type="button" data-music-playlist-group="owned" aria-pressed="${view.playlistGroup !== 'subscribed'}">自建歌单</button><span>|</span>
-      <button type="button" data-music-playlist-group="subscribed" aria-pressed="${view.playlistGroup === 'subscribed'}">收藏歌单</button>
-      ${control('create-playlist','新建歌单','plus',{disabled:!library.signedIn||library.loading})}</div>
+      <button type="button" data-music-playlist-group="owned" aria-pressed="${view.playlistGroup !== 'subscribed'}\"и составьте список песен\".</button><span>|</span>\n      <button type=\"button\" data-music-playlist-group=\"subscribed\" aria-pressed=\"${view.playlistGroup === 'subscribed'}\"Список коллекций.</button>\n      ${control('create-playlist',"Новый Singlist",'plus',{disabled:!library.signedIn||library.loading})}</div>
       <div class="MusicPlaylistItems">${playlists.length ? playlists.map(item => `<button type="button" class="MusicPlaylistItem" data-music-playlist="${escapeHtml(musicCollectionKey(item))}" aria-current="${musicCollectionKey(item)===view.playlistId?'page':'false'}">${artwork(item,'MusicPlaylistArtwork')}<span>${escapeHtml(item.title)}</span></button>`).join('') : `<p class="MusicPlaylistEmpty">${empty}</p>`}</div></section>
-    <div class="MusicLocalLibrary">${navButton('local','本地音乐','queue',view.nav)}
-      <button class="MusicImportButton" type="button" data-music-action="import-local">${icon('upload')}<span>导入本地音乐</span></button></div>
-  </aside>`;
+    <div class="MusicLocalLibrary">${navButton('local',"Локальная музыка",'queue',view.nav)}
+      <button class="MusicImportButton" type="button" data-music-action="import-local">${icon('upload')}<span>Импорт местной музыки</span></button></div>\n  </aside>`;
 }
 
 function guestState(library) {
   return `<section class="MusicGuest" aria-labelledby="music-guest-title">
-    <div class="MusicGuestIcon">${icon('user')}</div><div class="MusicGuestCopy"><h1 id="music-guest-title">登录，开启你的音乐</h1>
-    <p>连接音乐平台账号，继续收听你的音乐。</p></div>
-    <div class="MusicProviderButtons">${musicProviderButtons(library.accounts)}</div>
-    <button class="MusicTextButton" type="button" data-music-action="import-local">${icon('upload')}导入本地音乐</button>
-  </section>`;
+    <div class="MusicGuestIcon">${icon('user')}</div><div class=\"MusicGuestCopy\"><h1 id=\"music-guest-title\">Логин, включи музыку.</h1>\n    <p>Подключитесь к учетной записи музыкальной платформы и продолжайте слушать свою музыку.</p></div>\n    <div class=\"MusicProviderButtons\">${musicProviderButtons(library.accounts)}</div>
+    <button class="MusicTextButton" type="button" data-music-action="import-local">${icon('upload')}Импорт местной музыки</button>\n  </section>`;
 }
 
 function recommendations(items, library) {
@@ -251,9 +239,9 @@ function recommendations(items, library) {
   const name = library.accounts?.find(account=>account.provider===library.providerId)?.displayName?.trim();
   const card = item => `<button class="MusicRecommendationCard" type="button" data-music-playlist="${escapeHtml(musicCollectionKey(item))}">
     <span class="MusicRecommendationArtwork">${artwork(item,'MusicRecommendationImage','queue')}</span>
-    <strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.description || '推荐歌单')}</span></button>`;
+    <strong>${escapeHtml(item.title)}</strong><span>${escapeHtml(item.description || "Список рекомендуемых песен")}</span></button>`;
   return `<section class="MusicRecommendations" data-music-home-recommendation-playlists>
-    <h2>${name ? `Hi ${escapeHtml(name)}，` : ''}为你推荐</h2><div class="MusicRecommendationGrid MusicRecommendationGrid--supply">${items.map(card).join('')}</div></section>`;
+    <h2>${name ? `Hi ${escapeHtml(name)}，` : ''}Это для тебя.</h2><div class=\"MusicRecommendationGrid MusicRecommendationGrid--supply\">${items.map(card).join('')}</div></section>`;
 }
 
 function trackTable(state, tracks, query='', {queue=false,rail=false,library={}}={}) {
@@ -261,26 +249,24 @@ function trackTable(state, tracks, query='', {queue=false,rail=false,library={}}
   const visible = tracks.filter(track => !term || [track.title,track.artist,track.album].some(value=>text(value).toLocaleLowerCase().includes(term)));
   const queueIndices=new Map();
   state.queue.forEach((track,index)=>{if(!queueIndices.has(track.id))queueIndices.set(track.id,index);});
-  return `<div class="MusicTrackList" data-music-home-track-list role="table" aria-label="歌曲列表">
-    <div class="MusicTableHead" role="row"><span role="columnheader">歌名/歌手</span><span role="columnheader" aria-label="歌曲操作"></span><span role="columnheader">专辑</span><span role="columnheader">时长</span></div>
-    ${visible.length ? visible.map((track,i) => {const index=queueIndices.get(track.id)??-1; const online=onlineTrack(track);
+  return `<div class=\"MusicTrackList\" data-music-home-track-list role=\"table\" aria-label=\"Список песен\">\n    <div class=\"MusicTableHead\" role=\"row\"><span role=\"columnheader\">Имя песни/певец</span><span role=\"columnheader\" aria-label=\"Песня Операции\"></span><span role=\"columnheader\">Альбом</span><span role=\"columnheader\">Длина</span></div>\n    ${visible.length ? visible.map((track,i) => {const index=queueIndices.get(track.id)??-1; const online=onlineTrack(track);
       const local=!queue&&localTrack(track);
       const liked=musicTrackLiked(library,track.id);
       const locked=online?musicMembershipBlocked(library,track.membershipBadge):'';
       return `<div class="MusicTrackRow${state.current?.id === track.id ? ' is-current' : ''}${locked?' is-locked':''}" role="row" data-music-track-id="${escapeHtml(track.id)}">
-      <div class="MusicTrackName" role="cell"><button type="button" class="MusicTrackPlay" data-music-action="${local?'local-play':online&&!queue?'online-play':'play-now'}" data-music-index="${index}" data-music-session="${state.session}" aria-label="播放 ${escapeHtml(track.title)}"${locked?` data-music-locked="${locked}" title="${locked}"`:''} ${index < 0&&!online&&!local||online&&!queue&&library.busy||local&&(library.localLoading||track.available===false) ? 'disabled' : ''}>
-      <span class="MusicTrackNumber">${i+1}</span>${artwork(track,'MusicTrackArtwork')}<span class="MusicTrackMeta"><span class="MusicTrackTitle"><strong>${escapeHtml(track.title)}</strong>${membershipBadge(track)}</span><span>${escapeHtml(track.artist || '本地音乐')}</span></span></button></div>
+      <div class="MusicTrackName" role="cell"><button type="button" class="MusicTrackPlay" data-music-action="${local?'local-play':online&&!queue?'online-play':'play-now'}" data-music-index="${index}" data-music-session="${state.session}\" aria-label=\"Воспроизвести ${escapeHtml(track.title)}"${locked?` data-music-locked="${locked}" title="${locked}"`:''} ${index < 0&&!online&&!local||online&&!queue&&library.busy||local&&(library.localLoading||track.available===false) ? 'disabled' : ''}>
+      <span class="MusicTrackNumber">${i+1}</span>${artwork(track,'MusicTrackArtwork')}<span class="MusicTrackMeta"><span class="MusicTrackTitle"><strong>${escapeHtml(track.title)}</strong>${membershipBadge(track)}</span><span>${escapeHtml(track.artist || "Локальная музыка")}</span></span></button></div>
       <div class="MusicTrackActions" role="cell">${rail?
-        online?control('like',liked?'取消喜欢':'喜欢','heart',{disabled:!canLikeMusicTrack(library,track.id),active:liked,extra:`aria-pressed="${liked}"`}):'':
+        online?control('like',liked?"Снимите это.":"Нравится",'heart',{disabled:!canLikeMusicTrack(library,track.id),active:liked,extra:`aria-pressed="${liked}"`}):'':
         queue?
-        control('insert-next','下一首播放','next')+control('remove-track','移出队列','remove'):
-        local?control('local-enqueue','加入播放队列','plus',{disabled:library.localLoading||track.available===false})+
-          control('local-remove','从本地库移除','remove',{disabled:library.localLoading}):
-        control('like',liked?'取消喜欢':'喜欢','heart',{disabled:!canLikeMusicTrack(library,track.id),active:liked,extra:`aria-pressed="${liked}"`})+
-        control('add-to-playlist','添加到歌单','plus',{disabled:!online||!library.signedIn||library.busy})}
-        ${!queue&&!rail?control(local?'local-next':'insert-next','下一首播放','next',{disabled:local?library.localLoading||track.available===false:index<0&&!online||online&&library.busy}):''}</div>
-      <span class="MusicTrackAlbum" role="cell">${escapeHtml(track.album || '本地文件')}</span><span class="MusicTrackTime" role="cell">${track.duration ? musicFormatTime(track.duration) : '--:--'}</span></div>`;}).join('') :
-      `<div class="MusicEmptyQueue">${term ? '没有匹配歌曲' : '暂无歌曲'}</div>`}</div>`;
+        control('insert-next',"Следующая игра",'next')+control('remove-track',"Перемещаем очередь",'remove'):
+        local?control('local-enqueue',"Присоединяйтесь к Playlist",'plus',{disabled:library.localLoading||track.available===false})+
+          control('local-remove',"Удалить из местной библиотеки",'remove',{disabled:library.localLoading}):
+        control('like',liked?"Снимите это.":"Нравится",'heart',{disabled:!canLikeMusicTrack(library,track.id),active:liked,extra:`aria-pressed="${liked}"`})+
+        control('add-to-playlist',"Добавить в список песен",'plus',{disabled:!online||!library.signedIn||library.busy})}
+        ${!queue&&!rail?control(local?'local-next':'insert-next',"Следующая игра",'next',{disabled:local?library.localLoading||track.available===false:index<0&&!online||online&&library.busy}):''}</div>
+      <span class="MusicTrackAlbum" role="cell">${escapeHtml(track.album || "Локальный файл")}</span><span class="MusicTrackTime" role="cell">${track.duration ? musicFormatTime(track.duration) : '--:--'}</span></div>`;}).join('') :
+      `<div class="MusicEmptyQueue">${term ? "Нет совпадений." : "Никаких песен."}</div>`}</div>`;
 }
 
 function homeContent(state, view, library) {
@@ -291,7 +277,7 @@ function homeContent(state, view, library) {
     view.search ? library.signedIn?library.searchTracks||[]:state.queue : view.nav === 'favorites' ? library.favorites || [] :
     view.nav === 'recent' ? library.recent || [] : collection?.tracks || library.tracks || [];
   const recommended = !view.search && ['recommendations','albums'].includes(view.nav) && !view.playlistId && library.signedIn ? library.recommendations || [] : [];
-  const title = view.search ? '搜索结果' : isLocal ? '本地音乐' : collection?.title || ({favorites:'喜欢',recent:'最近播放',albums:'探索',playlists:'歌单'})[view.nav] || '为你推荐';
+  const title = view.search ? "Результаты поиска" : isLocal ? "Локальная музыка" : collection?.title || ({favorites:"Нравится",recent:"Недавняя игра",albums:"Исследовать",playlists:"Список песен."})[view.nav] || "Это для тебя.";
   const terms=[library.signedIn?'':view.search,view.listQuery].filter(Boolean).map(value=>value.trim().toLocaleLowerCase());
   const visible=tracks.filter(track=>terms.every(term=>[track.title,track.artist,track.album]
     .some(value=>text(value).toLocaleLowerCase().includes(term))));
@@ -305,29 +291,28 @@ function homeContent(state, view, library) {
   const offset=(isLocal?library.localOffset:library.offset)||0;
   const limit=isLocal?library.localLimit||50:50;
   const headerArtwork = favoriteCover ? artwork(favoriteCover,'MusicPlaylistArtwork','heart') : '';
-  return `${recommended.length ? recommendations(recommended,library) : `<header class="MusicSectionHeader"><h1${headerArtwork?' style="display:flex;align-items:center;gap:10px"':''}>${headerArtwork}${escapeHtml(title)}</h1><div class="MusicSongTab">歌曲<span>${visible.length}</span></div></header>`}
-    <div class="MusicToolbar" data-music-home-toolbar><button class="MusicPrimaryButton" type="button" data-music-action="${localTrack(first)?'local-play':onlineTrack(first)?'online-play':'play-now'}" data-music-track="${escapeHtml(first?.id)}" data-music-index="${firstIndex}" ${!first || loading || error || !isLocal&&library.busy || firstIndex<0&&!localTrack(first)&&!onlineTrack(first) ? 'disabled' : ''}>${icon('play')}播放</button>
-      <div class="MusicListSearch">${view.listSearchOpen ? `<label>${icon('search')}<input data-music-list-search maxlength="512" aria-label="搜索当前列表" placeholder="搜索当前列表" value="${escapeHtml(view.listQuery || '')}">${control('close-list-search','关闭列表搜索','close')}</label>` : `<button type="button" class="MusicTextButton" data-music-action="list-search" aria-expanded="false">${icon('search')}搜索</button>`}</div></div>
-    ${loading&&!library.appending?'<p class="MusicEmptyQueue" role="status">正在加载...</p>':
-      error&&!library.appending?`<div class="MusicEmptyQueue" role="status">${escapeHtml(isLocal?'本地音乐库读取失败，请重试':musicOnlineError(error))}${control(isLocal?'local-retry':'online-retry','重试','reset')}</div>`:
+  return `${recommended.length ? recommendations(recommended,library) : `<header class="MusicSectionHeader"><h1${headerArtwork?' style="display:flex;align-items:center;gap:10px"':''}>${headerArtwork}${escapeHtml(title)}</h1><div class=\"MusicSongTab\">Песни<span>${visible.length}</span></div></header>`}
+    <div class="MusicToolbar" data-music-home-toolbar><button class="MusicPrimaryButton" type="button" data-music-action="${localTrack(first)?'local-play':onlineTrack(first)?'online-play':'play-now'}" data-music-track="${escapeHtml(first?.id)}" data-music-index="${firstIndex}" ${!first || loading || error || !isLocal&&library.busy || firstIndex<0&&!localTrack(first)&&!onlineTrack(first) ? 'disabled' : ''}>${icon('play')}Воспроизвести</button>\n      <div class=\"MusicListSearch\">${view.listSearchOpen ? `<label>${icon('search')}<input data-music-list-search maxlength="512" aria-label="Поиск в текущем списке" placeholder="Поиск в текущем списке" value="${escapeHtml(view.listQuery || '')}">${control('close-list-search',"Закрытый список Поиск",'close')}</label>` : `<button type="button" class="MusicTextButton" data-music-action="list-search" aria-expanded="false">${icon('search')}Поиск</button>`}</div></div>
+    ${loading&&!library.appending?"<p class=\"MusicEmptyQueue\" role=\"status\">Загрузка...</p>":
+      error&&!library.appending?`<div class="MusicEmptyQueue" role="status">${escapeHtml(isLocal?"Местная музыкальная библиотека читать не удалось, пожалуйста, попробуйте еще раз":musicOnlineError(error))}${control(isLocal?'local-retry':'online-retry',"Попробуйте еще раз.",'reset')}</div>`:
       trackTable(state,visible,visible.length?'':terms.join(' '),{library})}
     ${!isLocal&&library.appending?`<div class="MusicLoadMore" role="status">${error?
-      `${escapeHtml(musicOnlineError(error))}${control('online-retry','重试','reset')}`:loading?'正在加载...':''}</div>`:''}
-    ${local?`<nav class="MusicPagination" aria-label="歌曲分页">${control('local-previous','上一页','back',{disabled:!offset||loading})}<span>第 ${Math.floor(offset/limit)+1} 页 / 共 ${library.localTotal||0} 首</span>${control('local-more','下一页','forward',{disabled:!library.localMore||loading})}</nav>`:''}`;
+      `${escapeHtml(musicOnlineError(error))}${control('online-retry',"Попробуйте еще раз.",'reset')}`:loading?"Загрузка...":''}</div>`:''}
+    ${local?`<nav class=\"MusicPagination\" aria-label=\"Песня Page Break\">${control('local-previous',"Предыдущая страница",'back',{disabled:!offset||loading})}<span>Я так не думаю. ${Math.floor(offset/limit)+1} Страницы / Всего ${library.localTotal||0} Первый</span>${control('local-more',"Следующая страница",'forward',{disabled:!library.localMore||loading})}</nav>`:''}`;
 }
 
 function playerBar(state, library, options) {
   const canPlay = !!state.current && state.capabilities.canToggle;
   const liked=musicTrackLiked(library,state.current?.id);
   return `<footer class="MusicPlayerBar" data-music-session="${state.session}">
-    <div class="MusicProgressLine"><input type="range" data-music-progress min="0" max="${state.timeline.duration || 1}" step="1" value="${state.timeline.position}" aria-label="播放进度" ${state.capabilities.canSeek && state.timeline.duration > 0 ? '' : 'disabled'}></div>
-    <div class="MusicPlayerLayout"><div class="MusicNowPlaying">${artwork(state.current,'MusicPlayerArtwork')}<div class="MusicNowPlayingMeta"><strong>${escapeHtml(state.current?.title || '暂无播放')}</strong><span>${escapeHtml(state.current?.artist || '')}</span></div></div>
-    <div class="MusicPlayerControls">${control('like',liked?'取消喜欢':'喜欢','heart',{disabled:!canLikeMusicTrack(library,state.current?.id),active:liked,extra:`aria-pressed="${liked}"`})}${control('play-mode',state.shuffle ? '随机播放（当前列表）' : state.repeat==='one' ? '单曲循环' : state.repeat==='all' ? '列表循环' : '顺序播放',state.shuffle ? 'shuffle' : state.repeat==='one' ? 'repeatOne' : state.repeat==='all' ? 'repeat' : 'ordered',{disabled:!state.current})}
-      ${control('previous','上一首','previous',{disabled:!state.capabilities.canPrevious})}<button class="MusicPlayButton" type="button" data-music-action="toggle" aria-label="${state.playing ? '暂停' : '播放'}" title="${state.playing ? '暂停' : '播放'}" ${canPlay ? '' : 'disabled'}>${icon(state.playing ? 'pause' : 'play')}</button>${control('next','下一首','next',{disabled:!state.capabilities.canNext})}</div>
-    <div class="MusicPlayerActions">${control('queue','播放队列','queue')}
+    <div class="MusicProgressLine"><input type="range" data-music-progress min="0" max="${state.timeline.duration || 1}" step="1" value="${state.timeline.position}\" aria-label=\"Играйте в прогресс\" ${state.capabilities.canSeek && state.timeline.duration > 0 ? '' : 'disabled'}></div>
+    <div class="MusicPlayerLayout"><div class="MusicNowPlaying">${artwork(state.current,'MusicPlayerArtwork')}<div class="MusicNowPlayingMeta"><strong>${escapeHtml(state.current?.title || "Не играть")}</strong><span>${escapeHtml(state.current?.artist || '')}</span></div></div>
+    <div class="MusicPlayerControls">${control('like',liked?"Снимите это.":"Нравится",'heart',{disabled:!canLikeMusicTrack(library,state.current?.id),active:liked,extra:`aria-pressed="${liked}"`})}${control('play-mode',state.shuffle ? "Случайная игра (текущий список)" : state.repeat==='one' ? "Моно Луп" : state.repeat==='all' ? "Личная петля" : "Порядок игры",state.shuffle ? 'shuffle' : state.repeat==='one' ? 'repeatOne' : state.repeat==='all' ? 'repeat' : 'ordered',{disabled:!state.current})}
+      ${control('previous',"Предыдущий трек",'previous',{disabled:!state.capabilities.canPrevious})}<button class="MusicPlayButton" type="button" data-music-action="toggle" aria-label="${state.playing ? "Пауза" : "Воспроизвести"}" title="${state.playing ? "Пауза" : "Воспроизвести"}" ${canPlay ? '' : 'disabled'}>${icon(state.playing ? 'pause' : 'play')}</button>${control('next',"Следующий трек",'next',{disabled:!state.capabilities.canNext})}</div>
+    <div class="MusicPlayerActions">${control('queue',"Играть в очереди",'queue')}
       ${audioQualityControl(state,library)}
-      ${control('immersive',options.view.immersive?'退出沉浸模式':'沉浸模式','focus',{active:options.view.immersive,extra:`aria-pressed="${!!options.view.immersive}"`})}
-      <div class="MusicVolumeControl" data-music-volume-picker>${control('volume','音量',state.muted||state.volume===0?'muted':'volume',{extra:'data-music-volume-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="music-volume-popover"'})}<div id="music-volume-popover" class="MusicVolumePopover" data-music-volume-menu role="dialog" aria-label="音量" hidden><input type="range" data-music-volume aria-label="音量" min="0" max="1" step=".01" value="${state.muted?0:state.volume??1}"><span data-music-volume-value>${Math.round((state.muted?0:state.volume??1)*100)}%</span></div></div><span class="MusicTimeReadout"><span data-music-elapsed>${musicFormatTime(state.timeline.position)}</span> / <span data-music-duration>${musicFormatTime(state.timeline.duration)}</span></span></div></div></footer>`;
+      ${control('immersive',options.view.immersive?"Режим погружения в выход":"Режим осеменения",'focus',{active:options.view.immersive,extra:`aria-pressed="${!!options.view.immersive}"`})}
+      <div class="MusicVolumeControl" data-music-volume-picker>${control('volume',"Объем",state.muted||state.volume===0?'muted':'volume',{extra:'data-music-volume-trigger aria-haspopup="dialog" aria-expanded="false" aria-controls="music-volume-popover"'})}<div id=\"music-volume-popover\" class=\"MusicVolumePopover\" data-music-volume-menu role=\"dialog\" aria-label=\"Объем\" hidden><input type=\"range\" data-music-volume aria-label=\"Громкость\" min=\"0\" max=\"1\" step=\".01\" value=\"${state.muted?0:state.volume??1}"><span data-music-volume-value>${Math.round((state.muted?0:state.volume??1)*100)}%</span></div></div><span class="MusicTimeReadout"><span data-music-elapsed>${musicFormatTime(state.timeline.position)}</span> / <span data-music-duration>${musicFormatTime(state.timeline.duration)}</span></span></div></div></footer>`;
 }
 
 function playlistRail(state,view,library) {
@@ -335,24 +320,21 @@ function playlistRail(state,view,library) {
   const pending=library.loading&&!library.appending&&(view.railSearch||playlists&&view.railPlaylist);
   const error=library.error&&!library.appending&&(view.railSearch||playlists&&view.railPlaylist);
   const songs=tracks=>trackTable(state,tracks,view.railSearch?'':view.railQuery||'',{queue:!view.railSearch&&!playlists,rail:true,library});
-  const body=pending?'<p role="status">正在加载歌曲</p>':error?`<p role="status">${escapeHtml(musicOnlineError(error))}${control('online-retry','重试','reset')}</p>`:
+  const body=pending?"<p role=\"status\">Загружающие песни</p>":error?`<p role="status">${escapeHtml(musicOnlineError(error))}${control('online-retry',"Попробуйте еще раз.",'reset')}</p>`:
     view.railSearch?songs(library.searchTracks||[]):!playlists?songs(state.queue):
-    (library.playlists||[]).map(item=>`<section class="MusicRailCollection"><button type="button" data-music-rail-playlist="${escapeHtml(musicCollectionKey(item))}" aria-expanded="${view.railPlaylist===musicCollectionKey(item)}">${artwork(item,'MusicRailCover')}<strong>${escapeHtml(item.title)}</strong>${icon('down')}</button>${view.railPlaylist===musicCollectionKey(item)?songs(library.tracks||[]):''}</section>`).join('')||'<p>还没有歌单</p>';
-  return `<div class="MusicPlaylistRail" data-music-panel="queue" data-music-rail><aside class="MusicPanel MusicQueuePanel" aria-label="歌单 / 队列">
-    <header><div><h2>歌单 / 队列</h2><p>PLAYLISTS · QUEUE</p></div>${control('rail-pin','固定歌单面板','pin',{active:view.railPinned,extra:`aria-pressed="${!!view.railPinned}"`})}${control('close-panel','关闭歌单','close')}</header>
-    <form class="MusicRailSearch" data-music-rail-search-form>${icon('search')}<input data-music-rail-search aria-label="搜索所有歌曲" placeholder="搜索所有歌曲" maxlength="512" value="${escapeHtml(view.railQuery||'')}">${control('rail-clear-search','清空搜索','close',{extra:view.railQuery?'':'hidden'})}</form>
-    <div class="MusicRailTabs" role="tablist" aria-label="歌单 / 队列">${[['queue','当前队列'],['playlists','我的歌单']].map(([tab,label])=>`<button type="button" role="tab" data-music-rail-tab="${tab}" aria-selected="${(view.railTab||'queue')===tab}">${label}</button>`).join('')}</div>
-    ${playlists?`<div class="MusicRailLibrary"><span>在线音乐歌单</span>${control('rail-refresh','刷新歌单','reset',{disabled:!library.signedIn||library.loading||library.busy})}</div>`:''}
-    <div class="MusicPanelBody">${body}${library.appending&&library.loading?'<div class="MusicLoadMore" role="status">正在加载...</div>':''}${library.appending&&library.error?`<div class="MusicLoadMore" role="status">${escapeHtml(musicOnlineError(library.error))}${control('online-retry','重试','reset')}</div>`:''}</div></aside></div>`;
+    (library.playlists||[]).map(item=>`<section class="MusicRailCollection"><button type="button" data-music-rail-playlist="${escapeHtml(musicCollectionKey(item))}" aria-expanded="${view.railPlaylist===musicCollectionKey(item)}">${artwork(item,'MusicRailCover')}<strong>${escapeHtml(item.title)}</strong>${icon('down')}</button>${view.railPlaylist===musicCollectionKey(item)?songs(library.tracks||[]):''}</section>`).join('')||"<p>Пока нет списка.</p>";
+  return `<div class=\"MusicPlaylistRail\" data-music-panel=\"queue\" data-music-rail><aside class=\"MusicPanel MusicQueuePanel\" aria-label=\"Песня / Queue\">\n    <header><div><h2>Песня / Queue</h2><p>ПЛЕЙЛИСТЫ · ОЧЕРЕДЬ</p></div>${control('rail-pin',"Single Panel для фиксированной песни",'pin',{active:view.railPinned,extra:`aria-pressed="${!!view.railPinned}"`})}${control('close-panel',"Закройте список.",'close')}</header>
+    <form class="MusicRailSearch" data-music-rail-search-form>${icon('search')}<input data-music-rail-search aria-label="Поиск по всем трекам" placeholder="Поиск по всем трекам" maxlength="512" value="${escapeHtml(view.railQuery||'')}">${control('rail-clear-search',"Пустой поиск",'close',{extra:view.railQuery?'':'hidden'})}</form>\n    <div class=\"MusicRailTabs\" role=\"tablist\" aria-label=\"Песня / Queue\">${[['queue',"Текущая очередь"],['playlists',"Мой список песен."]].map(([tab,label])=>`<button type="button" role="tab" data-music-rail-tab="${tab}" aria-selected="${(view.railTab||'queue')===tab}">${label}</button>`).join('')}</div>
+    ${playlists?`<div class=\"MusicRailLibrary\"><span>Онлайн музыкальный список</span>${control('rail-refresh',"Обновить Singlist",'reset',{disabled:!library.signedIn||library.loading||library.busy})}</div>`:''}
+    <div class="MusicPanelBody">${body}${library.appending&&library.loading?"<div class=\"MusicLoadMore\" role=\"status\">Загрузка...</div>":''}${library.appending&&library.error?`<div class="MusicLoadMore" role="status">${escapeHtml(musicOnlineError(library.error))}${control('online-retry',"Попробуйте еще раз.",'reset')}</div>`:''}</div></aside></div>`;
 }
 
 function panel(state, view, preferences, background, library) {
   if (!view.panel) return '';
-  const dismiss='<button class="MusicPanelDismiss" type="button" tabindex="-1" data-music-action="close-panel" aria-label="关闭面板"></button>';
+  const dismiss="<button class=\"MusicPanelDismiss\" type=\"button\" tabindex=\"-1\" data-music-action=\"close-panel\" aria-label=\"Закрытая группа\"></button>";
   if(view.panel==='lyrics')return dismiss+musicPlayerPanel(state,view,preferences,background);
   if(view.screen==='player')return (view.railPinned?'':dismiss)+playlistRail(state,view,library);
-  return `${dismiss}<aside class="MusicPanel MusicQueuePanel" data-music-panel="queue" aria-label="播放队列">
-    <header><h2>播放队列</h2>${control('clear-queue','清空播放列表','remove',{disabled:!state.queue.length})}${control('close-panel','关闭面板','close')}</header><div class="MusicPanelBody">${trackTable(state,state.queue,'',{queue:true})}</div></aside>`;
+  return `${dismiss}<aside class=\"MusicPanel MusicQueuePanel\" data-music-panel=\"queue\" aria-label=\"Играть в очереди\">\n    <header><h2>Играть в очереди</h2>${control('clear-queue',"Пустой плейлист",'remove',{disabled:!state.queue.length})}${control('close-panel',"Закрытая группа",'close')}</header><div class="MusicPanelBody">${trackTable(state,state.queue,'',{queue:true})}</div></aside>`;
 }
 
 export function musicPage(input = initialMusicState(), options = {}) {
@@ -365,9 +347,9 @@ export function musicPage(input = initialMusicState(), options = {}) {
   return `<div class="MusicRoot" data-music-root data-music-home-content data-screen="${player ? 'player' : 'home'}" data-music-session="${state.session}">
     <canvas class="MusicBackground" data-music-background aria-hidden="true"></canvas>
     <input class="MusicFileInput" type="file" data-music-file-input accept="audio/*,.flac,.m4a,.ogg,.wma" multiple>
-    ${player ? `<section class="MusicPlayback" data-music-drop-zone="local"><div class="MusicStage" data-music-stage aria-label="歌词"></div>${control('back-home','返回音乐','back',{extra:'data-music-return'})}<div class="MusicImmersiveHoverZone" data-music-immersive-zone aria-hidden="true"></div>${playerBar(state,library,{...options,view})}</section><div class="MusicRailHotspot" data-music-rail-hotspot aria-hidden="true"></div>` :
-      `${sidebar(state,view,library)}<main class="MusicMain"><header class="MusicTopbar"><form class="MusicSearchShell" data-music-search-form role="search"><button type="submit" aria-label="搜索">${icon('search')}</button><input data-music-search type="search" maxlength="512" value="${escapeHtml(view.query)}" placeholder="搜索歌曲、歌手或歌单" aria-label="搜索歌曲、歌手或歌单">${control('clear-search','清空搜索','close',{extra:view.query?'':'hidden'})}</form></header><div class="MusicContent" data-music-drop-zone="local">${homeContent(state,view,library)}</div></main>${state.current ? control('open-player','返回播放器','forward',{extra:'data-music-open-player'}) : ''}`}
-    ${control('lyrics','音乐设置','settings',{active:view.panel==='lyrics',extra:'data-music-settings-toggle'})}
+    ${player ? `<section class=\"MusicPlayback\" data-music-drop-zone=\"local\"><div class=\"MusicStage\" data-music-stage aria-label=\"Текст песни\"></div>${control('back-home',"Вернуться к музыке",'back',{extra:'data-music-return'})}<div class="MusicImmersiveHoverZone" data-music-immersive-zone aria-hidden="true"></div>${playerBar(state,library,{...options,view})}</section><div class="MusicRailHotspot" data-music-rail-hotspot aria-hidden="true"></div>` :
+      `${sidebar(state,view,library)}<main class=\"MusicMain\"><header class=\"MusicTopbar\"><form class=\"MusicSearchShell\" data-music-search-form role=\"search\"><button type=\"submit\" aria-label=\"Поиск\">${icon('search')}</button><input data-music-search type="search" maxlength="512" value="${escapeHtml(view.query)}\" placeholder=\"Поиск песен, певцов или песенных листов\" aria-label=\"Поиск песен, певцов или песенных листов\">${control('clear-search',"Пустой поиск",'close',{extra:view.query?'':'hidden'})}</form></header><div class="MusicContent" data-music-drop-zone="local">${homeContent(state,view,library)}</div></main>${state.current ? control('open-player',"Возвратный игрок",'forward',{extra:'data-music-open-player'}) : ''}`}
+    ${control('lyrics',"Музыкальные настройки",'settings',{active:view.panel==='lyrics',extra:'data-music-settings-toggle'})}
     ${panel(state,view,options.preferences,options.background,library)}<span class="MusicPlayerStatus" role="status">${escapeHtml(musicPlaybackError(state.error))}</span></div>`;
 }
 
@@ -397,7 +379,7 @@ export function updateMusicPlayback(root, state, {seeking=false} = {}) {
   if (duration && duration.textContent!==musicFormatTime(state.timeline.duration)) duration.textContent = musicFormatTime(state.timeline.duration);
   const toggle = root.querySelector('[data-music-action="toggle"]');
   if (toggle) {
-    const label = state.playing ? '暂停' : '播放';
+    const label = state.playing ? "Пауза" : "Воспроизвести";
     if (toggle.getAttribute('aria-label') !== label) {
       toggle.innerHTML = icon(state.playing ? 'pause' : 'play');
       toggle.setAttribute('aria-label',label);

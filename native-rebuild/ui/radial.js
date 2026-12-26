@@ -3,7 +3,7 @@ import {settingsFrame,settingsSelect,syncSettingsSelect,syncSettingsControlBusy,
 import {glassSettingsSection} from './glass-settings.js';
 import {t} from './localization.js';
 
-const materials=()=>[['liquid-glass',t('液态玻璃','Liquid glass')],['frosted-glass',t('磨砂玻璃','Frosted glass')],['acrylic',t('亚克力材质','Acrylic')],['none',t('无材质','No material')]];
+const materials=()=>[['liquid-glass',t('液态玻璃',"Жидкое стекло")],['frosted-glass',t('磨砂玻璃',"Матовое стекло")],['acrylic',t('亚克力材质',"Акрил")],['none',t('无材质',"Без материала")]];
 const busy=state=>['loading','saving'].includes(state.radialStatus);
 const screenshotSlot=6;
 
@@ -63,7 +63,7 @@ export function shortcutFromEvent(event) {
 
 export function shortcutLabel(code) {
   const vk=code%256,mods=Math.floor(code/256);
-  const labels={8:'Backspace',9:'Tab',13:'Enter',19:'Pause',20:'Caps Lock',32:t('空格','Space'),
+  const labels={8:'Backspace',9:'Tab',13:'Enter',19:'Pause',20:'Caps Lock',32:t('空格',"Космос"),
     33:'Page Up',34:'Page Down',35:'End',36:'Home',37:'Left',38:'Up',39:'Right',40:'Down',
     44:'Print Screen',45:'Insert',46:'Delete',144:'Num Lock',145:'Scroll Lock',
     106:'Num *',107:'Num +',108:'Num ,',109:'Num -',110:'Num .',111:'Num /',
@@ -74,45 +74,45 @@ export function shortcutLabel(code) {
 }
 
 export function radialStatus(state) {
-  if(state.radialStatus==='loading')return t('正在读取设置...','Loading settings...');
+  if(state.radialStatus==='loading')return t('正在读取设置...',"Загрузка настроек…");
   if(state.radialStatus==='saving')return '';
-  if(state.radialStatus==='unavailable')return t('桌面宿主未连接，轮盘设置未保存','Desktop host disconnected. Radial settings were not saved.');
+  if(state.radialStatus==='unavailable')return t('桌面宿主未连接，轮盘设置未保存',"Настольный хост отключен. Радиальные настройки не сохранены.");
   if(state.radialStatus==='error')return {
-    runtime:t('轮盘菜单启动失败，请检查安装文件','Could not start the radial menu. Check the installation files.'),
-    save:t('轮盘设置保存失败，请重试','Could not save radial settings. Please try again.'),
-    rollback:t('轮盘菜单恢复失败，请重新启用','Could not restore the radial menu. Enable it again.'),
-  }[state.radialError]||t('轮盘配置读取失败，当前使用默认设置；尚未保存','Could not load radial settings. Using defaults; not yet saved.');
-  if(state.radialLoadStatus==='recovered')return t('已从备份恢复轮盘配置，尚未保存到主配置','Radial settings restored from backup; not yet saved to the main configuration.');
-  if(state.radialMaterialStatus==='transparent-fallback')return t('材质暂不可用，当前为透明显示','Material unavailable. Using a transparent fallback.');
-  if(state.radialMaterialStatus==='native-starting')return t('正在准备轮盘材质...','Preparing the radial material...');
+    runtime:t('轮盘菜单启动失败，请检查安装文件',"Не удалось запустить радиальное меню, проверить установочные файлы."),
+    save:t('轮盘设置保存失败，请重试',"Не удалось сохранить радиальные настройки. Пожалуйста, попробуйте еще раз."),
+    rollback:t('轮盘菜单恢复失败，请重新启用',"Не удалось восстановить радиальное меню, включить его снова."),
+  }[state.radialError]||t('轮盘配置读取失败，当前使用默认设置；尚未保存',"Не удалось загрузить радиальные настройки. Использование по умолчанию; еще не сохранено.");
+  if(state.radialLoadStatus==='recovered')return t('已从备份恢复轮盘配置，尚未保存到主配置',"Радиальные настройки восстановлены из резервного копирования; еще не сохранены в основной конфигурации.");
+  if(state.radialMaterialStatus==='transparent-fallback')return t('材质暂不可用，当前为透明显示',"Материал недоступен, используя прозрачный запасной вариант.");
+  if(state.radialMaterialStatus==='native-starting')return t('正在准备轮盘材质...',"Приготовление радиального материала...");
   return '';
 }
 
 export function radialNotice(state,{previousStatus,hasInlineStatus=false}={}) {
   if(hasInlineStatus)return null;
   if(['error','unavailable','recovered'].includes(state.radialStatus))return radialStatus(state);
-  if(state.radialStatus==='saved'&&previousStatus==='saving')return t('轮盘设置已应用并保存','Radial settings applied and saved');
+  if(state.radialStatus==='saved'&&previousStatus==='saving')return t('轮盘设置已应用并保存',"Радиальные настройки применены и сохранены");
   return null;
 }
 
 export function radialPage(state,tab='settings') {
-  const title=t('轮盘菜单','Radial menu');
-  const description=t('快速使用截图等桌面工具','Quick access to screenshot and desktop tools');
+  const title=t('轮盘菜单',"Круговое меню");
+  const description=t('快速使用截图等桌面工具',"Быстрый доступ к скриншоту и настольным инструментам");
   const slots=Array.from({length:10},(_,index)=>{
     const available=index===screenshotSlot,placeholder=!available&&index!==1;
-    const label=available?t('截图','Screenshot'):index===1?t('翻译','Translation'):t('待添加','Empty');
-    const status=available?t('可用','Available'):index===1?t('暂不可用','Unavailable'):'--';
+    const label=available?t('截图',"Скриншот"):index===1?t('翻译',"перевод"):t('待添加',"пустой");
+    const status=available?t('可用',"Доступный"):index===1?t('暂不可用',"Недоступно"):'--';
     return `<li class="radial-slot${available?' active':''}" data-radial-slot="${index}"${available?' data-radial-available="true"':' aria-disabled="true"'}${placeholder?' data-radial-placeholder':''}><span class="radial-slot-index" aria-hidden="true">${index+1}</span><span class="radial-slot-label">${h(label)}</span><span class="radial-slot-status">${h(status)}</span></li>`;
   }).join('');
-  const disabled=busy(state),recordLabel=t('录制快捷键','Record shortcut');
-  const body=tab==='settings'?`<div class="setting-row"><label>${t('菜单项目','Menu slots')}</label><ol class="radial-slots" aria-label="${t('轮盘菜单项目','Radial menu slots')}">${slots}</ol></div>`+
-    `<div class="setting-row"><label for="radial-material">${t('材质设置','Material')}</label>${settingsSelect('radial-material',t('材质设置','Material'),state.radial.material,materials(),disabled)}</div>`+
-    `<div class="setting-row"><label for="radial-shortcut">${t('快捷键','Shortcut')}</label><button type="button" id="radial-shortcut" class="radial-shortcut" data-radial-shortcut title="${h(recordLabel)}" aria-label="${h(recordLabel)}" aria-pressed="false" aria-disabled="${disabled}" ${disabled?'disabled':''}>${h(shortcutLabel(state.radial.shortcutCode))}</button><span class="radial-recorder-status" role="status" data-radial-recorder-status hidden></span></div>`+
+  const disabled=busy(state),recordLabel=t('录制快捷键',"Рекордный короткий путь");
+  const body=tab==='settings'?`<div class="setting-row"><label>${t('菜单项目',"Слоты меню")}</label><ol class="radial-slots" aria-label="${t('轮盘菜单项目',"Слоты радиального меню")}">${slots}</ol></div>`+
+    `<div class="setting-row"><label for="radial-material">${t('材质设置',"Материал")}</label>${settingsSelect('radial-material',t('材质设置',"Материал"),state.radial.material,materials(),disabled)}</div>`+
+    `<div class="setting-row"><label for="radial-shortcut">${t('快捷键',"ярлык")}</label><button type="button" id="radial-shortcut" class="radial-shortcut" data-radial-shortcut title="${h(recordLabel)}" aria-label="${h(recordLabel)}" aria-pressed="false" aria-disabled="${disabled}" ${disabled?'disabled':''}>${h(shortcutLabel(state.radial.shortcutCode))}</button><span class="radial-recorder-status" role="status" data-radial-recorder-status hidden></span></div>`+
     glassSettingsSection('radial')+
     `${settingsReset('radial-reset',disabled)}`:
-    `<div class="settings-details"><h3>${t('功能说明','About this menu')}</h3><p>${description}</p></div>`;
+    `<div class="settings-details"><h3>${t('功能说明',"Об этом меню")}</h3><p>${description}</p></div>`;
   return settingsFrame({title,description,tab,body,status:radialStatus(state),error:state.radialStatus==='error',
-    scope:'radial',backLabel:t('返回桌面美化','Back to desktop styles')});
+    scope:'radial',backLabel:t('返回桌面美化',"Назад к оформлению рабочего стола")});
 }
 
 export function syncRadialControls(root,state) {
@@ -120,11 +120,11 @@ export function syncRadialControls(root,state) {
   root.querySelectorAll('[data-action="radial-toggle"]').forEach(button=>{
     button.classList.toggle('checked',state.radial.enabled);
     button.setAttribute('aria-checked',String(state.radial.enabled));button.disabled=disabled;
-    button.title=t('轮盘菜单','Radial menu');
+    button.title=t('轮盘菜单',"Круговое меню");
   });
   syncSettingsSelect(root,'radial-material',state.radial.material,materials(),disabled,true);
   const material=root.querySelector('#radial-material');
-  if(material)material.title=t('材质设置','Material');
+  if(material)material.title=t('材质设置',"Материал");
   const recorder=root.querySelector('[data-radial-shortcut]');
   if(recorder) {
     syncSettingsControlBusy(recorder,disabled);
@@ -165,7 +165,7 @@ export function mountRadialShortcut(root,{getState,onShortcut,onCaptureChange}) 
     recorder.focus();
     if(root.ownerDocument.activeElement!==recorder)return false;
     active=recorder;recorder.setAttribute('aria-pressed','true');
-    recorder.textContent=t('录制中...','Recording...');
+    recorder.textContent=t('录制中...',"Запись...");
     feedback('');onCaptureChange?.(true);return true;
   };
   const click=event=>{
@@ -181,8 +181,8 @@ export function mountRadialShortcut(root,{getState,onShortcut,onCaptureChange}) 
     if(['Alt','Control','Shift','Meta'].includes(event.key))return;
     const code=shortcutFromEvent(event);
     candidate=code===null?null:{key:event.code,code};
-    feedback(code===null?t('此快捷键不可用','This shortcut is unavailable'): '');
-    active.textContent=code===null?t('录制中...','Recording...'):shortcutLabel(code);
+    feedback(code===null?t('此快捷键不可用',"Этот короткий путь недоступен"): '');
+    active.textContent=code===null?t('录制中...',"Запись..."):shortcutLabel(code);
   };
   const keyup=event=>{
     if(!active||event.target!==active||root.ownerDocument.activeElement!==active)return;

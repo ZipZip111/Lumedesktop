@@ -59,7 +59,7 @@ std::wstring Quoted(const std::wstring& text){
     }
     return out+L"\"";
 }
-const std::vector<std::wstring> kStyleNames{L"样式一",L"样式二",L"样式三"};
+const std::vector<std::wstring> kStyleNames{L"Стиль 1",L"Стиль 2",L"Стиль 3"};
 }
 struct CountdownSession::Impl{
     Impl(HINSTANCE instance,std::string path,Notify notify,std::function<void()> settings,settings::IFileStore* files):
@@ -67,7 +67,7 @@ struct CountdownSession::Impl{
         filePath(shell.Path().empty()?std::string{}:shell.Path()+".event"),stored(Load(shell.Files(),filePath)){}
     WidgetShellPorts Ports(){
         WidgetShellPorts ports;
-        ports.type="countdown";ports.windowTitle=L"Lume 倒数日";
+        ports.type="countdown";ports.windowTitle=L"Lume — обратный отсчёт";
         ports.enable=ui::PageCommand::CountdownEnable;ports.disable=ui::PageCommand::CountdownDisable;
         ports.liquid=ui::PageCommand::CountdownLiquidGlass;ports.frosted=ui::PageCommand::CountdownFrostedGlass;ports.none=ui::PageCommand::CountdownMaterialNone;ports.acrylic=ui::PageCommand::CountdownAcrylic;
         ports.reset=ui::PageCommand::CountdownReset;
@@ -77,8 +77,8 @@ struct CountdownSession::Impl{
         };
         ports.menu=[this](HWND owner,POINT point,const widget::Preferences& prefs,bool canCreate){
             // The event is edited on the settings page.
-            return LumeWidgetMenu::ShowPanel(owner,point,{},L"倒数日样式",kStyleNames,
-                stored.look.style,prefs.frosted,prefs.locked,canCreate?L"新建倒数日":nullptr,prefs.transparent,true,prefs.acrylic);
+            return LumeWidgetMenu::ShowPanel(owner,point,{},L"Стиль обратного отсчёта",kStyleNames,
+                stored.look.style,prefs.frosted,prefs.locked,canCreate?L"Новый обратный отсчёт":nullptr,prefs.transparent,true,prefs.acrylic);
         };
         ports.command=[this](UINT command){
             if(command>=LumeWidgetMenu::PanelStyleCommand&&command<LumeWidgetMenu::PanelStyleCommand+kCountdownStyles){

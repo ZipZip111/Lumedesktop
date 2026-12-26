@@ -12,18 +12,18 @@ export const toKey=date=>`${date.getFullYear()}-${pad(date.getMonth()+1)}-${pad(
 export const fromKey=key=>{const [y,m,d]=key.split('-').map(Number);return new Date(y,m-1,d);};
 export const addDays=(key,days)=>{const date=fromKey(key);date.setDate(date.getDate()+days);return toKey(date);};
 export const dayDiff=(a,b)=>Math.round((fromKey(a)-fromKey(b))/864e5);
-export const weekdays=()=>t('日一二三四五六','SMTWTFS').split('');
-export const weekdayName=key=>t(['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'])[fromKey(key).getDay()];
+export const weekdays=()=>t('日一二三四五六',"ВПВСЧПС").split('');
+export const weekdayName=key=>t(['星期日','星期一','星期二','星期三','星期四','星期五','星期六'],["воскресенье","понедельник","вторник","среда","четверг","Пятница","суббота"])[fromKey(key).getDay()];
 export function dayLabel(key,today){
-  if(!key)return t('无日期','No date');
+  if(!key)return t('无日期',"Нет даты");
   const diff=dayDiff(key,today);
-  if(diff===0)return t('今天','Today');
-  if(diff===1)return t('明天','Tomorrow');
-  if(diff===-1)return t('昨天','Yesterday');
+  if(diff===0)return t('今天',"Сегодня");
+  if(diff===1)return t('明天',"Завтра");
+  if(diff===-1)return t('昨天',"Вчера");
   const date=fromKey(key);
   const sameYear=date.getFullYear()===fromKey(today).getFullYear();
   return t(`${sameYear?'':date.getFullYear()+'年'}${date.getMonth()+1}月${date.getDate()}日`,
-    date.toLocaleDateString('en-US',sameYear?{month:'short',day:'numeric'}:{year:'numeric',month:'short',day:'numeric'}));
+    date.toLocaleDateString('ru-RU',sameYear?{month:'short',day:'numeric'}:{year:'numeric',month:'short',day:'numeric'}));
 }
 export function weekRange(today){
   const date=fromKey(today),offset=(date.getDay()+6)%7;

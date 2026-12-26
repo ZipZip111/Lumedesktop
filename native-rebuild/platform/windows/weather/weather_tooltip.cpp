@@ -12,18 +12,18 @@ WeatherTipText WeatherTips(const WeatherReading& reading,const weather::LocalTim
     tips[8]=WeatherStatus(reading);
     if(!reading.snapshot)return tips;
     const auto& data=*reading.snapshot;
-    tips[0]=WeatherText(data.cityName)+(data.approximateLocation?L" · IP 估算":data.cityId=="auto"?L" · 自动定位":L"")+L"\n"+WeatherText(data.condition)+L"\n"+
-        (data.remainingDay?L"今日余下时段高低温（逐小时预报估算，不含此前实测温度）":L"今日最高 / 最低温");
+    tips[0]=WeatherText(data.cityName)+(data.approximateLocation?L" · Примерно по IP":data.cityId=="auto"?L" · Автоопределение":L"")+L"\n"+WeatherText(data.condition)+L"\n"+
+        (data.remainingDay?L"Максимум и минимум на оставшуюся часть дня (приблизительно по почасовому прогнозу, без ранее измеренных температур)":L"Макс. / мин. температура сегодня");
     const auto time=[&](weather::Millis millis){
         const auto result=local?local(millis,data.timezone):std::nullopt;
-        if(!result||result->size()!=16)return std::wstring(L"未知");
+        if(!result||result->size()!=16)return std::wstring(L"Неизвестно");
         auto text=*result;text[10]=' ';return WeatherText(text);
     };
     // Keep provenance available even while an old reading is being refreshed.
-    tips[0]+=L"\n"+time(data.validAt)+(data.source==weather::Source::Qweather?L" 观测":L" 预报");
-    if(data.source==weather::Source::MetNorway)tips[0]+=L"\n数据发布 "+time(data.sourceUpdatedAt);
-    tips[0]+=L"\n获取 "+time(data.updatedAt)+L"\n"+WeatherText(data.timezone);
-    tips[0]+=data.source==weather::Source::Qweather?L"\n和风天气公开页面":L"\n挪威气象局 · CC BY 4.0";
+    tips[0]+=L"\n"+time(data.validAt)+(data.source==weather::Source::Qweather?L" наблюдение":L" прогноз");
+    if(data.source==weather::Source::MetNorway)tips[0]+=L"\nОпубликовано: "+time(data.sourceUpdatedAt);
+    tips[0]+=L"\nПолучено: "+time(data.updatedAt)+L"\n"+WeatherText(data.timezone);
+    tips[0]+=data.source==weather::Source::Qweather?L"\nОткрытая страница QWeather":L"\nНорвежский метеорологический институт · CC BY 4.0";
     for(std::size_t i=0;i<std::min<std::size_t>(6,data.hourly.size());++i){
         auto timeText=data.hourly[i].time;
         if(timeText.size()>10)timeText[10]=' ';

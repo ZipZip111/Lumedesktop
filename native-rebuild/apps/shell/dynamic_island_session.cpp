@@ -42,20 +42,20 @@ struct HistorySourceName {
     const wchar_t* english;
 };
 constexpr HistorySourceName HistorySources[] = {
-    {"update", L"更新提醒", L"Update"},
-    {"todo", L"待办提醒", L"To-do"},
-    {"pomodoro", L"番茄钟", L"Pomodoro"},
-    {"countdown", L"倒数日", L"Countdown"},
-    {"water", L"喝水", L"Water"},
-    {"stand", L"久坐", L"Stand"},
-    {"sleep", L"睡眠", L"Sleep"},
-    {"off-work", L"下班", L"Off work"},
-    {"off-work-squidward", L"下班", L"Off work"},
-    {"severe", L"恶劣天气", L"Severe weather"},
-    {"rain", L"降雨", L"Rain"},
-    {"temperature", L"降温", L"Temperature drop"},
-    {"qq", L"QQ 通知", L"QQ"},
-    {"wechat", L"微信提醒", L"WeChat"},
+    {"update", L"Напоминание об обновлении", L"Update"},
+    {"todo", L"Напоминание о задаче", L"To-do"},
+    {"pomodoro", L"Помодоро", L"Pomodoro"},
+    {"countdown", L"Обратный отсчёт", L"Обратный отсчёт"},
+    {"water", L"Вода", L"Water"},
+    {"stand", L"Разминка", L"Stand"},
+    {"sleep", L"Сон", L"Sleep"},
+    {"off-work", L"Конец рабочего дня", L"Off work"},
+    {"off-work-squidward", L"Конец рабочего дня", L"Off work"},
+    {"severe", L"Неблагоприятная погода", L"Severe weather"},
+    {"rain", L"Осадки", L"Rain"},
+    {"temperature", L"Понижение температуры", L"Temperature drop"},
+    {"qq", L"Уведомление QQ", L"QQ"},
+    {"wechat", L"Уведомление WeChat", L"WeChat"},
 };
 const HistorySourceName* FindHistorySource(std::string_view kind) {
     const auto found = std::find_if(std::begin(HistorySources), std::end(HistorySources),
@@ -947,8 +947,8 @@ struct DynamicIslandSession::Impl {
             if(message.source=="qq"?!p.messagesQQ:!p.messagesWeChat)continue;
             const auto source=message.source;
             diag::Log("island-notifications","received source="+source);
-            if(message.title.empty())message.title=source=="qq"?(english?L"QQ notification":L"QQ 通知"):(english?L"WeChat alert":L"微信提醒");
-            if(message.body.empty())message.body=source=="qq"?(receiverState.qq=="attention"?(english?L"QQ needs your attention. Click to open.":L"QQ 请求你的注意，轻点打开应用"):(english?L"New notification. Click to open QQ.":L"有新通知，轻点打开 QQ")):(english?L"WeChat needs your attention. Click to open.":L"微信请求你的注意，轻点打开应用");
+            if(message.title.empty())message.title=source=="qq"?(english?L"Уведомление QQ":L"Уведомление QQ"):(english?L"Предупреждение в чате":L"Уведомление WeChat");
+            if(message.body.empty())message.body=source=="qq"?(receiverState.qq=="attention"?(english?L"QQ нуждается в вашем внимании.":L"QQ требует внимания. Нажмите, чтобы открыть приложение."):(english?L"Новое уведомление. Нажмите, чтобы открыть QQ.":L"Новое уведомление. Нажмите, чтобы открыть QQ.")):(english?L"WeChat нуждается в вашем внимании.":L"WeChat требует внимания. Нажмите, чтобы открыть приложение.");
             QueueNotification({std::move(message.id),std::move(message.title),std::move(message.body),[this,source]{notificationReceiver.OpenApp(source);},source,source});
         }
         const auto now=Now();
@@ -980,8 +980,8 @@ struct DynamicIslandSession::Impl {
         else if(display.countdownReminder&&display.countdownDate>0&&tick.localDay==display.countdownDate&&
                 lastCountdownNoticeDay!=display.countdownDate&&dynamic_island::HasExpandedWidget(display.expandedWidgets,dynamic_island::ExpandedWidget::Countdown)){
             IslandNotification notice{"countdown-"+std::to_string(display.countdownDate),
-                display.countdownTitle.empty()?(english?L"Countdown":L"倒数日"):lume::text::Wide(display.countdownTitle),
-                english?L"Today is the target date.":L"今天是目标日。", {}, "countdown"};
+                display.countdownTitle.empty()?(english?L"Обратный отсчёт":L"Обратный отсчёт"):lume::text::Wide(display.countdownTitle),
+                english?L"Сегодня - целевая дата.":L"Сегодня целевая дата.", {}, "countdown"};
             const bool shown=PresentNotification(std::move(notice));
             if(shown){lastCountdownNoticeDay=display.countdownDate;SaveDisplay(display);}
         }
@@ -1044,7 +1044,7 @@ struct DynamicIslandSession::Impl {
         SYSTEMTIME time{};GetLocalTime(&time);
         wchar_t clock[16]{},date[96]{};
         swprintf_s(clock,L"%02u:%02u",time.wHour,time.wMinute);
-        GetDateFormatEx(english?L"en-US":L"zh-CN",DATE_LONGDATE,&time,nullptr,date,96,nullptr);
+        GetDateFormatEx(english?L"ru-RU":L"zh-CN",DATE_LONGDATE,&time,nullptr,date,96,nullptr);
         const IslandPresentation view{model.Playback(),clock,date,model.RemainingSeconds(),model.Focusing(),model.Finished(),english};
         EachWindow([&](auto& target){target.Update(view);});
     }
@@ -1397,8 +1397,8 @@ void DynamicIslandSession::RecordTodoReminder(const std::wstring& title, const s
 }
 void DynamicIslandSession::RecordPomodoroReminder(pomodoro::Phase phase) {
     const wchar_t* title = phase == pomodoro::Phase::Focus
-        ? (impl_->english ? L"Focus session complete" : L"专注结束")
-        : (impl_->english ? L"Break complete" : L"休息结束");
+        ? (impl_->english ? L"Фокус-сессия завершена" : L"Сеанс фокусировки завершён")
+        : (impl_->english ? L"Полный разрыв" : L"Перерыв завершён");
     const auto record = impl_->RecordWhenShown("pomodoro", title, {});
     if (record) record();
 }
@@ -1410,8 +1410,8 @@ bool DynamicIslandSession::ShowUpdateNotice(const std::string& version) {
     const auto displayVersion = lume::text::Wide(version);
     if (displayVersion.empty()) return false;
     IslandNotification notice{"update-" + version,
-        impl_->english ? L"LumeDesktop update available" : L"LumeDesktop 有新版本",
-        impl_->english ? L"Version " + displayVersion + L" · Click for details" : L"版本 " + displayVersion + L" · 点击查看更新",
+        impl_->english ? L"Обновление LumeDesktop доступно" : L"Доступно обновление LumeDesktop",
+        impl_->english ? L"Версия " + displayVersion + L" • Нажмите для получения подробностей" : L"Версия " + displayVersion + L" · Нажмите, чтобы узнать об обновлении",
         impl_->options.openUpdateSettings, "update", "lume-update"};
     // The scheduling ledger counts only a popup actually shown. If the island
     // is busy with another reminder, the automatic scheduler will try again.

@@ -27,7 +27,7 @@ export const initialState = () => ({
     focus:25,shortBreak:5,longBreak:15,rounds:4,autoStart:true,sound:true,phase:"focus",timing:false,round:1,completed:0,remaining:1500,instance:1,instances:1},
   pomodoroStatus:"loading",pomodoroError:"",pomodoroLoadStatus:"fresh",pomodoroMaterialStatus:"inactive",
   countdown:{enabled:false,running:false,locked:false,material:"frosted-glass",width:400,height:190,style:"1",color:"#ffffff",accent:"#ffffff",
-    preset:"springFestival",title:"春节",date:0,yearly:false,mode:"down",days:0,set:false,instance:1,instances:1},
+    preset:"springFestival",title:"Весенний фестиваль.",date:0,yearly:false,mode:"down",days:0,set:false,instance:1,instances:1},
   countdownStatus:"loading",countdownError:"",countdownLoadStatus:"fresh",countdownMaterialStatus:"inactive",
   moments:{enabled:false,running:false,locked:false,material:"frosted-glass",width:400,height:190,style:"1",interval:8,shuffle:false,items:[],instance:1,instances:1},
   momentsStatus:"loading",momentsError:"",momentsLoadStatus:"fresh",momentsMaterialStatus:"inactive",
@@ -54,9 +54,9 @@ export const initialState = () => ({
   weatherLoadStatus:"fresh",
   weatherMaterialStatus:"inactive",
   weatherData:{loading:false,error:"",hasWeather:false,cacheWriteFailed:false,systemLocation:"unknown"},
-  organizer:{enabled:false,running:false,locked:false,material:"frosted-glass",width:420,height:392,title:"桌面收纳",count:0,mode:"expanded",layout:"icons",iconScale:70,iconSpacing:8,showNames:true,
+  organizer:{enabled:false,running:false,locked:false,material:"frosted-glass",width:420,height:392,title:"Принятие рабочего стола",count:0,mode:"expanded",layout:"icons",iconScale:70,iconSpacing:8,showNames:true,
     instance:1,instances:1,collectNew:true,
-    collections:[{id:"default",title:"桌面收纳",enabled:false,running:false,count:0}]},
+    collections:[{id:"default",title:"Принятие рабочего стола",enabled:false,running:false,count:0}]},
   organizerStatus:"loading",
   organizerPending:null,
   organizerError:"",
@@ -410,9 +410,9 @@ export function settingsNotice(
   { hasInlineStatus = false, previousStatus, error = "" } = {},
 ) {
   if (hasInlineStatus) return null;
-  if (status === "error") return error === "runtime" ? "桌面时钟启动失败，请检查字体和安装文件" : error === "rollback" ? "时钟恢复失败，请重新启用组件" : "保存失败，已恢复此前设置，请重试";
-  if (status === "unavailable") return "宿主未连接，设置未保存";
+  if (status === "error") return error === "runtime" ? "Стартап настольных часов не удался, проверьте шрифты и установите файлы" : error === "rollback" ? "Восстановление часов не удалось, пожалуйста, перезагрузите компонент" : "Сохранить не удалось, предыдущие настройки восстановлены, пожалуйста, попробуйте еще раз";
+  if (status === "unavailable") return "Хост не подключен, настройки не сохранены";
   if (status === "saved" && previousStatus === "saving")
-    return "已应用并保存";
+    return "Применяется и сохраняется";
   return null;
 }

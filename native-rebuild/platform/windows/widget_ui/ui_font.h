@@ -48,7 +48,7 @@ inline const wchar_t* Family(std::wstring_view text = {}) {
 }
 inline std::unique_ptr<Gdiplus::Font> GdiPlus(const wchar_t* preferred, float size,
                                             int style = Gdiplus::FontStyleRegular) {
-    for (const auto name : {preferred, Family(), Family(L"中文")}) {
+    for (const auto name : {preferred, Family(), Family(L"Китайский")}) {
         Gdiplus::FontFamily family(name);
         if (family.GetLastStatus() != Gdiplus::Ok || !family.IsStyleAvailable(style)) continue;
         auto font = std::make_unique<Gdiplus::Font>(&family, size, style, Gdiplus::UnitPixel);

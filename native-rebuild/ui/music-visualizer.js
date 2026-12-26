@@ -2,22 +2,22 @@ import {createMusicFontGate} from './music-font-assets.js';
 
 // Owns only the active visualizer and its playback clock, never native resources.
 export const MUSIC_VISUALIZERS = Object.freeze([
-  Object.freeze({id:'partita',label:'\u4e91\u9636'}),
-  Object.freeze({id:'fume',label:'\u6d6e\u540d'}),
-  Object.freeze({id:'sonnet',label:'\u5546\u7c41'}),
-  Object.freeze({id:'gallery',label:'\u753b\u5883'}),
+  Object.freeze({id:'partita',label:"Облачный масштаб"}),
+  Object.freeze({id:'fume',label:"Плавающее имя"}),
+  Object.freeze({id:'sonnet',label:"Бизнес."}),
+  Object.freeze({id:'gallery',label:"Поля для рисования"}),
   Object.freeze({id:'3d',label:'3D'}),
-  Object.freeze({id:'lumiere',label:'绘光'}),
-  Object.freeze({id:'cadenza',label:'心象'}),
-  Object.freeze({id:'tilt',label:'倾诉'}),
-  Object.freeze({id:'cappella',label:'群唱'}),
-  Object.freeze({id:'diorama',label:'镜台'}),
-  Object.freeze({id:'pendolo',label:'时计'}),
-  Object.freeze({id:'classic',label:'流光'}),
-  Object.freeze({id:'tempera',label:'凝彩'}),
-  Object.freeze({id:'nebbia',label:'雾笺'}),
-  Object.freeze({id:'hanabi',label:'花火'}),
-  Object.freeze({id:'machi',label:'町景'}),
+  Object.freeze({id:'lumiere',label:"Пейнт Лайт"}),
+  Object.freeze({id:'cadenza',label:"Сердце."}),
+  Object.freeze({id:'tilt',label:"Речь."}),
+  Object.freeze({id:'cappella',label:"Петь в группах"}),
+  Object.freeze({id:'diorama',label:"Зеркальная платформа"}),
+  Object.freeze({id:'pendolo',label:"Часы"}),
+  Object.freeze({id:'classic',label:"флюористый"}),
+  Object.freeze({id:'tempera',label:"конденсированный"}),
+  Object.freeze({id:'nebbia',label:"Туманное примечание"}),
+  Object.freeze({id:'hanabi',label:"Ханаки!"}),
+  Object.freeze({id:'machi',label:"Маки-кён."}),
 ]);
 export const DEFAULT_MUSIC_VISUALIZER = 'partita';
 export const resolveMusicVisualizer = mode => MUSIC_VISUALIZERS.some(item=>item.id===mode) ? mode : DEFAULT_MUSIC_VISUALIZER;
@@ -113,7 +113,7 @@ export function mountMusicVisualizer(host, {load=loadVisualizer,onError,ensureFo
       host.dataset.visualizerMode=mode;
       if(!needsRuntime) {
         fonts.preferences(state.preferences,{visible:false});
-        host.textContent=state.current?'\u6682\u65e0\u6b4c\u8bcd':'\u6682\u65e0\u64ad\u653e';
+        host.textContent=state.current?"Нет лирики.":"Не играть";
         host.dataset.visualizerState='empty';return;
       }
       fonts.preferences(state.preferences,{visible:visible()});
@@ -131,7 +131,7 @@ export function mountMusicVisualizer(host, {load=loadVisualizer,onError,ensureFo
         } catch(error) {
           if(disposed || ticket!==generation) return;
           clear();host.dataset.visualizerState='error';
-          host.textContent='\u6b4c\u8bcd\u663e\u793a\u6682\u4e0d\u53ef\u7528';onError?.(error);
+          host.textContent="Тексты песен пока недоступны";onError?.(error);
         } finally {if(ticket===generation)pending=null;}
       })();
       return pending;

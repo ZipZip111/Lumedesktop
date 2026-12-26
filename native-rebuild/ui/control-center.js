@@ -44,8 +44,8 @@ const icon={
   battery:svg('<rect x="2" y="6" width="14" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M17.5 8.5v3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>'),
 };
 const signalLevel=signal=>signal>=75?4:signal>=50?3:signal>=25?2:1;
-const hotspotReason=reason=>({'no-network':t('未连接网络','No network'),policy:t('已被策略禁用','Blocked by policy'),
-  hardware:t('网卡不支持','Not supported by the adapter')}[reason]||t('此电脑不支持','Not supported'));
+const hotspotReason=reason=>({'no-network':t('未连接网络',"Нет сети"),policy:t('已被策略禁用',"блокируется политикой"),
+  hardware:t('网卡不支持',"Не поддерживается адаптером")}[reason]||t('此电脑不支持',"Не поддерживается"));
 
 let state=null;
 // Values the user just changed win over refreshes until the system confirms them.
@@ -58,7 +58,7 @@ let dragging=null,openPicker=null,view='main',expanded='',password='',typing=fal
 function tile(key,title,sub,on,available,glyph,detail){
   const toggle=`<button type="button" class="cc-tile__main" data-cc-toggle="${key}" role="switch" aria-checked="${on}" aria-disabled="${!available}">
     <span class="cc-tile__icon">${glyph}</span><span class="cc-tile__text"><b>${h(title)}</b><small>${h(sub)}</small></span></button>`;
-  const more=detail&&available?`<button type="button" class="cc-tile__more" data-cc-view="${key}" aria-label="${h(title)} ${t('列表','list')}">${icon.right}</button>`:'';
+  const more=detail&&available?`<button type="button" class="cc-tile__more" data-cc-view="${key}" aria-label="${h(title)} ${t('列表',"список")}">${icon.right}</button>`:'';
   return `<div class="cc-tile${on?' is-on':''}${more?' is-split':''}" aria-disabled="${!available}">${toggle}${more}</div>`;
 }
 function picker(key,label,choices,current){
@@ -71,75 +71,75 @@ function picker(key,label,choices,current){
 function slider(key,level,glyph,muted,available,missing){
   if(!available)return `<div class="cc-unavailable">${glyph}<span>${h(missing)}</span></div>`;
   return `<div class="cc-slider${muted?' is-muted':''}" data-cc-slider="${key}">
-    ${key==='volume'?`<button type="button" class="cc-icon" data-cc-mute aria-label="${muted?t('取消静音','Unmute'):t('静音','Mute')}">${muted?icon.muted:icon.volume}</button>`:`<span class="cc-icon is-static">${glyph}</span>`}
-    <input class="cc-range" type="range" min="0" max="100" step="1" value="${level}" data-cc-range="${key}" aria-label="${key==='volume'?t('音量','Volume'):t('亮度','Brightness')}" style="--p:${level}%">
+    ${key==='volume'?`<button type="button" class="cc-icon" data-cc-mute aria-label="${muted?t('取消静音',"Включить звук"):t('静音',"Выключить звук")}">${muted?icon.muted:icon.volume}</button>`:`<span class="cc-icon is-static">${glyph}</span>`}
+    <input class="cc-range" type="range" min="0" max="100" step="1" value="${level}" data-cc-range="${key}" aria-label="${key==='volume'?t('音量',"Громкость"):t('亮度',"Яркость")}" style="--p:${level}%">
     <output>${level}%</output></div>`;
 }
 function mainPage(s){
   const wifiOn=valueOf('wifi',s.wifi.on),btOn=valueOf('bluetooth',s.bluetooth.on),hotOn=valueOf('hotspot',s.hotspot.on),airOn=valueOf('airplane',s.airplane.on);
   const volume=valueOf('volume',s.audio.volume),muted=valueOf('mute',s.audio.muted),bright=valueOf('brightness',s.brightness.level);
-  const network=s.wifi.on&&s.wifi.ssid?[icon.wifi,s.wifi.ssid]:s.ethernet?[icon.ethernet,t('以太网','Ethernet')]:[icon.offline,t('未连接','Not connected')];
-  const battery=s.battery.available?`<span class="cc-battery" title="${s.battery.charging?t('充电中','Charging'):''}">${icon.battery}${s.battery.percent}%${s.battery.charging?' ⚡':''}</span>`:'';
-  const wifiSub=!s.wifi.available?t('此电脑没有 Wi-Fi','No Wi-Fi adapter'):!wifiOn?t('已关闭','Off'):s.wifi.ssid||t('未连接','Not connected');
-  const btSub=!s.bluetooth.available?t('此电脑没有蓝牙','No Bluetooth'):btOn?t('已开启','On'):t('已关闭','Off');
-  const hotSub=!s.hotspot.available?hotspotReason(s.hotspot.reason):hotOn?t('已开启','On'):t('共享当前网络','Share this connection');
-  const airSub=!s.airplane.available?t('没有无线设备','No wireless radios'):airOn?t('无线已全部关闭','All wireless off'):t('关闭 Wi-Fi 和蓝牙','Turns off Wi-Fi and Bluetooth');
-  const pickers=[picker('output',t('输出','Output'),s.audio.outputs,s.audio.output),picker('display',t('亮度','Brightness'),s.brightness.displays,s.brightness.display)].filter(Boolean);
-  return `<header class="cc-head"><h1>${t('控制中心','Control center')}</h1>
+  const network=s.wifi.on&&s.wifi.ssid?[icon.wifi,s.wifi.ssid]:s.ethernet?[icon.ethernet,t('以太网','Ethernet')]:[icon.offline,t('未连接',"Не подключено")];
+  const battery=s.battery.available?`<span class="cc-battery" title="${s.battery.charging?t('充电中',"Заряжается"):''}">${icon.battery}${s.battery.percent}%${s.battery.charging?' ⚡':''}</span>`:'';
+  const wifiSub=!s.wifi.available?t('此电脑没有 Wi-Fi',"Нет Wi-Fi адаптера"):!wifiOn?t('已关闭',"Выкл."):s.wifi.ssid||t('未连接',"Не подключено");
+  const btSub=!s.bluetooth.available?t('此电脑没有蓝牙',"Нет Bluetooth"):btOn?t('已开启',"Вкл."):t('已关闭',"Выкл.");
+  const hotSub=!s.hotspot.available?hotspotReason(s.hotspot.reason):hotOn?t('已开启',"Вкл."):t('共享当前网络',"Поделитесь этой связью");
+  const airSub=!s.airplane.available?t('没有无线设备',"Нет беспроводных радиостанций"):airOn?t('无线已全部关闭',"Все беспроводные выключены"):t('关闭 Wi-Fi 和蓝牙',"Выключите Wi-Fi и Bluetooth");
+  const pickers=[picker('output',t('输出',"Вывод звука"),s.audio.outputs,s.audio.output),picker('display',t('亮度',"Яркость"),s.brightness.displays,s.brightness.display)].filter(Boolean);
+  return `<header class="cc-head"><h1>${t('控制中心',"Пункт управления")}</h1>
       <div class="cc-chip" title="${h(network[1])}">${network[0]}<span>${h(network[1])}</span></div>${battery}
-      <button type="button" class="cc-icon" data-cc-settings="home" aria-label="${t('Windows 设置','Windows Settings')}">${icon.gear}</button></header>
+      <button type="button" class="cc-icon" data-cc-settings="home" aria-label="${t('Windows 设置',"Настройки Windows")}">${icon.gear}</button></header>
     <div class="cc-grid">
       ${tile('wifi','Wi-Fi',wifiSub,wifiOn&&s.wifi.available,s.wifi.available,icon.wifi,true)}
       ${tile('bluetooth',t('蓝牙','Bluetooth'),btSub,btOn&&s.bluetooth.available,s.bluetooth.available,icon.bluetooth,true)}
-      ${tile('hotspot',t('移动热点','Mobile hotspot'),hotSub,hotOn&&s.hotspot.available,s.hotspot.available,icon.hotspot)}
-      ${tile('airplane',t('飞行模式','Airplane mode'),airSub,airOn&&s.airplane.available,s.airplane.available,icon.plane)}
+      ${tile('hotspot',t('移动热点',"Мобильная точка доступа"),hotSub,hotOn&&s.hotspot.available,s.hotspot.available,icon.hotspot)}
+      ${tile('airplane',t('飞行模式',"Режим полета"),airSub,airOn&&s.airplane.available,s.airplane.available,icon.plane)}
     </div>
-    ${slider('volume',volume,icon.volume,muted,s.audio.available,t('没有可用的音频输出','No audio output'))}
-    ${slider('brightness',bright,icon.sun,false,s.brightness.available,t('当前显示器不支持调节亮度','Brightness cannot be adjusted on this display'))}
+    ${slider('volume',volume,icon.volume,muted,s.audio.available,t('没有可用的音频输出',"Нет аудиовыхода"))}
+    ${slider('brightness',bright,icon.sun,false,s.brightness.available,t('当前显示器不支持调节亮度',"Яркость не может быть отрегулирована на этом дисплее"))}
     ${pickers.length?`<div class="cc-pickers${pickers.length===1?' is-single':''}">${pickers.join('')}</div>`:''}`;
 }
 
 // --- list pages ----------------------------------------------------------------
 function detailHead(key,title,on){
-  return `<header class="cc-detail-head"><button type="button" class="cc-icon" data-cc-back aria-label="${t('返回','Back')}">${icon.back}</button>
+  return `<header class="cc-detail-head"><button type="button" class="cc-icon" data-cc-back aria-label="${t('返回',"Назад")}">${icon.back}</button>
     <h2>${h(title)}</h2><button type="button" class="cc-switch${on?' is-on':''}" data-cc-power="${key}" role="switch" aria-checked="${on}" aria-label="${h(title)}"></button></header>`;
 }
 function joinNote(join,ssid){
   if(!join||join.ssid!==ssid)return '';
-  return {started:`<p class="cc-note">${t('正在连接…','Connecting…')}</p>`,
-    failed:`<p class="cc-note is-error">${t('无法连接，请检查密码后重试。','Could not connect. Check the password and try again.')}</p>`,
-    'needs-password':`<p class="cc-note is-error">${t('密码需要 8 到 63 个字符。','The password needs 8 to 63 characters.')}</p>`,
-    unsupported:`<p class="cc-note">${t('这个网络需要在 Windows 设置中连接。','Connect to this network in Windows Settings.')}</p>`}[join.status]||'';
+  return {started:`<p class="cc-note">${t('正在连接…',"Соединение...")}</p>`,
+    failed:`<p class="cc-note is-error">${t('无法连接，请检查密码后重试。',"Проверь пароль и попробуй еще раз.")}</p>`,
+    'needs-password':`<p class="cc-note is-error">${t('密码需要 8 到 63 个字符。',"Пароль должен содержать от 8 до 63 символов.")}</p>`,
+    unsupported:`<p class="cc-note">${t('这个网络需要在 Windows 设置中连接。',"Подключайтесь к этой сети в настройках Windows.")}</p>`}[join.status]||'';
 }
 function wifiPage(s){
   const on=valueOf('wifi',s.wifi.on);
   const rows=(s.networks||[]).map(n=>{
     const open=expanded===n.ssid,join=s.join&&s.join.ssid===n.ssid?s.join:null;
-    const sub=n.connected?(n.secured?t('已连接，安全','Connected, secured'):t('已连接','Connected')):join?.status==='started'?t('正在连接…','Connecting…'):n.secured?t('安全','Secured'):t('开放','Open');
+    const sub=n.connected?(n.secured?t('已连接，安全',"Связанный, защищенный"):t('已连接',"Подключено")):join?.status==='started'?t('正在连接…',"Соединение..."):n.secured?t('安全',"защищенный"):t('开放',"Открыть");
     let action='';
     if(open){
-      if(n.connected)action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><button type="button" class="cc-button" data-cc-disconnect>${t('断开连接','Disconnect')}</button></div>`;
-      else if(n.secured&&!n.known)action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><input class="cc-input" type="password" data-cc-password placeholder="${t('输入网络安全密钥','Enter the network security key')}" value="${h(password)}" maxlength="63" autocomplete="off">
-        <button type="button" class="cc-button is-primary" data-cc-connect="${h(n.ssid)}">${t('连接','Connect')}</button></div>${joinNote(s.join,n.ssid)}`;
-      else action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><button type="button" class="cc-button is-primary" data-cc-connect="${h(n.ssid)}">${t('连接','Connect')}</button></div>${joinNote(s.join,n.ssid)}`;
-      if(join?.status==='unsupported')action+=`<button type="button" class="cc-link" data-cc-settings="wifi-more">${t('打开 Wi-Fi 设置','Open Wi-Fi settings')}</button>`;
+      if(n.connected)action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><button type="button" class="cc-button" data-cc-disconnect>${t('断开连接',"Отключить")}</button></div>`;
+      else if(n.secured&&!n.known)action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><input class="cc-input" type="password" data-cc-password placeholder="${t('输入网络安全密钥',"Введите ключ сетевой безопасности")}" value="${h(password)}" maxlength="63" autocomplete="off">
+        <button type="button" class="cc-button is-primary" data-cc-connect="${h(n.ssid)}">${t('连接',"Подключить")}</button></div>${joinNote(s.join,n.ssid)}`;
+      else action=`<div class="cc-row__actions${justExpanded?' is-new':''}"><button type="button" class="cc-button is-primary" data-cc-connect="${h(n.ssid)}">${t('连接',"Подключить")}</button></div>${joinNote(s.join,n.ssid)}`;
+      if(join?.status==='unsupported')action+=`<button type="button" class="cc-link" data-cc-settings="wifi-more">${t('打开 Wi-Fi 设置',"Открытые настройки Wi-Fi")}</button>`;
     }
     return `<li class="cc-row${n.connected?' is-connected':''}${open?' is-open':''}"><button type="button" class="cc-row__main" data-cc-network="${h(n.ssid)}" aria-expanded="${open}">
       <span class="cc-row__icon">${wifiArcs(signalLevel(n.signal),n.secured)}</span><span class="cc-row__text"><b>${h(n.ssid)}</b><small>${h(sub)}</small></span></button>${action}</li>`;
   }).join('');
-  const body=!on?`<p class="cc-empty">${t('Wi-Fi 已关闭','Wi-Fi is off')}</p>`:s.networks?(rows?`<ul class="cc-list">${rows}</ul>`:`<p class="cc-empty">${t('附近没有找到网络','No networks found nearby')}</p>`):`<p class="cc-empty">${t('正在搜索网络…','Looking for networks…')}</p>`;
+  const body=!on?`<p class="cc-empty">${t('Wi-Fi 已关闭',"Wi-Fi выключен")}</p>`:s.networks?(rows?`<ul class="cc-list">${rows}</ul>`:`<p class="cc-empty">${t('附近没有找到网络',"Сетей поблизости не найдено")}</p>`):`<p class="cc-empty">${t('正在搜索网络…',"В поисках сетей...")}</p>`;
   return `${detailHead('wifi','Wi-Fi',on)}${body}
-    <footer class="cc-detail-foot"><button type="button" class="cc-link" data-cc-settings="wifi-more">${t('更多 Wi-Fi 设置','More Wi-Fi settings')}</button>
-      <button type="button" class="cc-icon" data-cc-scan aria-label="${t('刷新','Refresh')}">${icon.refresh}</button></footer>`;
+    <footer class="cc-detail-foot"><button type="button" class="cc-link" data-cc-settings="wifi-more">${t('更多 Wi-Fi 设置',"Больше настроек Wi-Fi")}</button>
+      <button type="button" class="cc-icon" data-cc-scan aria-label="${t('刷新',"Обновить")}">${icon.refresh}</button></footer>`;
 }
 function bluetoothPage(s){
   const on=valueOf('bluetooth',s.bluetooth.on);
   const rows=(s.devices||[]).map(d=>`<li class="cc-row${d.connected?' is-connected':''}"><button type="button" class="cc-row__main" data-cc-settings="bluetooth">
-      <span class="cc-row__icon">${icon.device}</span><span class="cc-row__text"><b>${h(d.name)}</b><small>${d.connected?t('已连接','Connected'):t('已配对','Paired')}</small></span></button></li>`).join('');
-  const body=!on?`<p class="cc-empty">${t('蓝牙已关闭','Bluetooth is off')}</p>`:s.devices?(rows?`<ul class="cc-list">${rows}</ul>`:`<p class="cc-empty">${t('还没有配对的设备','No paired devices yet')}</p>`):`<p class="cc-empty">${t('正在读取设备…','Reading devices…')}</p>`;
+      <span class="cc-row__icon">${icon.device}</span><span class="cc-row__text"><b>${h(d.name)}</b><small>${d.connected?t('已连接',"Подключено"):t('已配对',"Сопряжено")}</small></span></button></li>`).join('');
+  const body=!on?`<p class="cc-empty">${t('蓝牙已关闭',"Bluetooth выключен")}</p>`:s.devices?(rows?`<ul class="cc-list">${rows}</ul>`:`<p class="cc-empty">${t('还没有配对的设备',"Парных устройств пока нет")}</p>`):`<p class="cc-empty">${t('正在读取设备…',"Устройства для чтения...")}</p>`;
   return `${detailHead('bluetooth',t('蓝牙','Bluetooth'),on)}${body}
-    <p class="cc-hint">${t('连接、断开或添加设备请在蓝牙设置中进行。','Connect, disconnect or add devices in Bluetooth settings.')}</p>
-    <footer class="cc-detail-foot"><button type="button" class="cc-link" data-cc-settings="bluetooth">${t('更多蓝牙设置','More Bluetooth settings')}</button></footer>`;
+    <p class="cc-hint">${t('连接、断开或添加设备请在蓝牙设置中进行。',"Подключайте, отключайте или добавляйте устройства в настройках Bluetooth.")}</p>
+    <footer class="cc-detail-foot"><button type="button" class="cc-link" data-cc-settings="bluetooth">${t('更多蓝牙设置',"Больше настроек Bluetooth")}</button></footer>`;
 }
 
 let markup='',heightFrame=null,lastHeight=-1;

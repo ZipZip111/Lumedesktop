@@ -488,7 +488,7 @@ std::optional<std::wstring> ApplicationSettingsSession::HandlePage(const ui::App
     switch (command.action) {
     case ApplicationSettingsAction::Snapshot: return State();
     case ApplicationSettingsAction::ChooseWallpaperDirectory: {
-        const auto chosen = ChooseSettingsPath(owner ? owner : impl_->window, L"选择壁纸下载目录", impl_->wallpaperRoot);
+        const auto chosen = ChooseSettingsPath(owner ? owner : impl_->window, L"Выберите папку для загрузки обоев", impl_->wallpaperRoot);
         if (chosen.empty()) return State();
         ui::ApplicationSettingsPageCommand write;
         write.action = ApplicationSettingsAction::SetWallpaperDirectory;
@@ -503,13 +503,13 @@ std::optional<std::wstring> ApplicationSettingsSession::HandlePage(const ui::App
         selection.action = ApplicationSettingsAction::ChooseDataDirectory;
         selection.directory = impl_->chooseDataDirectory ? impl_->chooseDataDirectory(initial)
             : ChooseSettingsPath(owner ? owner : impl_->window,
-                Preferences().language == "en" ? L"Select user data folder" : L"选择用户数据目录", initial);
+                Preferences().language == "en" ? L"Выберите папку данных пользователя" : L"Выберите папку данных пользователя", initial);
         if (!selection.directory.empty()) impl_->Enqueue({false, std::move(selection)});
         return State();
     }
     case ApplicationSettingsAction::ChooseGame: {
         auto next=command;
-        next.directory=ChooseSettingsPath(owner,Preferences().language=="en" ? L"Select game executable" : L"选择游戏主程序",{},true);
+        next.directory=ChooseSettingsPath(owner,Preferences().language=="en" ? L"Выберите исполняемый файл игры" : L"Выберите исполняемый файл игры",{},true);
         if (!next.directory.empty()) impl_->Enqueue({false,std::move(next)});
         return State();
     }

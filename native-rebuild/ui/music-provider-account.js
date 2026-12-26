@@ -1,8 +1,8 @@
 import {MUSIC_ICONS} from './music-icons.js';
 
 export const MUSIC_PROVIDERS = ['qq','netease','kugou','qishui'];
-const labels = {netease:'网易云音乐',qq:'QQ 音乐',kugou:'酷狗音乐',qishui:'汽水音乐'};
-const badges = {netease:'云',qq:'Q',kugou:'K',qishui:'汽'};
+const labels = {netease:"Облачная музыка с поддержкой Web",qq:"QQQ музыка",kugou:"Крутая собачья музыка.",qishui:"Содовая музыка."};
+const badges = {netease:"облака",qq:'Q',kugou:'K',qishui:"Газ"};
 const exact = (value, keys, optional=[]) => value && typeof value === 'object' && !Array.isArray(value) &&
   keys.every(key => Object.hasOwn(value,key)) && Object.keys(value).every(key=>keys.includes(key)||optional.includes(key));
 const count = value => Number.isSafeInteger(value) && value >= 0;
@@ -21,10 +21,10 @@ export function visibleMemberships(list) {
   return items.length ? [items.slice().sort((a,b)=>(membershipRank[a.kind]||0)-(membershipRank[b.kind]||0))[0]] : [];
 }
 function membershipTitle(item) {
-  if (!item.active) return `${item.label}\uff08\u672a\u5f00\u901a\uff09`;
+  if (!item.active) return `${item.label}(не работает)`;
   if (!item.expiresAt) return item.label;
   const date = new Date(item.expiresAt);
-  return `${item.label} \u00b7 ${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')} \u5230\u671f`;
+  return `${item.label} \u00b7 ${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')} Из-за`;
 }
 export function musicProviderImage(value) {
   if (!text(value,2048) || /[\u0000-\u0020\\]/.test(value)) return '';
@@ -193,7 +193,7 @@ export function createMusicProviderAccount({send, now=Date.now} = {}) {
 const badge = provider => `<span class="MusicProviderBadge" data-provider="${provider}" aria-hidden="true">${badges[provider]}</span>`;
 const connected=account=>account?.status==='signed-in'||!!account?.userId;
 // Platforms already signed in are switched to; the rest open their QR login.
-const connectLabel=(provider,signedIn)=>`${signedIn?'管理':'连接'}${labels[provider]}`;
+const connectLabel=(provider,signedIn)=>`${signedIn?"Управление":"Соединение"}${labels[provider]}`;
 export function musicProviderButtons(accounts=[]) {
   return MUSIC_PROVIDERS.map(provider=>{
     const signedIn=connected(accounts.find(account=>account?.provider===provider));
@@ -202,91 +202,80 @@ export function musicProviderButtons(accounts=[]) {
 }
 export function musicProviderAccountPanel() {
   return `<div class="MusicProviderAccounts">
-    <button type="button" class="MusicProviderAccountSync" data-music-provider-open="">${MUSIC_ICONS.user}<span>音乐账号</span></button>
-    <section class="MusicProviderAccountActive" data-music-provider-active data-provider="netease" aria-label="\u5f53\u524d\u97f3\u4e50\u8d26\u53f7" hidden>
-      <div class="MusicProviderAccountIdentity">
-        <span class="MusicProviderAccountAvatar">${MUSIC_ICONS.user}<img data-music-provider-avatar alt="" decoding="async" referrerpolicy="no-referrer" hidden></span>
-        <div class="MusicProviderAccountCopy"><strong data-music-provider-active-name></strong><div class="MusicProviderMemberships" data-music-provider-memberships aria-label="\u4f1a\u5458\u6807\u8bc6"></div></div>
-      </div>
-      <button type="button" class="MusicIconButton" data-music-provider-manage title="切换音乐账号" aria-label="切换音乐账号">${MUSIC_ICONS.logout}</button>
-    </section>
-    <div class="MusicProviderAccountGuest" data-music-provider-guest><p data-music-provider-summary>\u6e38\u5ba2\u6a21\u5f0f</p><button type="button" data-music-action="account-home">\u5728\u9996\u9875\u767b\u5f55</button></div>
-    <button type="button" class="MusicProviderAccountSync" data-music-provider-refresh hidden>${MUSIC_ICONS.reset}<span data-music-provider-sync-label>\u540c\u6b65\u6570\u636e</span></button>
-    <p class="MusicProviderAccountError" data-music-provider-error role="alert" hidden></p>
-  </div>`;
+    <button type="button" class="MusicProviderAccountSync" data-music-provider-open="">${MUSIC_ICONS.user}<span>Музыкальный счет</span></button>\n    <section class=\"MusicProviderAccountActive\" data-music-provider-active data-provider=\"netease\" aria-label=\"Текущий музыкальный счет\" hidden>\n      <div class=\"MusicProviderAccountIdentity\">\n        <span class=\"MusicProviderAccountAvatar\">${MUSIC_ICONS.user}<img data-music-provider-avatar alt=\"\" decoding=\"async\" referrerpolicy=\"no-referrer\" hidden></span>\n        <div class=\"MusicProviderAccountCopy\"><strong data-music-provider-active-name></strong><div class=\"MusicProviderMemberships\" data-music-provider-memberships aria-label=\"Идентификация члена\"></div></div>\n      </div>\n      <button type=\"button\" class=\"MusicIconButton\" data-music-provider-manage title=\"Учетная запись Music Account\" aria-label=\"Учетная запись Music Account\">${MUSIC_ICONS.logout}</button>\n    </section>\n    <div class=\"MusicProviderAccountGuest\" data-music-provider-guest><p data-music-provider-summary>Туристический режим</p><button type=\"button\" data-music-action=\"account-home\">Логин на первой странице</button></div>\n    <button type=\"button\" class=\"MusicProviderAccountSync\" data-music-provider-refresh hidden>${MUSIC_ICONS.reset}<span data-music-provider-sync-label>Синхронизация данных</span></button>\n    <p class=\"MusicProviderAccountError\" data-music-provider-error role=\"alert\" hidden></p>\n  </div>`;
 }
 
 const errors = {
-  'runtime-download':'音乐组件下载失败，请检查网络后点击重试',
-  'runtime-integrity':'本机音乐组件校验失败，请修复组件。若修复仍失败，请用完整安装包覆盖安装。',
-  'runtime-archive':'下载的音乐组件未通过校验，请重试下载',
-  'runtime-archive-unavailable':'服务器暂无此版本的音乐组件，请用完整安装包覆盖安装',
-  unavailable:'该平台的登录服务暂不可用，请稍后重试',
-  unsupported:'当前运行环境不支持此登录方式',
-  'access-denied':'未完成平台授权，请重新登录并确认授权',
-  'qq-status-response':'QQ 扫码状态响应异常，请重新扫码',
-  'qq-authorization-response':'QQ 扫码已确认，授权交换未完成，请重试',
-  'qq-device-response':'QQ 设备验证未完成，请稍后重试',
-  'qq-credential-response':'QQ 音乐登录凭证获取失败，请重新扫码',
-  'qq-credential-network':'QQ 音乐凭证请求网络失败，请重试',
-  'qq-credential-malformed':'QQ 音乐凭证响应格式异常，请重试',
-  'qq-credential-missing-id':'QQ 音乐凭证缺少账号标识，请重试',
-  'qq-credential-missing-key':'QQ 音乐凭证缺少密钥，请重试',
-  'qq-credential-expired':'QQ 音乐返回的凭证已过期，请重试',
-  'qq-profile-response':'QQ 音乐账号信息读取失败，请稍后重试',
-  network:'\u7f51\u7edc\u8fde\u63a5\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5',
-  service:'\u767b\u5f55\u670d\u52a1\u6682\u4e0d\u53ef\u7528\uff0c\u8bf7\u91cd\u8bd5',
-  'invalid-response':'\u4e8c\u7ef4\u7801\u52a0\u8f7d\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5',
-  storage:'\u8d26\u6237\u4fdd\u5b58\u5931\u8d25\uff0c\u8bf7\u91cd\u8bd5',
-  expired:'\u4e8c\u7ef4\u7801\u5df2\u8fc7\u671f\uff0c\u8bf7\u5237\u65b0',
-  cancelled:'\u767b\u5f55\u5df2\u53d6\u6d88',
-  'not-confirmed':'\u5df2\u626b\u7801\u4f46\u672a\u5728\u624b\u673a\u4e0a\u786e\u8ba4\uff0c\u4e8c\u7ef4\u7801\u5df2\u5931\u6548\uff0c\u8bf7\u5237\u65b0\u540e\u91cd\u65b0\u626b\u7801',
+  'runtime-download':"Загрузка музыкального компонента не удалась. Нажмите, чтобы попробовать еще раз после проверки сети",
+  'runtime-integrity':"Этот музыкальный компонент вышел из строя, поэтому исправьте компонент. Если ремонт не удался, накройте установку полным установочным пакетом.",
+  'runtime-archive':"Музыкальные компоненты, которые были загружены, не были проверены. Пожалуйста, попробуйте еще раз",
+  'runtime-archive-unavailable':"Сервер не имеет этой версии музыкального компонента, пожалуйста, перезаписывайте установку с полным пакетом установки.",
+  unavailable:"Служба входа на платформу недоступна, пожалуйста, попробуйте позже.",
+  unsupported:"Этот логин не поддерживается в текущей операционной среде.",
+  'access-denied':"Делегирование полномочий для платформы не завершено. Пожалуйста, повторно введите и подтвердите разрешение.",
+  'qq-status-response':"Сканирование QQQ ненормально.",
+  'qq-authorization-response':"QQQ Сканирование подтверждено, обмен разрешения не завершен, пожалуйста, попробуйте еще раз",
+  'qq-device-response':"Проверка устройства QQQ не завершена, пожалуйста, попробуйте еще раз позже.",
+  'qq-credential-response':"Не удалось закрыть временную папку: %",
+  'qq-credential-network':"Не удалось закрыть временную папку: %",
+  'qq-credential-malformed':"Концерты QQQ Ответ на аномальный формат, пожалуйста, попробуйте еще раз",
+  'qq-credential-missing-id':"QQQ Music ваучер пропавший идентификатор учетной записи, пожалуйста, попробуйте еще раз",
+  'qq-credential-missing-key':"В музыкальном сертификате QQQ отсутствуют ключи, пожалуйста, попробуйте еще раз.",
+  'qq-credential-expired':"Не удалось закрыть временную папку: %",
+  'qq-profile-response':"Не удалось закрыть временную папку: %",
+  network:"Подключение к сети не удалось, пожалуйста, попробуйте еще раз",
+  service:"Услуга входа недоступна, пожалуйста, попробуйте еще раз",
+  'invalid-response':"Двумерная загрузка кода не удалась.",
+  storage:"Сохраненная учетная запись не удалась, пожалуйста, попробуйте снова",
+  expired:"Двумерный код истек. Пожалуйста, обновите.",
+  cancelled:"Login отменяется",
+  'not-confirmed':"Сканирование, но не подтверждено по телефону. 2D-код не работает.",
 };
 function statusText(account) {
-  if (account.status==='loading' && account.phase==='downloading') return '正在下载音乐组件…';
-  if (account.status==='loading' && account.phase==='extracting') return '正在准备音乐组件…';
+  if (account.status==='loading' && account.phase==='downloading') return "Скачать музыкальные компоненты...";
+  if (account.status==='loading' && account.phase==='extracting') return "Подготовка музыкальных компонентов...";
   if (account.error) {
     // QQ Music rejects the confirmation with 20279 once the account has no free
     // device slot (free 1, green VIP 3, super VIP 5). Point at the fix instead of
     // reporting a bare interface code.
     if (account.error === 'qq-credential-code-20279')
-      return 'QQ 音乐登录设备已达上限：请打开 QQ 音乐客户端 → 设置 → 设备管理，移除不用的设备后重新扫码';
+      return "QQQ Music Login Device достиг своего предела: пожалуйста, откройте QQQ Music Client Setup Device Management, удалите неиспользуемое устройство и перекодируйте его.";
     // The rest of Folia's QQ business-code table (protocol/businessCodes.js).
     const qqCode = /^qq-credential-code-([0-9]{1,8})$/.exec(account.error)?.[1];
     if (qqCode) return {
-      '20277':'QQ 音乐账号当前受限，暂时无法在新设备登录，请在 QQ 音乐 App 内查看账号状态',
-      '20278':'QQ 音乐账号当前受限，暂时无法在新设备登录，请在 QQ 音乐 App 内查看账号状态',
-      '20450':'QQ 音乐账号已被封禁，无法登录',
-      '20272':'QQ 音乐账号需要先完成绑定：请在 QQ 音乐 App 内按提示绑定后重新扫码',
-      '20274':'QQ 音乐账号需要先完成绑定：请在 QQ 音乐 App 内按提示绑定后重新扫码',
-      '20261':'QQ 音乐拒绝了本次登录，请稍后重新扫码',
-      '104604':'QQ 音乐登录过于频繁，请等几分钟后再刷新二维码',
-    }[qqCode] || `QQ 音乐登录被拒绝（接口码 ${qqCode}）`;
+      '20277':"QQQ Music Account в настоящее время ограничен и не может войти на новое устройство.Пожалуйста, просмотрите статус учетной записи в приложении QQQ Music App.",
+      '20278':"QQQ Music Account в настоящее время ограничен и не может войти на новое устройство.Пожалуйста, просмотрите статус учетной записи в приложении QQQ Music App.",
+      '20450':"QQQ Music Account заблокирован и не может войти в систему",
+      '20272':"Учетная запись QQ Q Music сначала должна быть привязана: пожалуйста, перекодируйте в приложении QQ Q Music после того, как намек будет привязан.",
+      '20274':"Учетная запись QQ Q Music сначала должна быть привязана: пожалуйста, перекодируйте в приложении QQ Q Music после того, как намек будет привязан.",
+      '20261':"QQQ, музыка отключила этот логин. Пожалуйста, перекодируйте его позже.",
+      '104604':"QQQ, запись музыки слишком часто. Пожалуйста, подождите несколько минут, чтобы обновить 2-мерный код.",
+    }[qqCode] || `QQQ Music Login (интерфейсный код) ${qqCode}）`;
     const neteaseCode = /^netease-code-([0-9]{1,8})$/.exec(account.error)?.[1];
     if (neteaseCode) return neteaseCode === '8821'
-      ? '网易云音乐触发了安全验证（8821）：请稍后再刷新二维码，或先在网易云音乐 App 内正常使用一会儿再扫码'
-      : `网易云音乐拒绝了本次登录（接口码 ${neteaseCode}），请稍后重试`;
+      ? "Кибероблачная музыка запускает клиренс безопасности (8821): Пожалуйста, обновите 2D-код позже или регулярно используйте его в музыкальном приложении Web Cloud."
+      : `Музыка с поддержкой Интернета отклонила этот логин. ${neteaseCode}Пожалуйста, попробуйте еще раз позже.`;
     if (account.error === 'rate-limited')
-      return `${labels[account.provider]}要求稍后再试：请等几分钟后再刷新二维码`;
+      return `${labels[account.provider]}Попросите повторить попытку позже: просто подождите несколько минут, чтобы обновить двумерный код.`;
     if (/^network-(?:dns-failed|ipv6-failed|ipv4-failed|timeout|proxy)$/.test(account.error))
       return {
-        'network-dns-failed':'无法解析音乐平台服务器地址：请检查网络或把 DNS 换成 223.5.5.5 / 119.29.29.29 后重启 Lume 再扫码',
-        'network-ipv6-failed':'IPv6 连接失败、IPv4 正常：请在系统网络设置里关闭 IPv6（或 netsh interface teredo set state disabled）后重启 Lume 再扫码',
-        'network-ipv4-failed':'到音乐平台的连接失败：请换一个网络（例如手机热点）、关闭代理或加速器后重启 Lume 再扫码',
-        'network-timeout':'连接音乐平台超时：请检查网络或关闭代理后重启 Lume 再扫码',
-        'network-proxy':'检测到代理或加速器（系统代理 / TUN 模式）接管了登录请求：请让音乐平台域名直连或暂时关闭代理后重启 Lume 再扫码',
+        'network-dns-failed':"Не удалось разобрать адрес сервера музыкальной платформы: пожалуйста, проверьте сеть или замените DNS на 223.5.5/119.29.29.29 и перезапустите Lume, а затем сканируйте",
+        'network-ipv6-failed':"Подключение IPv6 вышло из строя, IPv4 в норме: пожалуйста, перезагрузите Lume после закрытия IPv6 (или сетевой интерфейс teredo set state disabled) в настройках системной сети.",
+        'network-ipv4-failed':"Подключение к музыкальной платформе не удалось: заменить сеть (например, точки доступа сотового телефона), перезапустить Lume после закрытия прокси-сервера или ускорителя.",
+        'network-timeout':"Подключитесь к музыкальной платформе вовремя: пожалуйста, проверьте сеть или закройте агента и перезапустите Lume снова.",
+        'network-proxy':"Агент или акселератор (системный агент / режим TUN) был обнаружен, чтобы взять на себя запрос входа в систему: пожалуйста, позвольте доменному имени музыкальной платформы быть непосредственно подключенным или временно отключите агента, чтобы перезагрузить Lume и перекодировать",
       }[account.error];
     if (/^qq-credential-http-[0-9]{3}$/.test(account.error))
-      return `QQ 音乐凭证请求失败（HTTP ${account.error.slice(19)}）`;
+      return `Не удалось закрыть временную папку: % ${account.error.slice(19)}）`;
     return errors[account.error] || errors.service;
   }
-  if (account.status === 'signed-in') return '\u767b\u5f55\u6210\u529f';
+  if (account.status === 'signed-in') return "Логин успешный";
   if (account.status === 'expired') return errors.expired;
   if (account.status === 'error') return errors.service;
-  if (account.status === 'loading') return '\u6b63\u5728\u52a0\u8f7d\u2026';
+  if (account.status === 'loading') return "Загрузка...";
   if (account.status === 'authorizing') return account.phase === 'scanned'
-    ? '\u5df2\u626b\u7801\uff0c\u8bf7\u5728\u624b\u673a\u4e0a\u786e\u8ba4' : '\u8bf7\u626b\u63cf\u4e8c\u7ef4\u7801';
-  return '\u672a\u767b\u5f55';
+    ? "Сканирование, пожалуйста, подтвердите по телефону." : "Скан 2D, пожалуйста.";
+  return "Не входи";
 }
 async function encodeQr(value,document) {
   const {default:encoder} = await import('./music-provider-qr/encoder.js');
@@ -334,20 +323,9 @@ export function mountMusicProviderAccountView(root, controller, {encode=encodeQr
     dialog.className = 'MusicProviderDialog';
     dialog.setAttribute('aria-modal','true');
     dialog.setAttribute('aria-labelledby','music-provider-title');
-    dialog.innerHTML = `<button type="button" class="MusicIconButton MusicProviderClose" data-provider-close title="关闭" aria-label="关闭">${MUSIC_ICONS.close}</button>
-      <div class="MusicProviderLoginLayout"><nav class="MusicProviderTabs" aria-label="音乐平台">${MUSIC_PROVIDERS.map(provider=>
-        `<button type="button" data-provider-select="${provider}" title="${labels[provider]}" aria-label="${labels[provider]}">${badge(provider)}<span class="MusicProviderPlatformCopy"><strong>${labels[provider]}</strong><small data-provider-row-status="${provider}">未登录</small></span><span class="MusicProviderRowAvatar" data-provider-row-identity hidden>${MUSIC_ICONS.user}<img data-provider-row-avatar alt="" referrerpolicy="no-referrer" hidden></span></button>`).join('')}</nav>
-      <section class="MusicProviderLoginContent"><h2 id="music-provider-title"><span data-provider-title-icon></span><span data-provider-title-label></span></h2>
-      <div class="MusicProviderDetailLayout">
-      <div class="MusicProviderQr"><img width="160" height="160" alt="登录二维码" draggable="false" hidden>
-      <span data-provider-placeholder>${MUSIC_ICONS.loader}</span></div>
-      <div class="MusicProviderLoginIdentity" data-provider-identity hidden><span class="MusicProviderLargeAvatar"><span class="MusicProviderAccountAvatar">${MUSIC_ICONS.user}<img data-provider-avatar alt="" decoding="async" referrerpolicy="no-referrer" hidden></span><span data-provider-avatar-badge></span></span></div>
-      <div class="MusicProviderDetailCopy"><p data-provider-name></p><div class="MusicProviderMemberships" data-provider-detail-memberships aria-label="会员标识"></div><p data-provider-identity-platform></p><p data-provider-message role="status" aria-live="polite"></p>
-      <div class="MusicProviderDialogActions">
-      <button type="button" data-provider-retry>${MUSIC_ICONS.reset}<span data-provider-retry-label>刷新二维码</span></button>
-      <button type="button" data-provider-refresh>${MUSIC_ICONS.reset}<span>同步数据</span></button>
-      <button type="button" data-provider-logout>${MUSIC_ICONS.logout}<span>\u9000\u51fa\u767b\u5f55</span></button></div>
-      <p class="MusicProviderNote" data-provider-note></p></div></div></section></div>`;
+    dialog.innerHTML = `<button type=\"button\" class=\"MusicIconButton MusicProviderClose\" data-provider-close title=\"Закрыть\" aria-label=\"Закрыть\">${MUSIC_ICONS.close}</button>\n      <div class=\"MusicProviderLoginLayout\"><nav class=\"MusicProviderTabs\" aria-label=\"Музыкальная платформа\">${MUSIC_PROVIDERS.map(provider=>
+        `<button type="button" data-provider-select="${provider}" title="${labels[provider]}" aria-label="${labels[provider]}">${badge(provider)}<span class="MusicProviderPlatformCopy"><strong>${labels[provider]}</strong><small data-provider-row-status="${provider}">未登录</small></span><span class="MusicProviderRowAvatar" data-provider-row-identity hidden>${MUSIC_ICONS.user}<img data-provider-row-avatar alt="" referrerpolicy="no-referrer" hidden></span></button>`).join('')}</nav>\n      <section class=\"MusicProviderLoginContent\"><h2 id=\"music-provider-title\"><span data-provider-title-icon></span><span data-provider-title-label></span></h2>\n      <div class=\"MusicProviderDetailLayout\">\n      <div class=\"MusicProviderQr\"><img width=\"160\" height=\"160\" alt=\"Логин 2D\" draggable=\"false\" hidden>\n      <span data-provider-placeholder>${MUSIC_ICONS.loader}</span></div>
+      <div class="MusicProviderLoginIdentity" data-provider-identity hidden><span class="MusicProviderLargeAvatar"><span class="MusicProviderAccountAvatar">${MUSIC_ICONS.user}<img data-provider-avatar alt=\"\" decoding=\"async\" referrerpolicy=\"no-referrer\" hidden></span><span data-provider-avatar-badge></span></span></div>\n      <div class=\"MusicProviderDetailCopy\"><p data-provider-name></p><div class=\"MusicProviderMemberships\" data-provider-detail-memberships aria-label=\"Идентификация члена\"></div><p data-provider-identity-platform></p><p data-provider-message role=\"status\" aria-live=\"polite\"></p>\n      <div class=\"MusicProviderDialogActions\">\n      <button type=\"button\" data-provider-retry>${MUSIC_ICONS.reset}<span data-provider-retry-label>Обновление 2D кода</span></button>\n      <button type=\"button\" data-provider-refresh>${MUSIC_ICONS.reset}<span>Синхронизация данных</span></button>\n      <button type=\"button\" data-provider-logout>${MUSIC_ICONS.logout}<span>Выход Login</span></button></div>\n      <p class=\"MusicProviderNote\" data-provider-note></p></div></div></section></div>`;
     document.body.append(dialog);
     dialog.addEventListener('cancel',event=>{event.preventDefault();controller.close();});
     dialog.addEventListener('close',()=>{if (latest.modal) controller.close();});
@@ -413,12 +391,12 @@ export function mountMusicProviderAccountView(root, controller, {encode=encodeQr
     if(guest)guest.hidden=signedIn;
     const summary=root.querySelector('[data-music-provider-summary]');
     if(summary)summary.textContent=['downloading','extracting'].includes(active.phase)||active.error.startsWith('runtime-')
-      ?statusText(active):'游客模式';
+      ?statusText(active):"Туристический режим";
     const sync=root.querySelector('[data-music-provider-refresh]');
     if(sync) {
       sync.hidden=!signedIn;sync.disabled=busy(active);
       sync.dataset.provider=provider;
-      sync.querySelector('[data-music-provider-sync-label]').textContent=busy(active)?'\u6b63\u5728\u540c\u6b65...':'\u540c\u6b65\u6570\u636e';
+      sync.querySelector('[data-music-provider-sync-label]').textContent=busy(active)?"Синхронизация...":"Синхронизация данных";
     }
     const error=root.querySelector('[data-music-provider-error]');
     if(error) {
@@ -431,15 +409,15 @@ export function mountMusicProviderAccountView(root, controller, {encode=encodeQr
     const preparing=account.status==='loading'&&['downloading','extracting'].includes(account.phase);
     const modalSignedIn = account.status === 'signed-in', hasProfile = connected(account);
     $('[data-provider-title-icon]').innerHTML = badge(account.provider);
-    $('[data-provider-title-label]').textContent = preparing?'准备音乐组件':hasProfile?`${labels[account.provider]}账号`:`登录到${labels[account.provider]}`;
+    $('[data-provider-title-label]').textContent = preparing?"Подготовьте музыкальный компонент.":hasProfile?`${labels[account.provider]}Номер счета`:`Войти в систему${labels[account.provider]}`;
     for (const button of dialog.querySelectorAll('[data-provider-select]')) {
       button.setAttribute('aria-pressed',String(button.dataset.providerSelect === account.provider));
       const row = latest.accounts.find(value=>value.provider===button.dataset.providerSelect);
       const signedIn = connected(row);
       button.dataset.signedIn = String(signedIn);
       button.querySelector('[data-provider-row-status]').textContent = signedIn
-        ? row.displayName || '已登录' : ['downloading','extracting'].includes(row.phase) ? statusText(row)
-          : busy(row) ? '正在登录…' : row.status==='expired' ? '登录已过期' : '未登录';
+        ? row.displayName || "Логин" : ['downloading','extracting'].includes(row.phase) ? statusText(row)
+          : busy(row) ? "Зарегистрировавшись в..." : row.status==='expired' ? "Логин просрочен" : "Не входи";
       const avatar=button.querySelector('[data-provider-row-avatar]'),source=musicProviderImage(row.avatarUrl);
       button.querySelector('[data-provider-row-identity]').hidden=!signedIn;
       avatar.hidden=!signedIn||!source;
@@ -467,17 +445,17 @@ export function mountMusicProviderAccountView(root, controller, {encode=encodeQr
     modalAvatar.onerror=()=>{modalAvatar.hidden=true;};
     $('.MusicProviderQr').hidden = hasProfile;
     $('[data-provider-retry]').hidden = !['signed-out','expired','error'].includes(account.status) || hasProfile;
-    $('[data-provider-retry]').textContent = account.error==='runtime-integrity' ? '修复组件'
-      : account.error.startsWith('runtime-') ? '重试下载' : '刷新二维码';
+    $('[data-provider-retry]').textContent = account.error==='runtime-integrity' ? "Ремонтный компонент"
+      : account.error.startsWith('runtime-') ? "Скачать Retry Download" : "Обновление 2D кода";
     for (const action of ['refresh','logout']) {
       $(`[data-provider-${action}]`).hidden = !hasProfile;
       $(`[data-provider-${action}]`).disabled = busy(account);
     }
-    $('[data-provider-note]').textContent = preparing ? '首次使用需要下载音乐组件，完成后自动继续。' : modalSignedIn
+    $('[data-provider-note]').textContent = preparing ? "Первое использование требует загрузки музыкального компонента и продолжается автоматически по завершении." : modalSignedIn
       ? ''
-      : account.provider==='qq' ? '使用手机 QQ、微信或 QQ 音乐扫码确认'
-        : account.provider==='qishui' ? '使用抖音 App 扫码并确认汽水音乐授权'
-          : `请使用${labels[account.provider]} App 扫码确认`;
+      : account.provider==='qq' ? "QQQ, QQQ или QQQQ Music Sweep"
+        : account.provider==='qishui' ? "Используйте дрожащее сканирование приложения и подтвердите авторизацию содовой музыки"
+          : `Пожалуйста, используйте${labels[account.provider]} Сканирование приложений подтверждает`;
     const qr = account.status === 'authorizing' ? account.qrImage || account.qrText : '';
     const key = `${account.provider}:${account.request}:${qr}`;
     if (qrKey === key) {

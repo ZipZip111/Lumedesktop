@@ -1473,13 +1473,13 @@ struct LaunchpadWindow::Impl {
                 if (searchFrame && typed.empty() && !renaming) canvas->ImageFrame(searchFrame, text, alpha);
                 else if (renaming && !query.empty()) canvas->Text(OrganizerWide(query), text, 14 * s, 0xffffff, .95f);
                 else if (!typed.empty()) canvas->Text(typed, text, 14 * s, 0xffffff, .95f);
-                else canvas->Text(collectionView ? L"搜索当前收纳" : L"搜索桌面项目", text, 14 * s, 0xffffff, .55f * alpha);
+                else canvas->Text(collectionView ? L"Поиск в текущем органайзере" : L"Поиск на рабочем столе", text, 14 * s, 0xffffff, .55f * alpha);
             }
         }
         // Items; the dragged one floats above the rest.
         const auto items = PageEntries();
         if (items.empty())
-            canvas->Text(!query.empty() ? L"没有找到匹配的项目" : collectionView ? L"这个收纳还是空的" : L"桌面上没有项目",
+            canvas->Text(!query.empty() ? L"Подходящих элементов не найдено" : collectionView ? L"Этот органайзер пока пуст" : L"На рабочем столе нет элементов",
                          R(layout.grid), 15 * s, 0xffffff, .6f, false, WidgetTextAlign::Center);
         int floating = -1;
         for (std::size_t i = 0; i < items.size(); ++i) {
@@ -2084,7 +2084,7 @@ struct LaunchpadWindow::Impl {
                 const BYTE channel = pass ? 255 : 140;
                 direct_write::Style style;
                 style.size = 14.f * static_cast<float>(dpi) / 96.f;
-                direct_write::Draw(dib.dc, collectionView ? L"搜索当前收纳" : L"搜索桌面项目", text, RGB(channel, channel, channel), style);
+                direct_write::Draw(dib.dc, collectionView ? L"Поиск в текущем органайзере" : L"Поиск на рабочем столе", text, RGB(channel, channel, channel), style);
             }
             GUITHREADINFO caret{};
             caret.cbSize = sizeof(caret);

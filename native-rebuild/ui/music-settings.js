@@ -6,12 +6,12 @@ import {isMusicImportedFontFamily,validMusicFontLabel} from './music-font-assets
 export {createMusicFontPicker} from './music-font-picker.js';
 
 const escape=value=>String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
-const FONTS=[['','默认字体'],['Microsoft YaHei','微软雅黑'],['DengXian','等线'],['SimSun','宋体'],['SimHei','黑体'],['KaiTi','楷体'],['Arial','Arial'],['Segoe UI','Segoe UI']];
-const INTENSITY={calm:'平静',normal:'标准',chaotic:'混乱'};
-const EFFECTS=[['none','关闭'],['rain-window','雨窗'],['snow','雪天'],['star-river','星河']];
-const SUBTITLE_MODES=[['translation','译文'],['romanization','罗马音'],['both','双行'],['none','关闭']];
-const COLORS=[['lyricsFontColor','字体颜色'],['lyricsKaraokeFillColor','逐字颜色填充']];
-const SONNET_LABELS={lyricsFontColor:'字体颜色',karaokeFillColor:'逐字颜色填充',glowColor:'辉光颜色'};
+const FONTS=[['',"Шрифты по умолчанию"],['Microsoft YaHei','微软雅黑'],['DengXian',"Линии"],['SimSun',"Песня."],['SimHei',"Смелый"],['KaiTi',"итальянский"],['Arial','Arial'],['Segoe UI','Segoe UI']];
+const INTENSITY={calm:"Успокойся.",normal:"Стандарт",chaotic:"Хаос."};
+const EFFECTS=[['none',"Закрыть"],['rain-window',"Окно дождя."],['snow',"Снег."],['star-river',"Галактика."]];
+const SUBTITLE_MODES=[['translation',"перевод"],['romanization',"Роман"],['both',"двойной"],['none',"Закрыть"]];
+const COLORS=[['lyricsFontColor',"Цвета шрифтов"],['lyricsKaraokeFillColor',"Слово за словом цвет заполняет"]];
+const SONNET_LABELS={lyricsFontColor:"Цвета шрифтов",karaokeFillColor:"Слово за словом цвет заполняет",glowColor:"Светлые цвета"};
 export const DEFAULT_MUSIC_BACKGROUND=Object.freeze({loaded:false,pending:false,media:null,error:''});
 const options=(entries,value)=>entries.map(([id,label])=>`<option value="${escape(id)}" ${id===value?'selected':''}>${escape(label)}</option>`).join('');
 // Keep the renderer and saved preferences; temporarily hide its entry point.
@@ -23,32 +23,23 @@ function colorRow(key,label,value,loaded,sonnet=false) {
   const field=sonnet?'data-music-sonnet-color':'data-music-preference';
   const reset=sonnet?'data-music-sonnet-reset':'data-music-color-reset';
   const text=sonnet?'data-music-sonnet-value':'data-music-color-value';
-  return `<div class="MusicSettingRow MusicColorRow"><span>${label}</span><div class="MusicColorField"><span class="MusicColorValue" ${text}="${key}">${value.toUpperCase()}</span><button type="button" ${reset}="${key}" aria-label="重置${label}" title="重置${label}" ${!loaded||value==='#ffffff'?'disabled':''}>${MUSIC_ICONS.reset}</button><label class="MusicColorSwatch" style="--swatch:${value}" title="选择${label}"><input type="color" ${field}="${key}" value="${value}" aria-label="选择${label}" ${loaded?'':'disabled'}></label></div></div>`;
+  return `<div class="MusicSettingRow MusicColorRow"><span>${label}</span><div class="MusicColorField"><span class="MusicColorValue" ${text}="${key}">${value.toUpperCase()}</span><button type="button" ${reset}="${key}\" aria-label=\"Сброс${label}\" title=\"Сброс${label}" ${!loaded||value==='#ffffff'?'disabled':''}>${MUSIC_ICONS.reset}</button><label class="MusicColorSwatch" style="--swatch:${value}\" title=\"Выбор${label}"><input type="color" ${field}="${key}" value="${value}\" aria-label=\"Выбор${label}" ${loaded?'':'disabled'}></label></div></div>`;
 }
 
 export function musicSettings({preferences=DEFAULT_MUSIC_PREFERENCES,loaded=false,pending=false}={},background=DEFAULT_MUSIC_BACKGROUND,tab='globalSettings') {
   const disabled=loaded?'':'disabled';
   const fonts=FONTS.some(([font])=>font===preferences.fontFamily)?FONTS:
-    [...FONTS,[preferences.fontFamily,isMusicImportedFontFamily(preferences.fontFamily)?'已导入字体':preferences.fontFamily]];
+    [...FONTS,[preferences.fontFamily,isMusicImportedFontFamily(preferences.fontFamily)?"Импортированный шрифт":preferences.fontFamily]];
   const sonnetColors=preferences.sonnetColors??DEFAULT_SONNET_COLORS;
-  return `<section class="MusicSettings" data-music-settings aria-label="\u97f3\u4e50\u8bbe\u7f6e" aria-busy="${pending}" ${['controls','globalSettings'].includes(tab)?'':'hidden'}>
-    <div class="MusicGlobalSettings" data-music-panel-content="globalSettings" ${tab==='globalSettings'?'':'hidden'}>
-      <div class="MusicSettingRow MusicFontRow"><label for="music-font-quick">字体设置</label><div class="MusicQuickControls MusicFontControls"><select id="music-font" class="MusicModeProxy" data-music-preference="fontFamily" aria-label="歌词字体" aria-hidden="true" tabindex="-1" ${disabled}>${options(fonts,preferences.fontFamily)}</select><div class="MusicFontQuick"><button id="music-font-quick" type="button" class="MusicVisualizerTrigger" data-music-font-trigger="quick" ${disabled} aria-haspopup="listbox" aria-expanded="false" aria-label="常用字体">${escape(fonts.find(([font])=>font===preferences.fontFamily)?.[1]||'默认字体')}</button></div><button type="button" class="MusicFontChange" data-music-font-trigger ${disabled} aria-haspopup="dialog" aria-expanded="false" aria-label="更换字体">更换</button></div></div>
-      <div class="MusicSettingRow"><label for="music-mode">歌词样式</label><div class="MusicQuickControls"><select id="music-mode" class="MusicModeProxy" data-music-preference="mode" aria-label="歌词样式" aria-hidden="true" tabindex="-1" ${disabled}>${options(VISIBLE_VISUALIZERS.map(mode=>[mode.id,mode.label]),preferences.mode)}</select><div class="MusicVisualizerPicker" data-music-visualizer-picker><button id="music-mode-picker" type="button" class="MusicVisualizerTrigger" data-music-visualizer-trigger aria-label="歌词样式" aria-haspopup="listbox" aria-expanded="false" ${disabled}>${escape(visualizerLabel(preferences.mode))}</button><div class="MusicVisualizerMenu" data-music-visualizer-menu role="listbox" aria-label="歌词样式" hidden>${VISIBLE_VISUALIZERS.map(mode=>visualizerOption(mode,preferences.mode,!loaded)).join('')}</div></div><button type="button" data-music-setting="intensity" aria-label="动画强度" ${disabled}>${INTENSITY[preferences.animationIntensity]}</button></div></div>
-      <div class="MusicSettingRow"><label for="music-effect-picker">特效</label><select id="music-effect" class="MusicModeProxy" data-music-preference="effectMode" aria-label="特效" aria-hidden="true" tabindex="-1" ${disabled}>${options(EFFECTS,preferences.effectMode||'none')}</select><div class="MusicVisualizerPicker" data-music-effect-picker><button id="music-effect-picker" type="button" class="MusicVisualizerTrigger MusicEffectTrigger" data-music-effect-trigger aria-label="特效" aria-haspopup="listbox" aria-expanded="false" ${disabled}>${escape(EFFECTS.find(([id])=>id===preferences.effectMode)?.[1]||'关闭')}</button><div class="MusicVisualizerMenu" data-music-effect-menu role="listbox" aria-label="特效" hidden>${EFFECTS.map(([id,label])=>`<button type="button" data-music-effect="${id}" role="option" aria-selected="${id===(preferences.effectMode||'none')}" ${disabled}><span>${label}</span></button>`).join('')}</div></div></div>
-      <div class="MusicBackgroundSetting" data-music-background-picker><div class="MusicSettingRow"><span>背景设置</span><span data-music-background-name>${escape(background.media?.name||'')}</span></div><div class="MusicBackgroundActions"><button type="button" data-music-background-trigger aria-haspopup="menu" aria-expanded="false" ${!background.loaded||background.pending?'disabled':''}>自选背景</button></div>
+  return `<section class="MusicSettings" data-music-settings aria-label="Настройки музыки" aria-busy="${pending}" ${['controls','globalSettings'].includes(tab)?'':'hidden'}>
+    <div class="MusicGlobalSettings" data-music-panel-content="globalSettings" ${tab==='globalSettings'?'':'hidden'}>\n      <div class=\"MusicSettingRow MusicFontRow\"><label for=\"music-font-quick\">Настройки шрифтов</label><div class=\"MusicQuickControls MusicFontControls\"><select id=\"music-font\" class=\"MusicModeProxy\" data-music-preference=\"fontFamily\" aria-label=\"Шрифт текста песни\" aria-hidden=\"true\" tabindex=\"-1\" ${disabled}>${options(fonts,preferences.fontFamily)}</select><div class="MusicFontQuick"><button id="music-font-quick" type="button" class="MusicVisualizerTrigger" data-music-font-trigger="quick" ${disabled} aria-haspopup=\"listbox\" aria-expanded=\"false\" aria-label=\"Общие шрифты\">${escape(fonts.find(([font])=>font===preferences.fontFamily)?.[1]||"Шрифты по умолчанию")}</button></div><button type="button" class="MusicFontChange" data-music-font-trigger ${disabled} aria-haspopup=\"dialog\" aria-expanded=\"false\" aria-label=\"Изменить шрифт\">Изменить</button></div></div>\n      <div class=\"MusicSettingRow\"><label for=\"music-mode\">Стили слов</label><div class=\"MusicQuickControls\"><select id=\"music-mode\" class=\"MusicModeProxy\" data-music-preference=\"mode\" aria-label=\"Стиль текста песни\" aria-hidden=\"true\" tabindex=\"-1\" ${disabled}>${options(VISIBLE_VISUALIZERS.map(mode=>[mode.id,mode.label]),preferences.mode)}</select><div class="MusicVisualizerPicker" data-music-visualizer-picker><button id="music-mode-picker" type="button" class="MusicVisualizerTrigger" data-music-visualizer-trigger aria-label="Стиль текста песни" aria-haspopup="listbox" aria-expanded="false" ${disabled}>${escape(visualizerLabel(preferences.mode))}</button><div class=\"MusicVisualizerMenu\" data-music-visualizer-menu role=\"listbox\" aria-label=\"Стили слов\" hidden>${VISIBLE_VISUALIZERS.map(mode=>visualizerOption(mode,preferences.mode,!loaded)).join('')}</div></div><button type="button" data-music-setting="intensity" aria-label="Интенсивность анимации" ${disabled}>${INTENSITY[preferences.animationIntensity]}</button></div></div>\n      <div class=\"MusicSettingRow\"><label for=\"music-effect-picker\">Специальные эффекты</label><select id=\"music-effect\" class=\"MusicModeProxy\" data-music-preference=\"effectMode\" aria-label=\"Эффекты\" aria-hidden=\"true\" tabindex=\"-1\" ${disabled}>${options(EFFECTS,preferences.effectMode||'none')}</select><div class="MusicVisualizerPicker" data-music-effect-picker><button id="music-effect-picker" type="button" class="MusicVisualizerTrigger MusicEffectTrigger" data-music-effect-trigger aria-label="Эффекты" aria-haspopup="listbox" aria-expanded="false" ${disabled}>${escape(EFFECTS.find(([id])=>id===preferences.effectMode)?.[1]||"Закрыть")}</button><div class=\"MusicVisualizerMenu\" data-music-effect-menu role=\"listbox\" aria-label=\"Специальные эффекты\" hidden>${EFFECTS.map(([id,label])=>`<button type="button" data-music-effect="${id}" role="option" aria-selected="${id===(preferences.effectMode||'none')}" ${disabled}><span>${label}</span></button>`).join('')}</div></div></div>\n      <div class=\"MusicBackgroundSetting\" data-music-background-picker><div class=\"MusicSettingRow\"><span>Настройки фона</span><span data-music-background-name>${escape(background.media?.name||'')}</span></div><div class="MusicBackgroundActions"><button type="button" data-music-background-trigger aria-haspopup="menu" aria-expanded="false" ${!background.loaded||background.pending?'disabled':''}>Настроить фон</button></div>
         <div class="MusicBackgroundSourceMenu" data-music-background-menu role="menu" hidden>
-          <button type="button" role="menuitem" data-music-background-action="choose" ${!background.loaded||background.pending?'disabled':''}>${MUSIC_BACKGROUND_SOURCE_ICONS.folder}文件夹</button>
-          <button type="button" role="menuitem" data-music-background-action="gallery" ${!background.loaded||background.pending?'disabled':''}>${MUSIC_BACKGROUND_SOURCE_ICONS.local}Lume 本地</button>
-          <button type="button" role="menuitem" data-music-background-action="clear" aria-label="移除背景" ${!background.loaded||background.pending||!background.media?'disabled':''} ${background.media?'':'hidden'}>${MUSIC_ICONS.remove}移除背景</button>
-        </div><p data-music-background-error role="alert" ${background.error?'':'hidden'}>${escape(background.error)}</p></div>
+          <button type="button" role="menuitem" data-music-background-action="choose" ${!background.loaded||background.pending?'disabled':''}>${MUSIC_BACKGROUND_SOURCE_ICONS.folder}папка</button>\n          <button type=\"button\" role=\"menuitem\" data-music-background-action=\"gallery\" ${!background.loaded||background.pending?'disabled':''}>${MUSIC_BACKGROUND_SOURCE_ICONS.local}Локальная галерея</button>\n          <button type=\"button\" role=\"menuitem\" data-music-background-action=\"clear\" aria-label=\"Убрать фон\" ${!background.loaded||background.pending||!background.media?'disabled':''} ${background.media?'':'hidden'}>${MUSIC_ICONS.remove}Удалить фон</button>\n        </div><p data-music-background-error role=\"alert\" ${background.error?'':'hidden'}>${escape(background.error)}</p></div>
     </div>
     <div class="MusicColorSettings" data-music-panel-content="controls" ${tab==='controls'?'':'hidden'}>
       <div class="MusicColorGroup" data-music-color-group="global" ${['sonnet','lumiere'].includes(preferences.mode)?'hidden':''}>${COLORS.map(([key,label])=>colorRow(key,label,preferences[key],loaded)).join('')}</div>
       <div class="MusicColorGroup" data-music-color-group="sonnet" ${preferences.mode==='sonnet'?'':'hidden'}>${SONNET_COLOR_KEYS.map(key=>colorRow(key,SONNET_LABELS[key],sonnetColors[key],loaded,true)).join('')}</div>
-      <p data-music-lumiere-colors ${preferences.mode==='lumiere'?'': 'hidden'}>绘光使用原版配色，文字随光线自然点亮。</p>
-    </div>
-  </section>`;
+      <p data-music-lumiere-colors ${preferences.mode==='lumiere'?'': 'hidden'}Свет краски окрашен в его первоначальной версии, и текст естественно освещен светом.</p>\n    </div>\n  </section>`;
 }
 
 function setQuickPickerOpen(root,kind,open) {
@@ -130,7 +121,7 @@ export function updateMusicSettings(root,state,{getFontLabel}={}) {
   const effectTrigger=effectPicker?.querySelector('[data-music-effect-trigger]');
   if(effectTrigger) {
     effectTrigger.disabled=!state.loaded;
-    effectTrigger.textContent=EFFECTS.find(([id])=>id===preferences.effectMode)?.[1]||'关闭';
+    effectTrigger.textContent=EFFECTS.find(([id])=>id===preferences.effectMode)?.[1]||"Закрыть";
     for(const option of effectPicker.querySelectorAll('[data-music-effect]')) {
       option.disabled=!state.loaded;
       option.setAttribute('aria-selected',String(option.dataset.musicEffect===(preferences.effectMode||'none')));
@@ -140,9 +131,9 @@ export function updateMusicSettings(root,state,{getFontLabel}={}) {
   const globalSettings=root.querySelector('[data-music-panel-content="globalSettings"]');
   if(globalSettings&&!root.querySelector('#music-subtitle-content-mode')) {
     const row=root.ownerDocument.createElement('div');row.className='MusicSettingRow';
-    const label=root.ownerDocument.createElement('label');label.htmlFor='music-subtitle-content-mode';label.textContent='副字幕';
+    const label=root.ownerDocument.createElement('label');label.htmlFor='music-subtitle-content-mode';label.textContent="Субтитры";
     const select=root.ownerDocument.createElement('select');select.id='music-subtitle-content-mode';
-    select.dataset.musicPreference='subtitleContentMode';select.setAttribute('aria-label','副字幕内容');
+    select.dataset.musicPreference='subtitleContentMode';select.setAttribute('aria-label','Содержимое субтитров');
     for(const [value,text] of SUBTITLE_MODES){const option=root.ownerDocument.createElement('option');option.value=value;option.textContent=text;select.append(option);}
     row.append(label,select);
     const effectRow=root.querySelector('[data-music-effect-picker]')?.closest('.MusicSettingRow');
@@ -158,7 +149,7 @@ export function updateMusicSettings(root,state,{getFontLabel}={}) {
     if(field.dataset.musicPreference==='fontFamily')for(const option of field.options) {
       if(!isMusicImportedFontFamily(option.value))continue;
       const label=getFontLabel?.(option.value);
-      option.textContent=validMusicFontLabel(label)?label:'已导入字体';
+      option.textContent=validMusicFontLabel(label)?label:"Импортированный шрифт";
     }
     if(field.type==='color') {
       field.closest('.MusicColorSwatch').style.setProperty('--swatch',value);
@@ -168,7 +159,7 @@ export function updateMusicSettings(root,state,{getFontLabel}={}) {
   const fontQuick=root.querySelector('[data-music-font-trigger="quick"]');
   if(fontQuick) {
     const field=root.querySelector('#music-font');
-    fontQuick.textContent=field?.selectedOptions[0]?.textContent||'默认字体';
+    fontQuick.textContent=field?.selectedOptions[0]?.textContent||"Шрифты по умолчанию";
     fontQuick.title=fontQuick.textContent;
   }
   const sonnetColors=preferences.sonnetColors??DEFAULT_SONNET_COLORS;

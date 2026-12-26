@@ -61,31 +61,31 @@ export function createMusicRuntime({
   const musicLibrary=createMusicLibrary({
     send:(action,fields)=>bridge.musicLibrary(action,fields),
     onChange:()=>refreshMusicLibrary(),
-    onError:()=>showNotice?.('本地曲库操作失败，请检查文件是否可用后重试'),
+    onError:()=>showNotice?.("Операция локальной библиотеки кривых не удалась, проверьте, доступны ли файлы, и попробуйте снова."),
   });
   const musicDesktop=createMusicDesktop({
     send:(action,fields)=>bridge.musicDesktop(action,fields),
     onChange:value=>{syncDesktopControls?.(value);musicView?.updateDesktopControls?.();},
     onError:error=>showNotice?.(error==='smtc'
-      ? '系统媒体控制暂不可用，应用内播放不受影响' : '桌面音乐组件操作失败，请重试'),
+      ? "Системные средства управления не доступны в настоящее время, и приложения не затронуты." : "Операция с музыкальным компонентом на рабочем столе не удалась, пожалуйста, попробуйте еще раз."),
   });
   if(initialDesktopState?.type==='music-desktop-state')musicDesktop.receive(initialDesktopState);
   const musicPreferences=createMusicPreferences({
     send:(action,fields)=>bridge.musicPreferences(action,fields),
     onChange:value=>musicView?.updatePreferences(value),
     onError:error=>showNotice?.(error==='load'
-      ? translate?.('音乐设置读取失败','Could not load music settings')
-      : translate?.('音乐设置保存失败，已恢复此前设置','Could not save music settings. Previous settings restored.')),
+      ? translate?.("Музыкальные настройки Чтение провалилось",'Could not load music settings')
+      : translate?.("Сохраненные музыкальные настройки не удались, предыдущие настройки восстановлены",'Could not save music settings. Previous settings restored.')),
   });
   const musicBackground=createMusicBackground({
     send:(action,fields)=>bridge.musicBackground(action,fields),
     onChange:value=>musicView?.updateBackground(value),
     onError:error=>showNotice?.(error==='unsupported'
-      ? translate?.('不支持此背景文件','Unsupported background file')
-      : error==='too-large' ? translate?.('背景文件过大','Background file is too large')
-      : error==='load' ? translate?.('音乐背景读取失败','Could not load music background')
-      : error==='conflict' ? translate?.('音乐背景已更改，请重试','Music background changed. Please try again.')
-      : translate?.('音乐背景保存失败，已保留此前背景','Could not save music background. Previous background retained.')),
+      ? translate?.("Этот справочный документ не поддерживается",'Unsupported background file')
+      : error==='too-large' ? translate?.("Фоновый документ был слишком большим.",'Background file is too large')
+      : error==='load' ? translate?.("Музыкальное предыстория Чтение провалилось",'Could not load music background')
+      : error==='conflict' ? translate?.("Изменился музыкальный фон, попробуйте еще раз.",'Music background changed. Please try again.')
+      : translate?.("Музыкальный фон сохранен неудачно, предыдущий фон сохранен",'Could not save music background. Previous background retained.')),
   });
   musicProviderAccount.subscribe(value=>{
     musicOnline.accounts(value);

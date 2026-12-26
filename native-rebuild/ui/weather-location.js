@@ -30,7 +30,7 @@ const legacyCityIds = {
 const catalogs = new WeakMap();
 export function weatherLocationCatalog(rows) {
   if (catalogs.has(rows)) return catalogs.get(rows);
-  const compare = (a,b) => a.localeCompare(b,'zh-CN');
+  const compare = (a,b) => a.localeCompare(b,'ru-RU');
   const provinces = new Map(), byId = new Map();
   for (const row of rows) {
     const [id, , , , province, city, level] = row;

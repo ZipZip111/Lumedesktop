@@ -96,26 +96,86 @@ export const widgets = [
 ];
 
 const englishItems = {
-  todayTodo:["Today’s tasks","Manage today’s tasks on your desktop: complete, edit or delete them."],
-  taskbar: ["Taskbar appearance", "Transparent taskbar"],
-  icons: ["Icon hiding", "Double-click the desktop to hide icons"],
-  minimize: ["macOS minimize animation", "Smooth window minimizing"],
-  dock: ["Dock", "Launchpad and favourite apps"],
-  dynamicIsland: ["Dynamic Island", "Music playback information and controls"],
-  radial: ["Radial menu", "Quick access to screenshot and desktop tools"],
-  widgets: ["Desktop widgets", "Clock, calendar, weather, almanac, performance, music, audio spectrum and icon organizer"],
-  notes: ["Notes", "Show a sticky note on your desktop; open it to write and manage Markdown notes."],
-  clock: ["Clock", "Display the time on your desktop in three styles: Style 1, Style 2 and Style 3."],
-  calendar: ["Calendar", "Display a monthly calendar on your desktop with today highlighted."],
-  weather: ["Weather", "Display current weather on your desktop."],
-  almanac: ["Almanac", "Display the lunar calendar and daily auspicious and inauspicious activities."],
-  performance: ["Performance", "View CPU, GPU, memory and network status on your desktop."],
-  music: ["Desktop music", "Show media playing in Windows and control playback from the desktop."],
-  pomodoro: ["Tomato timer", "Time your work with focus sessions, short breaks and long breaks."],
-  moments: ["Moments", "Put your own photos and videos on the desktop; several take turns."],
-  countdown: ["Countdown", "Count down to a day or up from one: a holiday, a birthday, an anniversary."],
-  spectrum: ["Audio spectrum", "Show a colourful audio spectrum of whatever your computer is playing."],
-  organizer: ["Icon organizer", "Organize shortcuts, files and folders on your desktop."],
+  "todayTodo": [
+    "Задачи на сегодня",
+    "Управляйте сегодняшними задачами на рабочем столе: отмечайте, редактируйте или удаляйте."
+  ],
+  "taskbar": [
+    "Оформление панели задач",
+    "Прозрачная панель задач"
+  ],
+  "icons": [
+    "Скрытие значков",
+    "Дважды щёлкните по рабочему столу, чтобы скрыть значки"
+  ],
+  "minimize": [
+    "Анимация сворачивания macOS",
+    "Плавное сворачивание окон"
+  ],
+  "dock": [
+    "Dock",
+    "Панель запуска и избранные приложения"
+  ],
+  "dynamicIsland": [
+    "Динамический остров",
+    "Сведения и управление воспроизведением музыки"
+  ],
+  "radial": [
+    "Круговое меню",
+    "Быстрый доступ к снимкам экрана и инструментам рабочего стола"
+  ],
+  "widgets": [
+    "Виджеты рабочего стола",
+    "Часы, календарь, погода, лунный календарь, производительность, музыка, аудиоспектр и органайзер значков"
+  ],
+  "notes": [
+    "Заметки",
+    "Заметки на рабочем столе. Откройте виджет, чтобы писать и управлять заметками Markdown."
+  ],
+  "clock": [
+    "Часы",
+    "Показывают время на рабочем столе в нескольких стилях."
+  ],
+  "calendar": [
+    "Календарь",
+    "Календарь на рабочем столе с выделением сегодняшнего дня."
+  ],
+  "weather": [
+    "Погода",
+    "Текущая погода на рабочем столе."
+  ],
+  "almanac": [
+    "Лунный календарь",
+    "Лунный календарь и рекомендации на каждый день."
+  ],
+  "performance": [
+    "Производительность",
+    "Данные о процессоре, видеокарте, памяти и сети на рабочем столе."
+  ],
+  "music": [
+    "Музыка на рабочем столе",
+    "Информация о медиа, воспроизводимых в Windows, и управление воспроизведением."
+  ],
+  "pomodoro": [
+    "Помодоро",
+    "Рабочие сеансы с короткими и длинными перерывами."
+  ],
+  "moments": [
+    "Фотомоменты",
+    "Показывайте свои фотографии и видео на рабочем столе; они будут сменяться."
+  ],
+  "countdown": [
+    "Обратный отсчёт",
+    "Отсчёт до или от даты: праздника, дня рождения, годовщины."
+  ],
+  "spectrum": [
+    "Аудиоспектр",
+    "Цветной спектр звука, который сейчас воспроизводится на компьютере."
+  ],
+  "organizer": [
+    "Органайзер значков",
+    "Организуйте ярлыки, файлы и папки на рабочем столе."
+  ]
 };
 
 // Translate only built-in catalog entries. Search and host/user records stay untouched.

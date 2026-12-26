@@ -79,13 +79,13 @@ private:
     }
     static std::wstring Description(calendar::Date date){
         if(!calendar::IsValidDate(date))return {};
-        std::wstring result=std::to_wstring(date.year)+L"年"+std::to_wstring(date.month)+L"月"+std::to_wstring(date.day)+L"日";
+        std::wstring result=std::to_wstring(date.year)+L" г. "+std::to_wstring(date.month)+L" мес. "+std::to_wstring(date.day)+L" д. ";
         const auto append=[&](std::wstring value){if(!value.empty())result+=L"，"+value;};
         const auto detail=calendar::LookupLunar(date);
         append(Wide(detail.lunarDate));
         for(const auto value:detail.festivals)append(Wide(value));
         append(Wide(detail.solarTerm));
-        if(detail.holiday)append(Wide(detail.holiday->name)+(detail.holiday->work?L"补班":L"放假"));
+        if(detail.holiday)append(Wide(detail.holiday->name)+(detail.holiday->work?L"Рабочий день":L"Праздничный день"));
         return result;
     }
     HWND owner_=nullptr,window_=nullptr;

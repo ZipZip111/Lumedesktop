@@ -4,37 +4,37 @@ import {syncSettingsControlBusy} from './settings-frame.js';
 
 // Numeric IDs match core/dynamic_island/compact_widgets.h and the native wire.
 export const compactWidgets=[
-  ['none','无','None','time','CircleOff'],
-  ['lunar','农历','Lunar date','time','Moon'],
-  ['calendar','日历','Calendar','time','CalendarDays'],
-  ['date','日期','Date','time','CalendarRange'],
-  ['weekday','星期','Weekday','time','CalendarCheck'],
-  ['clock','时钟','Clock','time','Clock3'],
-  ['dayProgress','日进度','Day progress','time','Gauge'],
-  ['weekProgress','周进度','Week progress','time','ChartNoAxesCombined'],
-  ['monthProgress','月进度','Month progress','time','ChartNoAxesCombined'],
-  ['quarterProgress','季进度','Quarter progress','time','ChartNoAxesCombined'],
-  ['yearProgress','年进度','Year progress','time','ChartNoAxesCombined'],
-  ['network','网速','Network speed','system','Network'],
-  ['power','电源','Power','system','Power'],
-  ['battery','电量','Battery','system','Battery'],
-  ['cpu','处理器','Processor','system','Cpu'],
-  ['memory','内存','Memory','system','MemoryStick'],
-  ['disk','磁盘','Disk','system','HardDrive'],
-  ['cpuMemory','处理器与内存','CPU and memory','system','Activity'],
+  ['none',"Нет",'None','time','CircleOff'],
+  ['lunar',"Лунный календарь",'Lunar date','time','Moon'],
+  ['calendar',"Календарь",'Calendar','time','CalendarDays'],
+  ['date',"Дата",'Date','time','CalendarRange'],
+  ['weekday',"День недели",'Weekday','time','CalendarCheck'],
+  ['clock',"Часы",'Clock','time','Clock3'],
+  ['dayProgress',"Ежедневный прогресс",'Day progress','time','Gauge'],
+  ['weekProgress',"Недельный прогресс",'Week progress','time','ChartNoAxesCombined'],
+  ['monthProgress',"Ежемесячный прогресс",'Month progress','time','ChartNoAxesCombined'],
+  ['quarterProgress',"Сезонный прогресс",'Quarter progress','time','ChartNoAxesCombined'],
+  ['yearProgress',"Ежегодный прогресс",'Year progress','time','ChartNoAxesCombined'],
+  ['network',"Чистая скорость",'Network speed','system','Network'],
+  ['power',"Власть",'Power','system','Power'],
+  ['battery',"Электричество",'Battery','system','Battery'],
+  ['cpu',"обработчик",'Processor','system','Cpu'],
+  ['memory',"Память",'Memory','system','MemoryStick'],
+  ['disk',"Диск",'Disk','system','HardDrive'],
+  ['cpuMemory',"Процессор и память",'CPU and memory','system','Activity'],
   null, // Retired file tray: reserve wire ID 18 so later choices keep their IDs.
-  ['weather','天气情况','Conditions','weather','CloudSun'],
-  ['temperatureRange','温度范围','Temperature range','weather','Thermometer'],
-  ['humidity','湿度','Humidity','weather','Droplets'],
-  ['windSpeed','风速','Wind speed','weather','Wind'],
-  ['windDirection','风向','Wind direction','weather','Compass'],
-  ['uv','紫外线','UV index','weather','Sun'],
-  ['sunriseSunset','日出日落','Sunrise and sunset','weather','Sunrise'],
-  ['pressure','气压','Pressure','weather','Gauge'],
-  ['temperature','实时温度','Temperature','weather','Thermometer'],
-  ['visibility','能见度','Visibility','weather','Eye'],
-  ['feelsLike','体感温度','Feels like','weather','Thermometer'],
-  ['precipitation','降水概率','Precipitation','weather','CloudRain'],
+  ['weather',"Погодные условия",'Conditions','weather','CloudSun'],
+  ['temperatureRange',"Диапазон температур",'Temperature range','weather','Thermometer'],
+  ['humidity',"влажность",'Humidity','weather','Droplets'],
+  ['windSpeed',"Скорость ветра",'Wind speed','weather','Wind'],
+  ['windDirection',"Направление ветра",'Wind direction','weather','Compass'],
+  ['uv',"УФ",'UV index','weather','Sun'],
+  ['sunriseSunset',"Восход солнца и закат",'Sunrise and sunset','weather','Sunrise'],
+  ['pressure',"Давление воздуха",'Pressure','weather','Gauge'],
+  ['temperature',"Температура в реальном времени",'Temperature','weather','Thermometer'],
+  ['visibility',"видимость",'Visibility','weather','Eye'],
+  ['feelsLike',"температура",'Feels like','weather','Thermometer'],
+  ['precipitation',"Вероятность осадков",'Precipitation','weather','CloudRain'],
 ];
 const selectedWidget=(state,side)=>{
   const id=state.dynamicIsland[side+'Widget']??0;
@@ -43,10 +43,10 @@ const selectedWidget=(state,side)=>{
 export function compactSelectionLabel(state){
   const side=state.islandCompactSide==='right'?'right':'left';
   const item=compactWidgets[selectedWidget(state,side)];
-  return `${side==='left'?t('左侧','Left'):t('右侧','Right')} · ${t(item[1],item[2])}`;
+  return `${side==='left'?t('左侧',"Слева"):t('右侧',"Справа")} · ${t(item[1],item[2])}`;
 }
-function selectionHint(side){return side==='left'?t('点上方预览的右半边可切到右侧','Click the right half of the preview to select the right side'):
-  t('点上方预览的左半边可切到左侧','Click the left half of the preview to select the left side');}
+function selectionHint(side){return side==='left'?t('点上方预览的右半边可切到右侧',"Нажмите правую половину предварительного просмотра, чтобы выбрать правую сторону."):
+  t('点上方预览的左半边可切到左侧',"Нажмите на левую половину предварительного просмотра, чтобы выбрать левую сторону.");}
 const snapshotReadings=state=>new Map([
   ...compactTimeReadings(state.islandCompactCapturedAt||Date.now()),...(state.islandCompactReadings||[]),
 ].map(row=>[row.id,row]));
@@ -55,10 +55,10 @@ export function compactWidgetPicker(state){
   const selected=selectedWidget(state,side);
   const item=compactWidgets[selected]||compactWidgets[0];
   const readings=snapshotReadings(state);
-  const groups=[['time',t('时间日期','Time and date')],['system',t('系统','System')],['weather',t('天气','Weather')]];
-  return `<section class="island-compact-picker" aria-label="${t('收缩小组件','Compact widgets')}">
+  const groups=[['time',t('时间日期',"Время и дата")],['system',t('系统',"Система")],['weather',t('天气',"Погода")]];
+  return `<section class="island-compact-picker" aria-label="${t('收缩小组件',"Компактные виджеты")}">
     <div class="island-compact-selection">
-      <span data-island-selection-side>${side==='left'?t('左侧图标','Left widget'):t('右侧图标','Right widget')}</span>
+      <span data-island-selection-side>${side==='left'?t('左侧图标',"Левый виджет"):t('右侧图标',"Правый виджет")}</span>
       <div class="island-compact-selection__value">
         <span class="island-compact-selection__sample" data-island-selection-sample data-widget="${selected}" aria-hidden="true">${compactWidgetThumbnail(selected,readings.get(selected))}</span>
         <strong data-island-selection-name>${t(item[1],item[2])}</strong>
@@ -91,7 +91,7 @@ export function syncCompactWidgetPicker(root,state){
     updateSample(button.querySelector('[data-island-compact-sample]'),id);
   });
   const id=selected,item=compactWidgets[id];
-  picker.querySelector('[data-island-selection-side]').textContent=side==='left'?t('左侧图标','Left widget'):t('右侧图标','Right widget');
+  picker.querySelector('[data-island-selection-side]').textContent=side==='left'?t('左侧图标',"Левый виджет"):t('右侧图标',"Правый виджет");
   picker.querySelector('[data-island-selection-name]').textContent=t(item[1],item[2]);
   picker.querySelector('[data-island-selection-hint]').textContent=selectionHint(side);
   const sample=picker.querySelector('[data-island-selection-sample]');

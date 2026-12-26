@@ -63,11 +63,11 @@ std::wstring ChooseWithDialog(HWND owner, IFileOpenDialog*& activeDialog) {
         ~DialogScope() { active = nullptr; dialog->Release(); }
     } scope{activeDialog, dialog};
     const COMDLG_FILTERSPEC filters[] = {
-        {L"音乐背景图片和视频", L"*.jpg;*.jpeg;*.png;*.webp;*.gif;*.mp4;*.webm"}
+        {L"Изображения и видео для фона музыки", L"*.jpg;*.jpeg;*.png;*.webp;*.gif;*.mp4;*.webm"}
     };
     dialog->SetOptions(FOS_FILEMUSTEXIST | FOS_PATHMUSTEXIST | FOS_FORCEFILESYSTEM | FOS_DONTADDTORECENT);
     dialog->SetFileTypes(1, filters);
-    dialog->SetTitle(L"选择音乐背景");
+    dialog->SetTitle(L"Выбрать фон музыки");
     if (!activeDialog) return {};
     std::wstring result;
     if (SUCCEEDED(dialog->Show(owner))) {

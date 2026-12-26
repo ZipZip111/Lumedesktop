@@ -56,7 +56,7 @@ struct PerformanceSession::Impl{
         path(std::move(path)),notify(std::move(notify)),openSettings(std::move(settings)),
         store(files?*files:localFiles,Limits),loaded(Unified(store.Load(this->path))),prefs(loaded.value),
         lookFiles(files?*files:localFiles),lookPath(this->path.empty()?std::string{}:this->path+".look"),look(LoadLook(lookFiles,lookPath)),
-        window(instance,L"Lume 性能",Limits,Ports()),monitor([this]{
+        window(instance,L"Lume — производительность",Limits,Ports()),monitor([this]{
             const auto hwnd=target.load();
             if(hwnd&&!pending.exchange(true)&&!PostMessageW(hwnd,NativeWidgetWindow::UpdateMessage,0,0))pending=false;
         }){}
@@ -70,7 +70,7 @@ struct PerformanceSession::Impl{
         ports.contentVisibilityChanged=[this](bool visible){monitor.SetActive(visible);};
         ports.glassScope=lume::platform::windows::glass_scope::Performance;
         ports.menu=[this](HWND owner,POINT point,const widget::Preferences& appearance){
-            return LumeWidgetMenu::ShowPerformance(owner,point,look.style,appearance.frosted,appearance.locked,create?L"新建性能":nullptr,appearance.transparent,true,appearance.acrylic);
+            return LumeWidgetMenu::ShowPerformance(owner,point,look.style,appearance.frosted,appearance.locked,create?L"Добавить виджет производительности":nullptr,appearance.transparent,true,appearance.acrylic);
         };
         ports.command=[this](UINT command,const widget::Preferences&){MenuCommand(command);};
         return ports;

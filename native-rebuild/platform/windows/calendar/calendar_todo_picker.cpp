@@ -52,7 +52,7 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
         wc.hCursor=LoadCursorW(nullptr,IDC_ARROW);wc.lpszClassName=kClass;
         if(!RegisterClassExW(&wc)&&GetLastError()!=ERROR_CLASS_ALREADY_EXISTS)return false;
         window=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_CONTROLPARENT,kClass,
-            choice?L"重复":numeric?L"提前提醒分钟数":L"选择日期时间",WS_POPUP|WS_CLIPCHILDREN,
+            choice?L"Повтор":numeric?L"Число минут до напоминания":L"Выбрать дату и время",WS_POPUP|WS_CLIPCHILDREN,
             host.left,host.top,1,1,owner,nullptr,instance,this);
         if(!window)return false;
         window_layer::Register(window,window_layer::Kind::Popup,owner);
@@ -63,9 +63,9 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
             auto input=Add(L"EDIT",L"",Number,ES_NUMBER|ES_CENTER|ES_AUTOHSCROLL|WS_BORDER);
             SendMessageW(input,EM_SETLIMITTEXT,6,0);
             Add(L"BUTTON",L"+",Increase,BS_OWNERDRAW);
-            Add(L"BUTTON",L"不提醒",None,BS_AUTOCHECKBOX);
-            Add(L"BUTTON",L"取消",Cancel,BS_OWNERDRAW);
-            Add(L"BUTTON",L"完成",Done,BS_OWNERDRAW);
+            Add(L"BUTTON",L"Без напоминания",None,BS_AUTOCHECKBOX);
+            Add(L"BUTTON",L"Отмена",Cancel,BS_OWNERDRAW);
+            Add(L"BUTTON",L"Готово",Done,BS_OWNERDRAW);
             auto n=reminder.kind==todo::ReminderKind::Relative&&reminder.leadMilliseconds>=0&&
                 reminder.leadMilliseconds<=525600LL*60000&&reminder.leadMilliseconds%60000==0?
                 reminder.leadMilliseconds/60000:10;
@@ -79,11 +79,11 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
             Add(L"BUTTON",L"▦",Mode,BS_OWNERDRAW);
             Add(L"BUTTON",L"›",Next,BS_OWNERDRAW);
             for(int i=0;i<42;++i)Add(L"BUTTON",L"",DayFirst+i,BS_OWNERDRAW);
-            for(int i=0;i<12;++i)Add(L"BUTTON",(std::to_wstring(i+1)+L"月").c_str(),MonthFirst+i,BS_OWNERDRAW);
+            for(int i=0;i<12;++i)Add(L"BUTTON",(std::to_wstring(i+1)+L" мес. ").c_str(),MonthFirst+i,BS_OWNERDRAW);
             Add(L"EDIT",L"",Hour,ES_NUMBER|ES_CENTER|WS_BORDER);
             Add(L"EDIT",L"",Minute,ES_NUMBER|ES_CENTER|WS_BORDER);
-            Add(L"BUTTON",L"此刻",Now,BS_OWNERDRAW);
-            Add(L"BUTTON",L"完成",Done,BS_OWNERDRAW);
+            Add(L"BUTTON",L"Сейчас",Now,BS_OWNERDRAW);
+            Add(L"BUTTON",L"Готово",Done,BS_OWNERDRAW);
             SendMessageW(Get(Year),EM_SETLIMITTEXT,4,0);
             for(auto id:{Month,Hour,Minute})SendMessageW(Get(id),EM_SETLIMITTEXT,2,0);
             WriteInputs();
@@ -112,7 +112,7 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
            !todo_ui::Number(Get(Month),1,12,next.date.month)||
            !todo_ui::Number(Get(Hour),0,23,next.hour)||
            !todo_ui::Number(Get(Minute),0,59,next.minute)) {
-            Error(L"请输入有效年、月、小时和分钟");return false;
+            Error(L"Введите допустимые год, месяц, часы и минуты");return false;
         }
         next.date.day=std::min(next.date.day,calendar::DaysInMonth(next.date.year,next.date.month));
         next.second=0;next.millisecond=0;value=next;
@@ -174,7 +174,7 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
         const auto selected=value;
         auto keep=shared_from_this();
         if(callback&&!callback(selected)) {
-            if(window)Error(L"该本地时间无效，请重新选择");
+            if(window)Error(L"Недопустимое местное время. Выберите другое.");
             return false;
         }
         if(!window)return true;
@@ -203,7 +203,7 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
                 int minutes=0;
                 const bool none=SendMessageW(Get(None),BM_GETCHECK,0,0)==BST_CHECKED;
                 if(!none&&!todo_ui::Number(Get(Number),0,525600,minutes)) {
-                    Error(L"请输入 0～525600 的整数");return;
+                    Error(L"Введите целое число от 0 до 525600");return;
                 }
                 const auto callback=reminderChanged;
                 const todo::ReminderDraft next{none?todo::ReminderKind::None:todo::ReminderKind::Relative,
@@ -218,7 +218,7 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
             const auto callback=nowProvider;
             auto selected=callback?callback():std::optional<todo::LocalDateTime>(today);
             if(!window)return;
-            if(!selected){Error(L"当前时间不可用，请重试");return;}
+            if(!selected){Error(L"Текущее время недоступно. Повторите попытку");return;}
             today=*selected;value=*selected;value.second=0;value.millisecond=0;
             monthView=false;WriteInputs();Publish(false);return;
         }
@@ -266,18 +266,18 @@ struct CalendarTodoPicker::Impl : std::enable_shared_from_this<Impl> {
     void Draw(HDC dc) {
         RECT client{};GetClientRect(window,&client);
         surface->Background(dc,client);
-        if(numeric)surface->Label(dc,L"分钟前",{(width-228)/2+168,19-scroll,60,28});
+        if(numeric)surface->Label(dc,L"мин. до",{(width-228)/2+168,19-scroll,60,28});
         else if(!choice) {
-            surface->Label(dc,L"年",{110,11-scroll,18,28});
-            surface->Label(dc,L"月",{168,11-scroll,18,28});
+            surface->Label(dc,L" г. ",{110,11-scroll,18,28});
+            surface->Label(dc,L" мес. ",{168,11-scroll,18,28});
             if(!monthView) {
-                const wchar_t *names=L"日一二三四五六";
+                const wchar_t *names=L"ВПВСЧПС";
                 const float cw=(width-22-18)/7;
                 for(int i=0;i<7;++i)
                     surface->Label(dc,std::wstring(1,names[i]),{11+i*(cw+3),47-scroll,cw,14},DT_CENTER,11);
             }
-            surface->Label(dc,L"时",{(width-160)/2+57,contentHeight-84-scroll,20,28});
-            surface->Label(dc,L"分",{(width+16)/2+57,contentHeight-84-scroll,20,28});
+            surface->Label(dc,L" ч",{(width-160)/2+57,contentHeight-84-scroll,20,28});
+            surface->Label(dc,L" мин.",{(width+16)/2+57,contentHeight-84-scroll,20,28});
         }
         if(!error.empty())surface->Label(dc,error,{78,contentHeight-37-scroll,width-156,26},DT_CENTER,10);
     }

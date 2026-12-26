@@ -275,10 +275,10 @@ bool WriteIslandClipboard(HWND owner,const IslandClip& clip){
 }
 std::wstring IslandClipLabel(const IslandClip& clip,bool english){
     if(clip.kind==IslandClip::Kind::Text)return clip.text;
-    if(clip.kind==IslandClip::Kind::Image)return (english?L"Image ":L"图片 ")+std::to_wstring(clip.imageWidth)+L" × "+std::to_wstring(clip.imageHeight);
+    if(clip.kind==IslandClip::Kind::Image)return (english?L"Изображение ":L"Изображение ")+std::to_wstring(clip.imageWidth)+L" × "+std::to_wstring(clip.imageHeight);
     std::wstring names;
     for(const auto& path:clip.files){if(!names.empty())names+=L"、";names+=std::filesystem::path(path).filename().wstring();if(names.size()>160)break;}
-    return (clip.effect==DROPEFFECT_MOVE?(english?L"Cut · ":L"剪切 · "):(english?L"Files · ":L"文件 · "))+names;
+    return (clip.effect==DROPEFFECT_MOVE?(english?L"Сокращение · ":L"Вырезать · "):(english?L"Файлы · ":L"Файлы · "))+names;
 }
 
 struct IslandToolsData::Storage {

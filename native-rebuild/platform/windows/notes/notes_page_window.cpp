@@ -49,7 +49,7 @@ std::filesystem::path ProfileDirectory() {
     PWSTR local = nullptr;
     if (FAILED(SHGetKnownFolderPath(FOLDERID_LocalAppData, 0, nullptr, &local)))
         return {};
-    const auto path = std::filesystem::path(local) / L"Lume" / L"WebView2";
+    const auto path = std::filesystem::path(local) / L"LumeRussian" / L"WebView2";
     CoTaskMemFree(local);
     return path;
 }
@@ -380,7 +380,7 @@ struct NotesPageWindow::State : std::enable_shared_from_this<State> {
     }
     void Fail() {
         if (hwnd && !closing)
-            MessageBoxW(hwnd, L"便签页面无法加载，请检查 WebView2 Runtime 与安装包内的界面资源。", L"Lume 便签",
+            MessageBoxW(hwnd, L"Не удалось загрузить заметки. Проверьте WebView2 Runtime и ресурсы интерфейса в папке приложения.", L"Lume — заметки",
                         MB_OK | MB_ICONWARNING);
         if (hwnd)
             DestroyWindow(hwnd);

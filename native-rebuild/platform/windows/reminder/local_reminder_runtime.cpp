@@ -33,7 +33,7 @@ std::wstring Wide(const std::string& text) {
 }
 std::wstring LocalText(const todo::ILocalTimePort& time, todo::Millis at) {
     const auto local = time.ToLocal(at);
-    if (!local) return L"时间不可用";
+    if (!local) return L"Время недоступно";
     wchar_t value[48]{};
     std::swprintf(value, sizeof(value) / sizeof(value[0]), L"%04d-%02d-%02d %02d:%02d",
                   local->date.year, local->date.month, local->date.day, local->hour, local->minute);
@@ -43,10 +43,10 @@ ReminderNotice Notice(const todo::TaskView& task, const todo::ILocalTimePort& ti
     ReminderNotice result{task.id, *task.reminderAt, Wide(task.title), {}, {}};
     if (task.schedule) {
         result.time = LocalText(time, task.schedule->startAt) + L" — " + LocalText(time, task.schedule->endAt);
-        result.status = now < task.schedule->startAt ? L"即将开始" : now < task.schedule->endAt ? L"进行中" : L"已结束";
+        result.status = now < task.schedule->startAt ? L"Скоро начнётся" : now < task.schedule->endAt ? L"В процессе" : L"Завершено";
     } else {
         result.time = LocalText(time, *task.reminderAt);
-        result.status = L"提醒时间已到";
+        result.status = L"Наступило время напоминания";
     }
     return result;
 }

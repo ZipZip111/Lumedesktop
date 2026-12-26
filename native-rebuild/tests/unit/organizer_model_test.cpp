@@ -10,8 +10,18 @@
 using namespace lume::organizer;
 void Expect(bool value,const char* message){if(!value){std::cerr<<message<<'\n';std::exit(1);}}
 int main(){
+    {
+        auto legacy=DesktopDefaults();
+        legacy.collections[0].title=u8"桌面";
+        legacy.collections[1].title=u8"文件";
+        legacy.collections[2].title=u8"新增";
+        Expect(EnsureDesktopCollections(legacy),"migrate legacy organizer names");
+        Expect(legacy.collections.size()==3&&legacy.collections[0].title==u8"Рабочий стол"&&legacy.collections[1].title==u8"Файлы"&&legacy.collections[2].title==u8"Новые","Russian stock names, no duplicate collections");
+        Expect(!EnsureDesktopCollections(legacy),"migration is idempotent");
+    }
+
     auto state=Defaults();
-    Expect(state.collections.size()==1&&state.collections[0].id=="default"&&state.collections[0].title==u8"桌面收纳",
+    Expect(state.collections.size()==1&&state.collections[0].id=="default"&&state.collections[0].title==u8"Органайзер",
         "original default collection must be present");
     const TextKey key=[](std::string_view text){std::string out(text);for(char& c:out)if(c>='A'&&c<='Z')c+=32;return out;};
     const auto id=[](unsigned index){char text[37]{};std::snprintf(text,sizeof(text),"00000000-0000-4000-8000-%012u",index);return std::string(text);};
@@ -52,7 +62,7 @@ int main(){
     Expect(RemoveItem(*collection,id(1))==Change::Changed&&collection->items.size()==2&&RemoveItem(*collection,id(1))==Change::Unchanged,
         "removal only changes in-memory reference list; domain has no filesystem delete capability");
     Expect(RemoveCollection(state,"default")==Change::Invalid,"default collection protected");
-    Expect(CreateCollection(state,id(10))==Change::Changed&&Find(state,id(10))->title==u8"新建收纳","independent named collection");
+    Expect(CreateCollection(state,id(10))==Change::Changed&&Find(state,id(10))->title==u8"Новая группа","independent named collection");
     Expect(CreateCollection(state,id(10))==Change::Invalid&&RemoveCollection(state,id(10))==Change::Changed,"duplicate collection ID rejected");
     Expect(Valid(state,key),"model remains valid after mixed operations");
     auto full=Defaults();auto& filled=full.collections[0];batch.clear();
@@ -303,7 +313,7 @@ int main(){
     }
     {
         auto desktop=DesktopDefaults();desktop.newEntries.enabled=false;
-        Expect(desktop.collections.size()==3&&desktop.collections[0].title==u8"桌面"&&desktop.collections[1].title==u8"文件"&&
+        Expect(desktop.collections.size()==3&&desktop.collections[0].title==u8"Рабочий стол"&&desktop.collections[1].title==u8"Файлы"&&
             desktop.collections[2].title==NewEntriesTitle&&desktop.collections[0].parent.empty()&&
             desktop.collections[1].parent=="default"&&desktop.collections[2].parent=="default"&&
             desktop.collections[0].iconScale==70&&desktop.collections[1].iconScale==70&&desktop.collections[2].iconScale==70&&

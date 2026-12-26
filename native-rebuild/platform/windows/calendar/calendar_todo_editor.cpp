@@ -19,9 +19,9 @@ constexpr COLORREF kColors[]={CLR_INVALID,RGB(255,105,97),RGB(255,163,72),RGB(24
 // Offered rules; a stored rule outside these still shows its own label.
 const std::optional<todo::Recurrence> kRepeats[]={std::nullopt,todo::Recurrence{todo::Frequency::Daily,1},
     todo::Recurrence{todo::Frequency::Weekly,1},todo::Recurrence{todo::Frequency::Monthly,1}};
-constexpr const wchar_t *kColorNames[]={L"无颜色",L"红色",L"橙色",L"黄色",L"绿色",L"蓝色"};
+constexpr const wchar_t *kColorNames[]={L"Без цвета",L"Красный",L"Оранжевый",L"Жёлтый",L"Зелёный",L"Синий"};
 std::wstring DateText(const std::optional<todo::LocalDateTime> &value) {
-    if(!value)return L"未设置";
+    if(!value)return L"Не задано";
     wchar_t text[64]{};
     swprintf(text,64,L"%04d/%02d/%02d %02d:%02d",value->date.year,value->date.month,
              value->date.day,value->hour,value->minute);
@@ -145,26 +145,26 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         layout=CalculateTodoFormLayout((host.right-host.left)*scale,(host.bottom-host.top)*scale);
         surface=std::make_unique<todo_ui::Surface>(dpi,prefs);
         returnFocus=GetFocus();
-        window=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_CONTROLPARENT,kClass,editing?L"编辑日程":L"新建日程",
+        window=CreateWindowExW(WS_EX_TOOLWINDOW|WS_EX_CONTROLPARENT,kClass,editing?L"Изменить событие":L"Новое событие",
             WS_POPUP|WS_CLIPCHILDREN,host.left+todo_ui::Px(layout.panel.x,dpi),
             host.top+todo_ui::Px(layout.panel.y,dpi),todo_ui::Px(layout.panel.width,dpi),
             todo_ui::Px(layout.panel.height,dpi),owner,nullptr,instance,this);
         if(!window)return false;
         window_layer::Register(window,window_layer::Kind::Editor,owner);
-        viewport=CreateWindowExW(WS_EX_CONTROLPARENT,kFormClass,L"日程可滚动表单",
+        viewport=CreateWindowExW(WS_EX_CONTROLPARENT,kFormClass,L"Прокручиваемая форма события",
             WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN|WS_CLIPSIBLINGS,0,0,1,1,window,nullptr,instance,this);
-        form=CreateWindowExW(WS_EX_CONTROLPARENT,kFormClass,L"日程字段",
+        form=CreateWindowExW(WS_EX_CONTROLPARENT,kFormClass,L"Поля события",
             WS_CHILD|WS_VISIBLE|WS_CLIPCHILDREN,0,0,1,1,viewport,nullptr,instance,this);
         title=surface->Add(form,window,L"EDIT",todo_ui::Wide(draft->title).c_str(),Title,ES_AUTOHSCROLL);
         SendMessageW(title,EM_SETLIMITTEXT,500,0);
-        for(auto item:{std::pair<int,const wchar_t*>{Start,L"开始时间"},{End,L"结束时间"},{Lead,L"提前提醒"},{Repeat,L"重复"}})
+        for(auto item:{std::pair<int,const wchar_t*>{Start,L"Время начала"},{End,L"Время окончания"},{Lead,L"Напомнить заранее"},{Repeat,L"Повтор"}})
             surface->Add(form,window,L"BUTTON",item.second,item.first,BS_OWNERDRAW);
         for(int i=0;i<6;++i)surface->Add(form,window,L"BUTTON",kColorNames[i],ColorFirst+i,BS_OWNERDRAW);
         notes=surface->Add(form,window,L"EDIT",todo_ui::Wide(draft->notes).c_str(),Notes,
                            ES_MULTILINE|ES_AUTOVSCROLL|ES_WANTRETURN);
         SendMessageW(notes,EM_SETLIMITTEXT,10000,0);
-        surface->Add(window,window,L"BUTTON",editing?L"保存":L"添加",SaveButton,BS_OWNERDRAW);
-        surface->Add(window,window,L"BUTTON",L"取消编辑",CancelButton,BS_OWNERDRAW);
+        surface->Add(window,window,L"BUTTON",editing?L"Сохранить":L"Добавить",SaveButton,BS_OWNERDRAW);
+        surface->Add(window,window,L"BUTTON",L"Отменить редактирование",CancelButton,BS_OWNERDRAW);
         surface->Add(window,window,L"BUTTON",L"×",CloseButton,BS_OWNERDRAW);
         ShowWindow(Get(CancelButton),editing?SW_SHOWNA:SW_HIDE);
         ConfigureRoundedWindow(window,8.f*dpi/96.f);
@@ -201,9 +201,9 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         if(!window)return;
         SetWindowTextW(Get(Start),DateText(draft->start).c_str());SetWindowTextW(Get(End),DateText(draft->end).c_str());
         auto lead=draft->reminder;
-        std::wstring value=lead.kind==todo::ReminderKind::None?L"不提醒":
+        std::wstring value=lead.kind==todo::ReminderKind::None?L"Без напоминания":
             lead.kind==todo::ReminderKind::Relative&&!lead.legacyRelative?
-                std::to_wstring(lead.leadMilliseconds/60000)+L" 分钟前":L"保留原提醒";
+                std::to_wstring(lead.leadMilliseconds/60000)+L" мин. до":L"Сохранить прежнее напоминание";
         SetWindowTextW(Get(Lead),value.c_str());
         SetWindowTextW(Get(Repeat),TodoRepeatText(draft->recurrence).c_str());InvalidateRect(form,nullptr,TRUE);InvalidateRect(window,nullptr,FALSE);
     }
@@ -231,9 +231,9 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         todo::Command command;
         auto error=draft->Build(command);
         if(error!=todo::Error::None) {
-            Feedback(error==todo::Error::InvalidTime?L"时间无效，结束时间必须晚于开始时间":
-                error==todo::Error::InvalidReminder?L"请输入 0～525600 的整数提醒分钟数":
-                L"标题不能为空且不超过500字；备注不超过10000字");
+            Feedback(error==todo::Error::InvalidTime?L"Недопустимое время: окончание должно быть позже начала":
+                error==todo::Error::InvalidReminder?L"Введите целое число минут от 0 до 525600":
+                L"Название не должно быть пустым или превышать 500 символов; заметка — 10000 символов");
             return;
         }
         picker.Close(false);busy=true;
@@ -246,7 +246,7 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         busy=false;
         if(result.ok){Close(false);return;}
         for(auto w:tabs)EnableWindow(w,TRUE);
-        Feedback(L"保存失败，请重试；填写内容已保留");SetFocus(Get(SaveButton));
+        Feedback(L"Не удалось сохранить. Повторите попытку: введённые данные сохранены");SetFocus(Get(SaveButton));
     }
     void Pick(int id) {
         HWND trigger=Get(id);
@@ -261,7 +261,7 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         if(id==Repeat) {
             int chosen=-1;
             for(int i=0;i<4;++i)if(kRepeats[i]==draft->recurrence)chosen=i;
-            picker.OpenChoice(instance,window,trigger,host,dpi,prefs,{L"不重复",L"每天",L"每周",L"每月"},chosen,
+            picker.OpenChoice(instance,window,trigger,host,dpi,prefs,{L"Не повторять",L"Каждый день",L"Каждую неделю",L"Каждый месяц"},chosen,
                 [weak](int index) {
                     auto self=weak.lock();
                     if(!self||!self->window||index<0||index>3)return;
@@ -294,7 +294,7 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
                     okay=todo::ResolveLocal(selected,*self->time).has_value();
                 }
                 self->Refresh();
-                self->Feedback(okay?L"":L"该本地时间无效，请重新选择");
+                self->Feedback(okay?L"":L"Недопустимое местное время. Выберите другое");
                 return okay;
             },[weak](){auto self=weak.lock();return self&&self->window?self->CurrentTime():std::nullopt;});
     }
@@ -343,27 +343,27 @@ struct CalendarTodoEditor::Impl : std::enable_shared_from_this<Impl> {
         RECT client{};GetClientRect(w,&client);
         surface->Clear(dc,client);
         if(fields) {
-            surface->Label(dc,L"日程内容",{0,0,layout.viewport.width,14},DT_LEFT,11);
-            surface->Label(dc,L"开始时间",{0,58,72,40});
-            surface->Label(dc,L"结束时间",{0,104,72,40});
-            surface->Label(dc,L"提醒",{0,150,72,40});
-            surface->Label(dc,L"重复",{0,196,72,40});
+            surface->Label(dc,L"Сведения о событии",{0,0,layout.viewport.width,14},DT_LEFT,11);
+            surface->Label(dc,L"Время начала",{0,58,72,40});
+            surface->Label(dc,L"Время окончания",{0,104,72,40});
+            surface->Label(dc,L"Напоминание",{0,150,72,40});
+            surface->Label(dc,L"Повтор",{0,196,72,40});
             const float colors=layout.colors.y;
-            surface->Label(dc,L"颜色标注",{0,colors,100,14},DT_LEFT,11);
+            surface->Label(dc,L"Цветовая метка",{0,colors,100,14},DT_LEFT,11);
             for(int i=0;i<6;++i)surface->Label(dc,kColorNames[i],{i*37.f,colors+51,30,14},DT_CENTER,10);
-            surface->Label(dc,L"备注",{0,layout.notes.y-19,layout.viewport.width,14},DT_LEFT,11);
+            surface->Label(dc,L"Заметка",{0,layout.notes.y-19,layout.viewport.width,14},DT_LEFT,11);
             surface->EditFrame(dc,layout.title);surface->EditFrame(dc,layout.notes);
             for(int y:{97,143,189,235})surface->Separator(dc,static_cast<float>(y),layout.viewport.width);
         } else if(w==window) {
             surface->Background(dc,client);
             const float x=layout.heading.x-layout.panel.x,y=layout.heading.y-layout.panel.y;
             auto date=draft->start?draft->start->date:calendar::Date{};
-            surface->Label(dc,std::to_wstring(date.year)+L"年"+std::to_wstring(date.month)+L"月"+
-                std::to_wstring(date.day)+L"日",{x,y,layout.heading.width-40,16});
-            surface->Label(dc,editing?L"编辑日程":L"新建日程",{x,y+20,layout.heading.width-40,24},DT_LEFT,18);
-            surface->Label(dc,L"本机保存",{layout.footer.x-layout.panel.x,layout.footer.y-layout.panel.y,
+            surface->Label(dc,std::to_wstring(date.year)+L" г. "+std::to_wstring(date.month)+L" мес. "+
+                std::to_wstring(date.day)+L" д. ",{x,y,layout.heading.width-40,16});
+            surface->Label(dc,editing?L"Изменить событие":L"Новое событие",{x,y+20,layout.heading.width-40,24},DT_LEFT,18);
+            surface->Label(dc,L"Хранится на устройстве",{layout.footer.x-layout.panel.x,layout.footer.y-layout.panel.y,
                 layout.footer.width-148,32},DT_LEFT,11);
-            surface->Label(dc,feedback.empty()?L"Lume 运行时按设置提醒，日程仅存本机":feedback,
+            surface->Label(dc,feedback.empty()?L"Lume напоминает о событиях по настройкам, пока запущен. Расписание хранится только на устройстве":feedback,
                 {layout.feedback.x-layout.panel.x,layout.feedback.y-layout.panel.y,layout.feedback.width,14},DT_LEFT,11);
         }
     }

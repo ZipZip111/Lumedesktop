@@ -48,9 +48,9 @@ inline void DrawIslandPerformanceCard(WidgetCanvas& canvas,WidgetRect card,
         const float batteryTop=top+94*scale;
         const bool charging=power.charging;
         const std::uint32_t batteryColor=charging?0x48d998:0x36b9ef;
-        const auto status=charging?(english?L"Charging":L"充电中"):
-            power.plugged?(battery&&*battery>=100?(english?L"Fully charged":L"电量已满"):
-                (english?L"Plugged in":L"已接通电源")):(english?L"On battery":L"电池供电");
+        const auto status=charging?(english?L"Заряжается":L"Зарядка"):
+            power.plugged?(battery&&*battery>=100?(english?L"Заряженный полностью":L"Полностью заряжено"):
+                (english?L"Подсоединенный":L"Подключено к сети")):(english?L"От батареи":L"电池供电");
         canvas.Rounded({left,batteryTop,groupWidth,50*scale},12*scale,0xffffff,.055f*alpha);
         const auto value=battery?std::to_wstring(static_cast<unsigned>(std::lround(*battery)))+L"%":L"—";
         canvas.Text(value,{left+12*scale,batteryTop+1*scale,100*scale,30*scale},25*scale,0xffffff,alpha,WidgetTextWeight::Bold);

@@ -13,8 +13,7 @@ export function openMusicPlaylistSelection({anchor,songName='',playlists=[],onSe
   menu.dataset.playlistSelectionDropdown='true';
   menu.setAttribute('role','menu');
   menu.setAttribute('aria-label','添加到歌单');
-  menu.innerHTML=`<header><div><h2>添加到歌单</h2><p data-playlist-song></p></div>
-    <button type="button" data-playlist-close aria-label="关闭添加到歌单菜单" title="关闭添加到歌单菜单">${MUSIC_ICONS.close}</button></header>
+  menu.innerHTML=`<header><div><h2>Добавить в список песен</h2><p data-playlist-song></p></div>\n    <button type=\"button\" data-playlist-close aria-label=\"Добавить в меню List\" title=\"Добавить в меню List\">${MUSIC_ICONS.close}</button></header>
     <div class="MusicPlaylistSelectionList"></div><p data-playlist-error role="alert" hidden></p>`;
   const song=menu.querySelector('[data-playlist-song]');
   song.textContent=songName;song.hidden=!songName;song.title=songName;
@@ -45,7 +44,7 @@ export function openMusicPlaylistSelection({anchor,songName='',playlists=[],onSe
   if(onCreate) {
     const create=document.createElement('button');
     create.type='button';create.dataset.playlistCreate='';create.setAttribute('role','menuitem');
-    create.innerHTML=`${MUSIC_ICONS.plus}<span>新建歌单</span>`;
+    create.innerHTML=`${MUSIC_ICONS.plus}<span>Новый Singlist</span>`;
     create.addEventListener('click',()=>{if(!closed&&!pending){close();onCreate();}},{signal});
     list.append(create);
   }
@@ -65,7 +64,7 @@ export function openMusicPlaylistSelection({anchor,songName='',playlists=[],onSe
         if(typeof onSelect!=='function' || await onSelect(playlist.id)===false)throw new Error('Rejected');
         if(!closed)close();
       } catch {
-        if(!closed){error.textContent='添加失败，请重试。';error.hidden=false;}
+        if(!closed){error.textContent="Добавить не удалось, пожалуйста, попробуйте еще раз.";error.hidden=false;}
       } finally {
         if(!closed) {
           pending=false;menu.setAttribute('aria-busy','false');
@@ -78,7 +77,7 @@ export function openMusicPlaylistSelection({anchor,songName='',playlists=[],onSe
   }
   if(!playlists.length) {
     const empty=document.createElement('p');empty.className='MusicPlaylistSelectionEmpty';
-    empty.textContent='暂无可添加的歌单';list.append(empty);
+    empty.textContent="Список песен, которые нельзя добавить.";list.append(empty);
   }
   menu.querySelector('[data-playlist-close]').addEventListener('click',()=>close(),{signal});
   document.addEventListener('pointerdown',event=>{

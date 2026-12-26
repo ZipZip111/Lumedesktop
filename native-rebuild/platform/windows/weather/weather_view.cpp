@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <vector>
+#include <utility>
 namespace lume::platform::windows {
 unsigned WeatherIconResource(int code,bool day){
     if(code<0)return 0;
@@ -19,6 +20,41 @@ unsigned WeatherIconResource(int code,bool day){
 std::wstring WeatherText(std::string_view source){
     if(source.empty()||source.size()>4096)return {};
     const auto simplified=weather::SimplifyWeatherPlaceName(source);
+    static constexpr std::pair<std::string_view, const wchar_t*> RussianWeatherLabels[] = {
+        {u8"晴", L"Ясно"},
+        {u8"晴间多云", L"Переменная облачность"},
+        {u8"多云", L"Облачно"},
+        {u8"阴", L"Пасмурно"},
+        {u8"雾", L"Туман"},
+        {u8"雾凇", L"Изморозь"},
+        {u8"小毛毛雨", L"Слабая морось"},
+        {u8"毛毛雨", L"Морось"},
+        {u8"强毛毛雨", L"Сильная морось"},
+        {u8"轻冻毛毛雨", L"Слабая ледяная морось"},
+        {u8"冻毛毛雨", L"Ледяная морось"},
+        {u8"小雨", L"Небольшой дождь"},
+        {u8"中雨", L"Дождь"},
+        {u8"大雨", L"Сильный дождь"},
+        {u8"轻冻雨", L"Слабый ледяной дождь"},
+        {u8"冻雨", L"Ледяной дождь"},
+        {u8"小雪", L"Небольшой снег"},
+        {u8"中雪", L"Снег"},
+        {u8"大雪", L"Сильный снег"},
+        {u8"米雪", L"Снежные зёрна"},
+        {u8"小阵雨", L"Небольшой ливень"},
+        {u8"阵雨", L"Ливень"},
+        {u8"强阵雨", L"Сильный ливень"},
+        {u8"小阵雪", L"Небольшой снегопад"},
+        {u8"强阵雪", L"Сильный снегопад"},
+        {u8"雷雨", L"Гроза"},
+        {u8"雷雨伴冰雹", L"Гроза с градом"},
+        {u8"强雷雨伴冰雹", L"Сильная гроза с градом"},
+        {u8"雷阵雨", L"Гроза с дождём"},
+        {u8"雨夹雪", L"Мокрый снег"},
+        {u8"未知天气", L"Неизвестная погода"},
+        {u8"当前位置", L"Текущее местоположение"},
+    };
+    for (const auto& entry : RussianWeatherLabels) if (simplified == entry.first) return entry.second;
     const int size=MultiByteToWideChar(CP_UTF8,MB_ERR_INVALID_CHARS,simplified.data(),static_cast<int>(simplified.size()),nullptr,0);
     if(size<=0)return {};
     std::wstring text(static_cast<std::size_t>(size),L'\0');
@@ -39,12 +75,12 @@ std::wstring WeatherHourLabel(std::string_view value){
 }
 std::wstring WeatherStatus(const WeatherReading& reading){
     if(reading.error==weather::ProviderError::InvalidLocation)
-        return reading.snapshot?L"IP 定位失败 · 显示上次天气":L"IP 定位失败，可重试或选择城市";
+        return reading.snapshot?L"Не удалось определить местоположение по IP · показана последняя погода":L"Не удалось определить местоположение по IP: повторите попытку или выберите город";
     if(reading.error!=weather::ProviderError::None)
-        return reading.snapshot?L"更新失败 · 显示上次天气":L"定位或天气不可用，可在设置中选择城市";
-    if(reading.loading&&reading.snapshot)return L"正在更新 · 显示上次天气";
-    if(reading.cacheWriteFailed)return L"天气已更新，本地缓存保存失败";
-    if(reading.snapshot&&reading.snapshot->approximateLocation)return L"IP 估算 · 可在设置中选择城市";
+        return reading.snapshot?L"Не удалось обновить · показана последняя погода":L"Местоположение или погода недоступны. Выберите город в настройках";
+    if(reading.loading&&reading.snapshot)return L"Обновление · показана последняя погода";
+    if(reading.cacheWriteFailed)return L"Погода обновлена, но не удалось сохранить локальный кеш";
+    if(reading.snapshot&&reading.snapshot->approximateLocation)return L"Примерно по IP · город можно выбрать в настройках";
     return {};
 }
 std::wstring FitWeatherLabel(WidgetCanvas& canvas,const std::wstring& text,float width){

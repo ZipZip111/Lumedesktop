@@ -100,9 +100,9 @@ std::wstring Upper(std::wstring text) {
     for (auto& character:text) if(character>=L'a' && character<=L'z') character-=L'a'-L'A';
     return text;
 }
-const wchar_t* const kDays[]={L"Sunday",L"Monday",L"Tuesday",L"Wednesday",L"Thursday",L"Friday",L"Saturday"};
-const wchar_t* const kWeekdays[]={L"周日",L"周一",L"周二",L"周三",L"周四",L"周五",L"周六"};
-const wchar_t* const kMonths[]={L"January",L"February",L"March",L"April",L"May",L"June",L"July",L"August",L"September",L"October",L"November",L"December"};
+const wchar_t* const kDays[]={L"Воскресенье",L"Понедельник",L"Вторник",L"Среда",L"Четверг",L"Пятница",L"Суббота"};
+const wchar_t* const kWeekdays[]={L"Вс",L"Пн",L"Вт",L"Ср",L"Чт",L"Пт",L"Сб"};
+const wchar_t* const kMonths[]={L"Январь",L"Февраль",L"Март",L"Апрель",L"Май",L"Июнь",L"Июль",L"Август",L"Сентябрь",L"Октябрь",L"Ноябрь",L"Декабрь"};
 
 
 // The first city Windows names for the current time zone ("北京" for China
@@ -163,15 +163,15 @@ bool DrawCard(IDWriteFactory* write, ID2D1Factory* factory, ID2D1RenderTarget* t
         return true;
     };
     if (style==clock::Style::DigitalCard) {
-        return text(std::to_wstring(time.wMonth)+L"月"+std::to_wstring(time.wDay)+L"日 "+kWeekdays[time.wDayOfWeek],
+        return text(std::to_wstring(time.wDay)+L"."+std::to_wstring(time.wMonth)+L" "+kWeekdays[time.wDayOfWeek],
                     13,DWRITE_FONT_WEIGHT_SEMI_BOLD,85,50,170,0.72f,L"Microsoft YaHei UI") &&
             text(std::to_wstring(time.wHour)+L":"+Two(time.wMinute),54,DWRITE_FONT_WEIGHT_SEMI_BOLD,85,96,170,1);
     }
     if (style==clock::Style::CityCard) {
         static const std::wstring zone=ZoneCity();
-        const std::wstring date=std::to_wstring(time.wMonth)+L"月"+std::to_wstring(time.wDay)+L"日 "+kWeekdays[time.wDayOfWeek];
+        const std::wstring date=std::to_wstring(time.wDay)+L"."+std::to_wstring(time.wMonth)+L" "+kWeekdays[time.wDayOfWeek];
         return text(Two(time.wHour)+L":"+Two(time.wMinute),47,DWRITE_FONT_WEIGHT_LIGHT,20,70,150,1,L"Segoe UI",true) &&
-            text(zone.empty() ? L"本地时间" : zone,14.5f,DWRITE_FONT_WEIGHT_BOLD,22,118,140,1,L"Microsoft YaHei UI",true) &&
+            text(zone.empty() ? L"Местное время" : zone,14.5f,DWRITE_FONT_WEIGHT_BOLD,22,118,140,1,L"Microsoft YaHei UI",true) &&
             text(date,11.5f,DWRITE_FONT_WEIGHT_NORMAL,22,139,140,0.74f,L"Microsoft YaHei UI",true);
     }
     Com<ID2D1StrokeStyle> round;
@@ -369,7 +369,7 @@ bool ClockRenderer::Render(clock::Style style, const clock::Appearance& appearan
         line(Two(time.wHour%12==0 ? 12 : time.wHour%12)+L":"+Two(time.wMinute)+(time.wHour<12 ? L"|AM" : L"|PM"),
              L"Futurist Fixed-width",80*0.2f,910*0.2f,0,0xffffff,255);
     } else if (style==clock::Style::Simple) {
-        line(std::to_wstring(time.wMonth)+L"月"+std::to_wstring(time.wDay)+L"日 "+kWeekdays[time.wDayOfWeek],
+        line(std::to_wstring(time.wDay)+L"."+std::to_wstring(time.wMonth)+L" "+kWeekdays[time.wDayOfWeek],
              L"Microsoft YaHei UI",14,8,0,0xffffff,195,DWRITE_FONT_WEIGHT_SEMI_BOLD);
         line(seconds(),L"Segoe UI",60,36,0,0xffffff,255,DWRITE_FONT_WEIGHT_BOLD);
     } else if (style==clock::Style::LargeDate) {

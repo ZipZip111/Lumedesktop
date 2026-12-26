@@ -210,7 +210,7 @@ std::vector<DisplayInfo> ActiveDisplays() {
         const auto tech = path.targetInfo.outputTechnology;
         info.internal = tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_INTERNAL || tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_DISPLAYPORT_EMBEDDED ||
                         tech == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_UDI_EMBEDDED;
-        if (info.name.empty()) info.name = info.internal ? L"内置显示器" : info.device.substr(info.device.find_last_of(L'\\') + 1);
+        if (info.name.empty()) info.name = info.internal ? L"Встроенный дисплей" : info.device.substr(info.device.find_last_of(L'\\') + 1);
         if (std::none_of(out.begin(), out.end(), [&](const auto& d) { return d.device == info.device; })) out.push_back(info);
     }
     return out;

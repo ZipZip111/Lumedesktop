@@ -159,18 +159,18 @@ LRESULT NativeHomeWindow::HandleMessage(HWND window, UINT message, WPARAM wParam
 void NativeHomeWindow::CreateControls() {
     static constexpr std::array<int, 8> ids = {HomeButton, BeautyButton, WallpaperButton, ClockCardButton,
                                                 ClockEnabledButton, WelfareButton, MondButton, InsideDreamButton};
-    static constexpr std::array<const wchar_t*, 8> labels = {L"首页", L"桌面美化", L"壁纸", L"时钟设置",
-                                                              L"启用时钟", L"样式一", L"样式二", L"样式三"};
+    static constexpr std::array<const wchar_t*, 8> labels = {L"Главная", L"Оформление рабочего стола", L"Обои", L"Настройки часов",
+                                                              L"Включить часы", L"Стиль 1", L"Стиль 2", L"Стиль 3"};
     for (std::size_t i = 0; i < ids.size(); ++i) {
         controls_[i] = CreateWindowExW(0, L"BUTTON", labels[i], WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
                                        0, 0, 0, 0, window_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(ids[i])),
                                        instance_, nullptr);
     }
-    controls_[8] = CreateWindowExW(0, L"BUTTON", L"返回组件", WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
+    controls_[8] = CreateWindowExW(0, L"BUTTON", L"Назад к виджетам", WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
                                    0, 0, 0, 0, window_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(BackButton)),
                                    instance_, nullptr);
     for (int index = 9; index < 13; ++index) {
-        controls_[index] = CreateWindowExW(0, L"BUTTON", L"打开", WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
+        controls_[index] = CreateWindowExW(0, L"BUTTON", L"Открыть", WS_CHILD | WS_TABSTOP | BS_OWNERDRAW,
             0, 0, 0, 0, window_, reinterpret_cast<HMENU>(static_cast<INT_PTR>(150 + index - 9)), instance_, nullptr);
     }
     UpdateControls();
@@ -211,11 +211,11 @@ void NativeHomeWindow::UpdateControls() {
     ShowWindow(controls_[8], clock ? SW_SHOW : SW_HIDE);
     for (int i = 9; i < 12; ++i) ShowWindow(controls_[i], page == ui::HomePage::Home ? SW_SHOW : SW_HIDE);
     ShowWindow(controls_[12], beauty ? SW_SHOW : SW_HIDE);
-    SetWindowTextW(controls_[4], model_->Snapshot().clockEnabled ? L"预览：已开启" : L"预览：已关闭");
+    SetWindowTextW(controls_[4], model_->Snapshot().clockEnabled ? L"Предпросмотр включён" : L"Предпросмотр выключен");
     const auto style = model_->Snapshot().clockStyle;
-    SetWindowTextW(controls_[5], style == ui::ClockStyle::Welfare ? L"样式一  ✓" : L"样式一");
-    SetWindowTextW(controls_[6], style == ui::ClockStyle::Mond ? L"样式二  ✓" : L"样式二");
-    SetWindowTextW(controls_[7], style == ui::ClockStyle::InsideDream ? L"样式三  ✓" : L"样式三");
+    SetWindowTextW(controls_[5], style == ui::ClockStyle::Welfare ? L"Стиль 1  ✓" : L"Стиль 1");
+    SetWindowTextW(controls_[6], style == ui::ClockStyle::Mond ? L"Стиль 2  ✓" : L"Стиль 2");
+    SetWindowTextW(controls_[7], style == ui::ClockStyle::InsideDream ? L"Стиль 3  ✓" : L"Стиль 3");
     KillTimer(window_, kClockTimer);
     if (clock && model_->Snapshot().clockEnabled && IsWindowVisible(window_) && !IsIconic(window_)) {
         SetTimer(window_, kClockTimer, 1000, nullptr);
@@ -229,7 +229,7 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
     RECT brand{42, 18, 280, 66};
     Text(dc, L"LUME", brand, 25, kText);
     RECT tagline{42, 53, 300, 82};
-    Text(dc, L"桌面体验工作台", tagline, 12, kMuted);
+    Text(dc, L"Настройка рабочего стола", tagline, 12, kMuted);
     RECT line{42, 78, client.right - 42, 79};
     Fill(dc, line, RGB(39, 44, 51));
 
@@ -240,17 +240,17 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
         RECT eyebrow{72, 154, client.right - 72, 180};
         Text(dc, L"LUME DESKTOP", eyebrow, 12, RGB(111, 177, 237));
         RECT title{72, 188, client.right - 72, 234};
-        Text(dc, L"桌面体验，随心定制", title, 30, kText);
+        Text(dc, L"Оформите рабочий стол по своему вкусу", title, 30, kText);
         RECT subtitle{74, 240, client.right - 72, 276};
-        Text(dc, L"让时间、日历与灵感留在桌面", subtitle, 16, kMuted);
+        Text(dc, L"Время, календарь и вдохновение всегда на рабочем столе", subtitle, 16, kMuted);
         RECT status{74, 303, client.right - 74, 328};
-        Text(dc, state.clockEnabled ? L"时钟预览已开启" : L"时钟预览已关闭", status, 13, kMuted);
+        Text(dc, state.clockEnabled ? L"Предпросмотр часов включён" : L"Предпросмотр часов выключен", status, 13, kMuted);
 
-        Text(dc, L"快速进入", RECT{42, 390, 500, 424}, 19, kText);
+        Text(dc, L"Быстрый доступ", RECT{42, 390, 500, 424}, 19, kText);
         const int gap = 18;
         const int cardWidth = (client.right - 84 - 2 * gap) / 3;
-        const std::array<const wchar_t*, 3> names = {L"桌面美化", L"壁纸", L"组件设置"};
-        const std::array<const wchar_t*, 3> descriptions = {L"管理桌面组件与外观", L"动态壁纸与本地收藏", L"调整时钟显示样式"};
+        const std::array<const wchar_t*, 3> names = {L"Оформление рабочего стола", L"Обои", L"Настройки виджетов"};
+        const std::array<const wchar_t*, 3> descriptions = {L"Управление виджетами и оформлением рабочего стола", L"Живые обои и локальная коллекция", L"Настройка стиля часов"};
         for (int i = 0; i < 3; ++i) {
             RECT card{42 + i * (cardWidth + gap), 438, 42 + i * (cardWidth + gap) + cardWidth, 574};
             RoundPanel(dc, card, kPanel, kBorder, 14);
@@ -260,49 +260,49 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
             Text(dc, descriptions[static_cast<std::size_t>(i)], desc, 13, kMuted);
         }
         RECT foot{42, client.bottom - 54, client.right - 42, client.bottom - 24};
-        Text(dc, L"Lume 1.1.7 · 界面预览", foot, 11, RGB(112, 120, 131));
+        Text(dc, L"Lume 1.1.7 · Предпросмотр интерфейса", foot, 11, RGB(112, 120, 131));
     } else if (state.page == ui::HomePage::DesktopBeauty) {
         RECT title{42, 110, client.right - 42, 152};
-        Text(dc, L"桌面美化", title, 27, kText);
+        Text(dc, L"Оформление рабочего стола", title, 27, kText);
         RECT desc{42, 152, client.right - 42, 182};
-        Text(dc, L"桌面组件", desc, 14, kMuted);
+        Text(dc, L"Виджеты рабочего стола", desc, 14, kMuted);
         RECT card{42, 198, client.right - 42, 334};
         RoundPanel(dc, card, kPanel, kBorder, 15);
         RECT titleBox{card.left + 22, card.top + 20, card.right - 20, card.top + 55};
-        Text(dc, L"桌面组件", titleBox, 19, kText);
+        Text(dc, L"Виджеты рабочего стола", titleBox, 19, kText);
         RECT cardDesc{card.left + 22, card.top + 57, card.right - 20, card.top + 94};
-        Text(dc, L"时间、日历、天气、黄历、性能、音乐与图标收纳", cardDesc, 13, kMuted);
+        Text(dc, L"Часы, календарь, погода, лунный календарь, производительность, музыка и органайзер значков", cardDesc, 13, kMuted);
         RECT stateBox{card.left + 22, card.top + 100, card.right - 20, card.top + 126};
-        Text(dc, state.clockEnabled ? L"时钟预览：已开启" : L"时钟预览：已关闭", stateBox, 12, kMuted);
+        Text(dc, state.clockEnabled ? L"Предпросмотр часов включён" : L"Предпросмотр часов выключен", stateBox, 12, kMuted);
         RECT more{42, 364, client.right - 42, 392};
-        Text(dc, L"组件", more, 15, kText);
+        Text(dc, L"Виджеты", more, 15, kText);
         const int gap = 16;
         const int cardWidth = (client.right - 84 - 3 * gap) / 4;
-        const std::array<const wchar_t*, 4> names = {L"时间", L"日历", L"天气", L"性能"};
+        const std::array<const wchar_t*, 4> names = {L"Часы", L"Календарь", L"Погода", L"Производительность"};
         for (int i = 0; i < 4; ++i) {
             RECT item{42 + i * (cardWidth + gap), 408, 42 + i * (cardWidth + gap) + cardWidth, 526};
             RoundPanel(dc, item, kPanel, kBorder, 13);
             RECT label{item.left + 16, item.top + 18, item.right - 12, item.top + 50};
             Text(dc, names[static_cast<std::size_t>(i)], label, 16, kText);
             RECT availability{item.left + 16, item.top + 58, item.right - 12, item.bottom - 12};
-            Text(dc, i == 0 ? L"可预览" : L"暂未接入", availability, 12, i == 0 ? RGB(120, 199, 155) : kMuted);
+            Text(dc, i == 0 ? L"Предпросмотр доступен" : L"Пока не подключено", availability, 12, i == 0 ? RGB(120, 199, 155) : kMuted);
         }
     } else if (state.page == ui::HomePage::ClockSettings) {
         RECT title{194, 106, client.right - 42, 146};
-        Text(dc, L"时钟设置", title, 25, kText);
+        Text(dc, L"Настройки часов", title, 25, kText);
         RECT left{42, 160, 250, client.bottom - 42};
         RoundPanel(dc, left, kPanel, kBorder, 14);
         RECT listTitle{left.left + 20, left.top + 24, left.right - 18, left.top + 58};
-        Text(dc, L"组件", listTitle, 16, kText);
+        Text(dc, L"Виджеты", listTitle, 16, kText);
         RECT selected{left.left + 12, left.top + 76, left.right - 12, left.top + 122};
         RoundPanel(dc, selected, RGB(38, 52, 67), RGB(52, 112, 167), 9);
         RECT selectedText{selected.left + 14, selected.top + 5, selected.right - 8, selected.bottom - 5};
-        Text(dc, L"时间", selectedText, 14, kText);
+        Text(dc, L"Часы", selectedText, 14, kText);
 
         RECT panel{274, 160, client.right - 42, client.bottom - 42};
         RoundPanel(dc, panel, kPanel, kBorder, 14);
         RECT panelTitle{panel.left + 30, panel.top + 22, panel.right - 28, panel.top + 54};
-        Text(dc, L"时间 / CLOCK", panelTitle, 11, kMuted);
+        Text(dc, L"ЧАСЫ", panelTitle, 11, kMuted);
         RECT preview{panel.left + 30, panel.top + 68, panel.left + 324, panel.top + 220};
         RoundPanel(dc, preview, RGB(14, 17, 21), RGB(44, 50, 58), 12);
         SYSTEMTIME now{};
@@ -311,11 +311,11 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
         wsprintfW(timeText, L"%02u:%02u", now.wHour, now.wMinute);
         RECT clockText{preview.left + 16, preview.top + 34, preview.right - 16, preview.top + 91};
         if (state.clockStyle == ui::ClockStyle::Welfare) {
-            CenteredText(dc, state.clockEnabled ? timeText : L"预览已关闭", clockText, state.clockEnabled ? 36 : 18, kText);
+            CenteredText(dc, state.clockEnabled ? timeText : L"Предпросмотр выключен", clockText, state.clockEnabled ? 36 : 18, kText);
         } else if (state.clockStyle == ui::ClockStyle::Mond) {
-            CenteredText(dc, state.clockEnabled ? timeText : L"预览已关闭", clockText, state.clockEnabled ? 42 : 18, kText);
+            CenteredText(dc, state.clockEnabled ? timeText : L"Предпросмотр выключен", clockText, state.clockEnabled ? 42 : 18, kText);
         } else {
-            CenteredText(dc, state.clockEnabled ? timeText : L"预览已关闭", clockText, state.clockEnabled ? 30 : 18, RGB(167, 202, 228));
+            CenteredText(dc, state.clockEnabled ? timeText : L"Предпросмотр выключен", clockText, state.clockEnabled ? 30 : 18, RGB(167, 202, 228));
         }
         const wchar_t* weekdays[] = {L"SUNDAY", L"MONDAY", L"TUESDAY", L"WEDNESDAY", L"THURSDAY", L"FRIDAY", L"SATURDAY"};
         wchar_t dateLabel[64]{};
@@ -323,9 +323,9 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
         RECT dateText{preview.left + 16, preview.top + 96, preview.right - 16, preview.top + 128};
         CenteredText(dc, dateLabel, dateText, 12, kMuted);
         RECT styleLabel{panel.left + 30, panel.top + 248, panel.right - 28, panel.top + 276};
-        Text(dc, L"时间样式", styleLabel, 14, kText);
+        Text(dc, L"Стиль часов", styleLabel, 14, kText);
         RECT explanation{panel.left + 30, panel.top + 278, panel.right - 28, panel.top + 308};
-        Text(dc, L"选择预览样式，桌面浮窗尚未接入", explanation, 12, kMuted);
+        Text(dc, L"Выберите стиль предпросмотра; окно на рабочем столе пока не подключено", explanation, 12, kMuted);
         const std::array<std::pair<const wchar_t*, ui::ClockStyle>, 3> styles = {{{L"Welfare", ui::ClockStyle::Welfare},
                                                                                  {L"Mond", ui::ClockStyle::Mond},
                                                                                  {L"Inside Dream", ui::ClockStyle::InsideDream}}};
@@ -341,16 +341,16 @@ void NativeHomeWindow::Draw(HWND window, HDC dc) {
             CenteredText(dc, styles[static_cast<std::size_t>(i)].first, styleText, 12, active ? kText : kMuted);
         }
         RECT help{panel.left + 30, panel.bottom - 58, panel.right - 28, panel.bottom - 28};
-        Text(dc, state.dirty ? L"设置尚未保存，请检查目录写入权限。" : L"设置保存在本机，仅用于当前窗口预览。", help, 11, kMuted);
+        Text(dc, state.dirty ? L"Настройки не сохранены. Проверьте права на запись в папку." : L"Настройки хранятся на устройстве и используются только для предпросмотра в текущем окне.", help, 11, kMuted);
     } else {
         RECT title{42, 112, client.right - 42, 154};
-        Text(dc, L"壁纸", title, 27, kText);
+        Text(dc, L"Обои", title, 27, kText);
         RECT panel{42, 176, client.right - 42, client.bottom - 42};
         RoundPanel(dc, panel, kPanel, kBorder, 15);
         RECT message{panel.left + 28, panel.top + 32, panel.right - 28, panel.top + 72};
-        Text(dc, L"壁纸库正在迁移", message, 20, kText);
+        Text(dc, L"Перенос библиотеки обоев", message, 20, kText);
         RECT detail{panel.left + 28, panel.top + 78, panel.right - 28, panel.top + 120};
-        Text(dc, L"动态壁纸服务将在后续阶段接入。", detail, 13, kMuted);
+        Text(dc, L"Сервис живых обоев будет подключён позднее.", detail, 13, kMuted);
     }
 }
 

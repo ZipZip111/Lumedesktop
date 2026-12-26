@@ -33,7 +33,7 @@ export function initialMusicState() {
 
 function normalizeTrack(track) {
   if (!track || typeof track !== 'object' || !text(track.id)) return null;
-  return {id:text(track.id), title:text(track.title) || '未知歌曲', artist:text(track.artist),
+  return {id:text(track.id), title:text(track.title) || "Неизвестная песня", artist:text(track.artist),
     album:text(track.album), source:text(track.source), artwork:safeImage(track.artwork),
     duration:Math.max(0, number(track.duration)), vipRequired:track.vipRequired===true,
     ...(membershipBadges.has(track.membershipBadge) ? {membershipBadge:track.membershipBadge} : {})};

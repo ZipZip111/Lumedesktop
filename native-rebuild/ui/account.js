@@ -27,11 +27,11 @@ const text={
     expires:'有效期至',remaining:'剩余',expired:'VIP 已过期',saving:'正在处理...',saved:'资料已保存',fallbackName:'Lume 用户',
   },
   en:{
-    login:'Sign in to Lume',cancelLogin:'Cancel sign-in',logout:'Sign out',refresh:'Refresh profile',updateName:'Save changes',chooseAvatar:'Change avatar',snapshot:'Retry',retryRestore:'Retry now',
-    signedOut:'Sign in to manage your Lume profile.',restoring:'Restoring your session...',reconnecting:'Your session was kept. Waiting to reconnect.',authorizing:'Complete sign-in in your browser...',
-    signedIn:'Signed in',profileTitle:'Profile',name:'Nickname',avatar:'User avatar',sessionTitle:'Account session',
-    sessionDescription:'Signing out removes the saved session on this device.',vip:'VIP member',unknownExpiry:'VIP expiry is unknown',
-    expires:'Valid until',remaining:'Remaining',expired:'VIP expired',saving:'Working...',saved:'Profile saved',fallbackName:'Lume user',
+    login:"Войти в Lume",cancelLogin:"Отменить вход",logout:"Выйти",refresh:"Обновить профиль",updateName:"Сохранить изменения",chooseAvatar:"Изменить аватар",snapshot:"Повторить",retryRestore:"Повторить сейчас",
+    signedOut:"Войдите, чтобы управлять профилем Lume.",restoring:"Восстановление сеанса...",reconnecting:"Ваша сессия была сохранена, ожидая воссоединения.",authorizing:"Завершите вход в браузере…",
+    signedIn:"Вход выполнен",profileTitle:"Профиль",name:"Имя пользователя",avatar:"Аватар пользователя",sessionTitle:"Сеанс аккаунта",
+    sessionDescription:"Подписка удаляет сохраненный сеанс на этом устройстве.",vip:"VIP-член",unknownExpiry:"VIP-срок годности неизвестен",
+    expires:"действителен до",remaining:"Осталось",expired:"Срок VIP истёк",saving:"Выполняется…",saved:"Профиль сохранён",fallbackName:"Пользователь Lume",
   },
 };
 text['zh-TW']=Object.fromEntries(Object.entries(text['zh-CN']).map(([key,value])=>[
@@ -39,28 +39,28 @@ text['zh-TW']=Object.fromEntries(Object.entries(text['zh-CN']).map(([key,value])
 ]));
 // 原生 error 字段也携带本地退出成功的状态码，不代表服务端撤销。
 const statusMessages={
-  'local-logout':['已退出此设备的登录。','Signed out on this device.'],
+  'local-logout':['已退出此设备的登录。',"Подписано на этом устройстве."],
 };
 const errors={
-  network:['网络连接失败，请检查网络后重试。','Network connection failed. Please try again.'],
-  storage:['登录状态保存失败，请重试。','Could not save the session. Please try again.'],
-  expired:['登录已失效，请重新登录。','Your session expired. Please sign in again.'],
-  cancelled:['登录已取消。','Sign-in cancelled.'],
-  'invalid-name':['昵称需要 2-32 个 Unicode 字符，且不能包含控制字符。','Use 2-32 Unicode characters without control characters.'],
-  'avatar-type':['头像仅支持 JPG、PNG 或 WebP。','Choose a JPG, PNG or WebP image.'],
-  'avatar-too-large':['头像不能超过 2 MiB。','The avatar must not exceed 2 MiB.'],
-  'avatar-upload':['头像上传失败，请重试。','Avatar upload failed. Please try again.'],
-  browser:['无法打开登录浏览器，请重试。','Could not open the sign-in browser.'],
-  'protocol-registration-failed':['登录回调注册失败，请重试。','Sign-in callback registration failed. Please try again.'],
-  timeout:['登录超时，请重新登录。','Sign-in timed out. Please try again.'],
-  unavailable:['宿主未连接，账户服务暂时不可用。','The host is disconnected. Account service is unavailable.'],
-  busy:['账户操作尚未完成，请稍候。','An account operation is still in progress.'],
-  service:['账户服务暂时不可用，请稍后重试。','The account service is unavailable. Please try again.'],
-  verification:['登录验证失败，请重新登录。','Sign-in verification failed. Please sign in again.'],
-  denied:['登录授权被拒绝，请重新登录。','Sign-in authorization was denied. Please try again.'],
-  corrupt:['已保存的登录状态损坏，请重新登录。','The saved session is damaged. Please sign in again.'],
-  logout:['退出登录未完全完成，请重试。','Sign-out did not finish completely. Please try again.'],
-  unknown:['账户操作失败，请稍后重试。','The account operation failed. Please try again.'],
+  network:['网络连接失败，请检查网络后重试。',"Сетевая связь не работает, попробуйте еще раз."],
+  storage:['登录状态保存失败，请重试。',"Не смог спасти сессию. Пожалуйста, попробуйте еще раз."],
+  expired:['登录已失效，请重新登录。',"Ваша сессия закончилась, пожалуйста, зарегистрируйтесь снова."],
+  cancelled:['登录已取消。',"Регистрация отменена."],
+  'invalid-name':['昵称需要 2-32 个 Unicode 字符，且不能包含控制字符。',"Используйте 2-32 символа Unicode без управляющих символов."],
+  'avatar-type':['头像仅支持 JPG、PNG 或 WebP。',"Выберите изображение JPG, PNG или WebP."],
+  'avatar-too-large':['头像不能超过 2 MiB。',"Аватар не должен превышать 2 МБ."],
+  'avatar-upload':['头像上传失败，请重试。',"Загрузка \"Аватара\" не удалась."],
+  browser:['无法打开登录浏览器，请重试。',"Не удалось открыть входной браузер."],
+  'protocol-registration-failed':['登录回调注册失败，请重试。',"Регистрация обратного звонка не удалась, пожалуйста, попробуйте еще раз."],
+  timeout:['登录超时，请重新登录。',"Пожалуйста, попробуй еще раз."],
+  unavailable:['宿主未连接，账户服务暂时不可用。',"Хост отключен. Служба аккаунта недоступна."],
+  busy:['账户操作尚未完成，请稍候。',"Операция по учету все еще продолжается."],
+  service:['账户服务暂时不可用，请稍后重试。',"Служба учета недоступна. Пожалуйста, попробуйте еще раз."],
+  verification:['登录验证失败，请重新登录。',"Проверка входа не удалась."],
+  denied:['登录授权被拒绝，请重新登录。',"Разрешение на вход было отклонено, пожалуйста, попробуйте еще раз."],
+  corrupt:['已保存的登录状态损坏，请重新登录。',"Сохраненный сеанс поврежден, пожалуйста, зарегистрируйтесь снова."],
+  logout:['退出登录未完全完成，请重试。',"Выписка не закончилась полностью, пожалуйста, попробуйте еще раз."],
+  unknown:['账户操作失败，请稍后重试。',"Операция по счету провалилась, пожалуйста, попробуйте еще раз."],
 };
 const aliases={
   'auth-required':'expired','session-expired':'expired','invalid-session':'expired','token-expired':'expired',
@@ -73,7 +73,7 @@ const aliases={
   'callback-expired':'timeout','callback-invalid':'verification','callback-inactive':'verification',
   'callback-state':'verification','invalid-token':'verification','authorization-denied':'denied',
 };
-export function accountErrorMessage(code,language='zh-CN') {
+export function accountErrorMessage(code,language='en') {
   if(!code) return '';
   const key=String(code).toLowerCase().replaceAll('_','-');
   const message=(statusMessages[key] || errors[aliases[key] || key] || errors.unknown)[language==='en'?1:0];
@@ -99,7 +99,7 @@ export function safeAvatarUrl(value) {
  * 返回是否发送；dispose() 幂等、清除资料与事件。昵称草稿仅归当前 controller/账号所有。
  * onBusyChange(boolean) 仅在忙碌状态变化时通知组合层，不暴露资料、DOM 或 bridge。
  */
-export function mountAccount(host,{bridge,language='zh-CN',onBusyChange=()=>{}}={}) {
+export function mountAccount(host,{bridge,language='en',onBusyChange=()=>{}}={}) {
   const doc=host.ownerDocument,root=doc.createElement('div');
   root.className='application-account';
   root.innerHTML=`<div class="application-account__empty" data-account-empty>
@@ -175,7 +175,7 @@ export function mountAccount(host,{bridge,language='zh-CN',onBusyChange=()=>{}}=
       `${t.expires}: ${expiry.toLocaleString(language,{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})}`:t.unknownExpiry):'';
     const minutes=validExpiry?Math.floor((expiry.getTime()-Date.now())/60000):0;
     $('[data-account-remaining]').textContent=p?.vip && validExpiry?(minutes<=0?t.expired:
-      `${t.remaining}: ${language==='en'?`${Math.floor(minutes/1440)}d ${Math.floor(minutes%1440/60)}h`:localizeChinese(`${Math.floor(minutes/1440)} 天 ${Math.floor(minutes%1440/60)} 小时`,language)}`):'';
+      `${t.remaining}: ${language==='en'?`${Math.floor(minutes/1440)}d ${Math.floor(minutes%1440/60)}h`:localizeChinese(`${Math.floor(minutes/1440)} дн. ${Math.floor(minutes%1440/60)} ч`,language)}`):'';
     if(field.value!==draft) field.value=draft;
     field.setAttribute('aria-label',t.name);
     syncSettingsControlBusy(field,busy() || !p);

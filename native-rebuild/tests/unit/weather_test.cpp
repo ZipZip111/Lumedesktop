@@ -30,6 +30,16 @@ void TimeAndCities() {
     const auto city = NamedLocation("beijing");
     Expect(city && city->name == u8"北京" && city->latitude == 39.9042 &&
         city->timezone == "Asia/Shanghai", "named city coordinates and zone");
+    const auto moscow = NamedLocation("geo-524901");
+    const auto vladivostok = NamedLocation("geo-2013348");
+    Expect(moscow && moscow->name == u8"Москва" && moscow->timezone == "Europe/Moscow" &&
+        std::abs(moscow->latitude-55.75204)<0.001, "Russian Moscow city and zone");
+    Expect(vladivostok && vladivostok->name == u8"Владивосток" &&
+        vladivostok->timezone == "Asia/Vladivostok", "Russian far-east city and zone");
+    for (auto id : {"geo-524901", "geo-2013348", "geo-1816670"}) {
+        const auto index=SearchCityIndex(id);
+        Expect(index && SearchCityId(*index) == id, "native city index round trip");
+    }
     Expect(!NamedLocation("auto"), "automatic location requires the real location provider");
     Expect(!ValidLocation({91, 0, "", ""}) &&
         !ValidLocation({0, std::numeric_limits<double>::quiet_NaN(), "", ""}),

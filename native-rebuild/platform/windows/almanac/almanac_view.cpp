@@ -13,8 +13,8 @@ bool Contains(WidgetRect r,float x,float y){return x>=r.x&&x<r.x+r.width&&y>=r.y
 void AlmanacView::SetDate(calendar::Date date){
     if(date==date_&&revision_)return;
     date_=date;day_=almanac::Lookup(date);offsets_={};maximum_={};++revision_;
-    lunar_=day_?Wide(day_->lunarDate):L"日期超出范围";
-    year_=day_?Wide(day_->year):L"支持 1900—2100 年";
+    lunar_=day_?Wide(day_->lunarDate):L"Дата вне допустимого диапазона";
+    year_=day_?Wide(day_->year):L"Поддерживаются 1900–2100 годы";
     cycle_=day_?Wide(day_->cycle):L"";
     activities_={day_?Join(day_->yi):L"--",day_?Join(day_->ji):L"--"};
 }
@@ -30,9 +30,9 @@ void AlmanacView::Draw(WidgetCanvas& c,float width,float height){
     const float gap=small?14.f:22.f,column=(width-34-gap)/2.08f,seal=small?22.f:26.f;
     const float headingSize=small?12.f:14.f,cycleSize=small?11.f:14.f;
     c.Rounded({17,18,seal,seal},6,0xd5ac25,.85f);
-    c.Text(L"历",{17,18,seal,seal},small?14.f:16.f,0xffffff,.85f,false,WidgetTextAlign::Center);
+    c.Text(L"Календарь",{17,18,seal,seal},small?14.f:16.f,0xffffff,.85f,false,WidgetTextAlign::Center);
     const float headingX=17+seal+(small?8.f:10.f);
-    c.Text(L"黄历",{headingX,18,column-headingX+17,seal},headingSize,0xffffff,.85f);
+    c.Text(L"Лунный календарь",{headingX,18,column-headingX+17,seal},headingSize,0xffffff,.85f);
     constexpr auto lunarWeight=static_cast<WidgetTextWeight>(650); // Original #almanac-lunar.
     const float lunarSize=std::min(32.f,column*32/std::max(1.f,c.MeasureText(lunar_,32,lunarWeight)));
     const float lunarHeight=lunarSize*1.4f,cycleHeight=cycleSize*2.8f+2;
@@ -47,7 +47,7 @@ void AlmanacView::Draw(WidgetCanvas& c,float width,float height){
         const float pad=small?10.f:16.f,badgeGap=small?8.f:12.f,font=small?12.f:15.f;
         const float badgeY=panel.y+(panel.height-seal)/2;
         c.Rounded({panel.x+pad,badgeY,seal,seal},seal/2,i?0x9f5147:0x687842);
-        c.Text(i?L"忌":L"宜",{panel.x+pad,badgeY,seal,seal},small?14.f:16.f,0xffffff,1,false,WidgetTextAlign::Center);
+        c.Text(i?L"Не рекомендуется":L"Рекомендуется",{panel.x+pad,badgeY,seal,seal},small?14.f:16.f,0xffffff,1,false,WidgetTextAlign::Center);
         const float x=panel.x+pad+seal+badgeGap;
         viewports_[i]={x,panel.y+2,std::max(0.f,panel.width-pad*2-seal-badgeGap),panel.height-4};
         maximum_[i]=std::max(0.f,c.MeasureText(activities_[i],font)-viewports_[i].width);

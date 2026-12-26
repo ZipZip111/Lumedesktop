@@ -71,7 +71,7 @@ bool ValidCollection(const Collection& collection,const TextKey& pathKey){
 }
 }
 State Defaults(){
-    Collection collection;collection.id=DefaultCollectionId;collection.title=u8"桌面收纳";
+    Collection collection;collection.id=DefaultCollectionId;collection.title=u8"Органайзер";
     return {{std::move(collection)}};
 }
 bool ValidId(std::string_view id){
@@ -431,8 +431,8 @@ Change RemoveCollection(State& state,std::string_view id){
     state.collections.erase(found);return Change::Changed;
 }
 Change Reset(Collection& collection){
-    const auto title=collection.desktopRole==DesktopRole::Applications?u8"桌面":collection.desktopRole==DesktopRole::Files?u8"文件":
-        collection.id==DefaultCollectionId?u8"桌面收纳":collection.id==NewEntriesDefaultCollectionId?NewEntriesTitle:u8"新建收纳";
+    const auto title=collection.desktopRole==DesktopRole::Applications?u8"Рабочий стол":collection.desktopRole==DesktopRole::Files?u8"Файлы":
+        collection.id==DefaultCollectionId?u8"Органайзер":collection.id==NewEntriesDefaultCollectionId?NewEntriesTitle:u8"Новая группа";
     if(collection.title==title&&SameBounds(collection.bounds,{})&&collection.iconScale==70&&
         collection.iconSpacing==DefaultIconSpacing&&collection.showNames&&collection.accent==Accent::None)
         return Change::Unchanged;

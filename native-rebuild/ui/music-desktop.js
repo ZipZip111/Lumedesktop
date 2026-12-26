@@ -3,19 +3,19 @@ import {glassSettingsSection} from './glass-settings.js';
 import {t} from './localization.js';
 
 export const musicDesktopMaterials=()=>[
-  ['liquid-glass',t('液态玻璃','Liquid glass')],['frosted-glass',t('磨砂玻璃','Frosted glass')],['acrylic',t('亚克力材质','Acrylic')],
+  ['liquid-glass',t('液态玻璃',"Жидкое стекло")],['frosted-glass',t('磨砂玻璃',"Матовое стекло")],['acrylic',t('亚克力材质',"Акрил")],
 ];
-const desktopTitle=()=>t('桌面音乐','Desktop music');
+const desktopTitle=()=>t('桌面音乐',"Настольная музыка");
 const desktopDescription=()=>t('在桌面显示 Windows 正在播放的媒体，支持播放、暂停与切歌。',
-  'Show media playing in Windows and control playback from the desktop.');
-const desktopStatus=controls=>controls.error?t('桌面音乐组件操作失败，请重试','Could not update the desktop music widget.'):
-  !controls.pending&&controls.enabled&&!controls.running?t('桌面音乐组件未运行','The desktop music widget is not running.'): '';
+  "Показывайте медиа, играющие в Windows, и контролируйте воспроизведение с рабочего стола.");
+const desktopStatus=controls=>controls.error?t('桌面音乐组件操作失败，请重试',"Не удалось обновить музыкальный виджет на рабочем столе."):
+  !controls.pending&&controls.enabled&&!controls.running?t('桌面音乐组件未运行',"Виджет настольной музыки не работает."): '';
 export function musicDesktopPage(controls={pending:true},tab='settings') {
-  const body=`<div class="setting-row"><label for="music-desktop-enabled">${t('启用组件','Enable widget')}</label>
+  const body=`<div class="setting-row"><label for="music-desktop-enabled">${t('启用组件',"Включить виджет")}</label>
     <button id="music-desktop-enabled" type="button" role="switch" aria-label="${desktopTitle()}" aria-checked="${!!controls.enabled}"
       class="switch${controls.enabled?' checked':''}" data-music-action="desktop-enabled" ${controls.pending?'disabled':''}><span></span></button></div>
-    <div class="setting-row"><label for="music-desktop-material">${t('材质','Material')}</label>
-      ${settingsSelect('music-desktop-material',t('材质','Material'),controls.material||'liquid-glass',musicDesktopMaterials(),!!controls.pending)}</div>
+    <div class="setting-row"><label for="music-desktop-material">${t('材质',"Материал")}</label>
+      ${settingsSelect('music-desktop-material',t('材质',"Материал"),controls.material||'liquid-glass',musicDesktopMaterials(),!!controls.pending)}</div>
     ${glassSettingsSection('music')}`;
   return `<section class="MusicDesktopSettings" data-music-root data-screen="desktop">${settingsFrame({
     title:desktopTitle(),description:desktopDescription(),tab,

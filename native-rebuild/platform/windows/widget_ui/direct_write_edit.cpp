@@ -367,10 +367,10 @@ LRESULT CALLBACK Procedure(HWND hwnd,UINT message,WPARAM w,LPARAM l){
             POINT position{GET_X_LPARAM(l),GET_Y_LPARAM(l)};
             if(position.x==-1&&position.y==-1){GetCaretPos(&position);ClientToScreen(hwnd,&position);}
             const std::vector<LumeWidgetMenu::Action> actions{
-                {L"撤销",1,editable&&s.Native(EM_CANUNDO)!=0},
-                {L"剪切",2,editable&&selected&&!password},{L"复制",3,selected&&!password},
-                {L"粘贴",4,editable&&IsClipboardFormatAvailable(CF_UNICODETEXT)!=FALSE},
-                {L"删除",5,editable&&selected},{L"全选",6,s.Native(WM_GETTEXTLENGTH)>0}};
+                {L"Отменить",1,editable&&s.Native(EM_CANUNDO)!=0},
+                {L"Вырезать",2,editable&&selected&&!password},{L"Копировать",3,selected&&!password},
+                {L"Вставить",4,editable&&IsClipboardFormatAvailable(CF_UNICODETEXT)!=FALSE},
+                {L"Удалить",5,editable&&selected},{L"Выделить всё",6,s.Native(WM_GETTEXTLENGTH)>0}};
             const auto command=LumeWidgetMenu::ShowItems(hwnd,position,actions);
             if(!s.alive)return 0;
             switch(command){case 1:SendMessageW(hwnd,WM_UNDO,0,0);break;case 2:SendMessageW(hwnd,WM_CUT,0,0);break;

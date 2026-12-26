@@ -11,8 +11,8 @@ inline constexpr int NewCollectionDefaultWidth=260,NewCollectionDefaultHeight=68
 inline constexpr std::size_t MaxStateBytes=32*1024*1024;
 inline constexpr const char* DefaultCollectionId="default";
 inline constexpr const char* NewEntriesDefaultCollectionId="d0c00000-0000-4000-8000-000000000003";
-inline constexpr const char* NewEntriesTitle=u8"新增";
-inline constexpr const char* NewEntriesFallbackTitle=u8"新增图标";
+inline constexpr const char* NewEntriesTitle=u8"Новые";
+inline constexpr const char* NewEntriesFallbackTitle=u8"Новые значки";
 inline constexpr int DefaultIconSpacing=8;
 inline constexpr int MaximumIconSpacing=24;
 enum class ItemKind { File,Folder,Shortcut };
@@ -106,7 +106,7 @@ Change RemoveItem(State&,std::string_view collectionId,std::string_view itemId);
 void DismissDesktopPath(State&,const std::string& path);
 Change Reorder(Collection&,const std::vector<std::string>& ids);
 Change Rename(Collection&,std::string_view title);
-Change CreateCollection(State&,std::string id,std::string_view title="新建收纳",std::optional<Bounds> bounds={});
+Change CreateCollection(State&,std::string id,std::string_view title="Новая группа",std::optional<Bounds> bounds={});
 Change RemoveCollection(State&,std::string_view);
 Change Reset(Collection&);
 // Tab groups. Tabs() lists the host first, then its children in state order.

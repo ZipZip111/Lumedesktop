@@ -16,11 +16,11 @@ std::size_t TodayTodoView::Completed()const{
 }
 void TodayTodoView::Draw(WidgetCanvas& c,float w,float h){
     width_=w;height_=h;scroll_=std::clamp(scroll_,0.f,MaximumScroll());
-    c.Text(L"今日待办",{18,10,w-128,28},17,0xffffff,1,true);
+    c.Text(L"Задачи на сегодня",{18,10,w-128,28},17,0xffffff,1,true);
     c.Text(std::to_wstring(Completed())+L"/"+std::to_wstring(Count()),{w-96,12,72,24},12,0xffffff,.8f,false,WidgetTextAlign::Right);
     if(rows_.empty()){
-        c.Text(Writable()?L"今天没有待办":L"待办数据暂不可用",{24,53,w-48,25},14,0xffffff,.85f);
-        c.Text(L"在日历中添加今天的待办",{24,83,w-48,20},11,0xffffff,.65f);
+        c.Text(Writable()?L"На сегодня задач нет":L"Данные задач временно недоступны",{24,53,w-48,25},14,0xffffff,.85f);
+        c.Text(L"Добавьте задачи на сегодня в календаре",{24,83,w-48,20},11,0xffffff,.65f);
     }
     const auto first=static_cast<std::size_t>(scroll_/28),last=std::min(rows_.size(),static_cast<std::size_t>(std::ceil((scroll_+VisibleHeight())/28)));
     const bool clipped=c.PushClip({20,44,w-40,VisibleHeight()});

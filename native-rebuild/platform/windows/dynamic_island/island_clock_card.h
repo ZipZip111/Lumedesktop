@@ -122,9 +122,9 @@ inline void DrawIslandClockCard(WidgetCanvas& c,WidgetRect card,const SYSTEMTIME
     if(alpha<=.01f||card.width<=0||card.height<=0)return;
     if(style==IslandClockStyle::Flip){DrawIslandFlipClock(c,card,now,alpha,previous,flipPhase);return;}
     if(style==IslandClockStyle::Pixel){DrawIslandPixelClock(c,card,now,alpha);return;}
-    static constexpr const wchar_t* chineseDays[]{L"周日",L"周一",L"周二",L"周三",L"周四",L"周五",L"周六"};
-    static constexpr const wchar_t* englishDays[]{L"Sun",L"Mon",L"Tue",L"Wed",L"Thu",L"Fri",L"Sat"};
-    static constexpr const wchar_t* englishMonths[]{L"Jan",L"Feb",L"Mar",L"Apr",L"May",L"Jun",L"Jul",L"Aug",L"Sep",L"Oct",L"Nov",L"Dec"};
+    static constexpr const wchar_t* chineseDays[]{L"Вс",L"Пн",L"Вт",L"Ср",L"Чт",L"Пт",L"Сб"};
+    static constexpr const wchar_t* englishDays[]{L"Вс",L"Пн",L"Вт",L"Ср",L"Чт",L"Пт",L"Сб"};
+    static constexpr const wchar_t* englishMonths[]{L"янв.",L"февр.",L"мар.",L"апр.",L"май",L"июнь",L"июль",L"авг.",L"сент.",L"окт.",L"нояб.",L"дек."};
     const auto weekday=static_cast<unsigned>(now.wDayOfWeek)%7;
     const auto month=std::clamp(static_cast<unsigned>(now.wMonth),1u,12u);
     if(style==IslandClockStyle::Simple){
@@ -227,8 +227,8 @@ inline void DrawIslandClockCard(WidgetCanvas& c,WidgetRect card,const SYSTEMTIME
 
     const auto progress=ReadIslandClockProgress(now);
     const double values[]{progress.day,progress.week};
-    const wchar_t* labels[]{english?L"Today":L"今日",english?L"This week":L"本周"};
-    const std::wstring details[]{seconds,(english?L"Day ":L"周")+std::to_wstring(progress.weekday)+L"/7"};
+    const wchar_t* labels[]{english?L"Сегодня":L"Сегодня",english?L"На этой неделе":L"Эта неделя"};
+    const std::wstring details[]{seconds,(english?L"День ":L"周")+std::to_wstring(progress.weekday)+L"/7"};
     const float columnWidth=76*scale;
     for(unsigned i=0;i<2;++i){
         const float x=left+i*92*scale;

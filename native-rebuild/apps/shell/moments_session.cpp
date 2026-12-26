@@ -90,12 +90,12 @@ std::vector<std::wstring> ChooseFiles(HWND owner){
     IFileOpenDialog* dialog=nullptr;
     if(FAILED(CoCreateInstance(CLSID_FileOpenDialog,nullptr,CLSCTX_INPROC_SERVER,IID_PPV_ARGS(&dialog))))return chosen;
     const COMDLG_FILTERSPEC filters[]{
-        {L"照片和视频",L"*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff;*.heic;*.heif;*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm"},
-        {L"照片",L"*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff;*.heic;*.heif"},
-        {L"视频",L"*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm"}};
+        {L"Фото и видео",L"*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff;*.heic;*.heif;*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm"},
+        {L"Фото",L"*.jpg;*.jpeg;*.png;*.bmp;*.gif;*.webp;*.tif;*.tiff;*.heic;*.heif"},
+        {L"Видео",L"*.mp4;*.m4v;*.mov;*.wmv;*.avi;*.mkv;*.webm"}};
     dialog->SetOptions(FOS_FILEMUSTEXIST|FOS_PATHMUSTEXIST|FOS_FORCEFILESYSTEM|FOS_ALLOWMULTISELECT|FOS_DONTADDTORECENT);
     dialog->SetFileTypes(static_cast<UINT>(std::size(filters)),filters);
-    dialog->SetTitle(L"添加照片或视频");
+    dialog->SetTitle(L"Добавить фото или видео");
     IShellItemArray* results=nullptr;
     if(SUCCEEDED(dialog->Show(owner))&&SUCCEEDED(dialog->GetResults(&results))){
         DWORD count=0;results->GetCount(&count);
@@ -111,7 +111,7 @@ std::vector<std::wstring> ChooseFiles(HWND owner){
     dialog->Release();
     return chosen;
 }
-const std::vector<std::wstring> kStyleNames{L"样式一",L"样式二"};
+const std::vector<std::wstring> kStyleNames{L"Стиль 1",L"Стиль 2"};
 // The picture an empty widget shows, installed beside the pages. Empty when
 // the installation has none; the widget then shows its add button alone.
 std::wstring CoverPath(){
@@ -137,7 +137,7 @@ struct MomentsSession::Impl{
         random(static_cast<unsigned>(GetTickCount64())),cover(CoverPath()){}
     WidgetShellPorts Ports(){
         WidgetShellPorts ports;
-        ports.type="moments";ports.windowTitle=L"Lume 时光";
+        ports.type="moments";ports.windowTitle=L"Lume — фотомоменты";
         ports.enable=ui::PageCommand::MomentsEnable;ports.disable=ui::PageCommand::MomentsDisable;
         ports.liquid=ui::PageCommand::MomentsLiquidGlass;ports.frosted=ui::PageCommand::MomentsFrostedGlass;ports.none=ui::PageCommand::MomentsMaterialNone;ports.acrylic=ui::PageCommand::MomentsAcrylic;
         ports.reset=ui::PageCommand::MomentsReset;
@@ -146,7 +146,7 @@ struct MomentsSession::Impl{
         ports.dropFiles=true;
         ports.draw=[this](WidgetCanvas& canvas,float w,float h){Draw(canvas,w,h);};
         ports.menu=[this](HWND owner,POINT point,const widget::Preferences& prefs,bool canCreate){
-            return LumeWidgetMenu::ShowPanel(owner,point,{},L"时光样式",kStyleNames,stored.style,prefs.frosted,prefs.locked,canCreate?L"新建时光":nullptr,prefs.transparent,true,prefs.acrylic);
+            return LumeWidgetMenu::ShowPanel(owner,point,{},L"Стиль фотомоментов",kStyleNames,stored.style,prefs.frosted,prefs.locked,canCreate?L"Новые фотомоменты":nullptr,prefs.transparent,true,prefs.acrylic);
         };
         ports.command=[this](UINT command){
             if(command>=LumeWidgetMenu::PanelStyleCommand&&command<LumeWidgetMenu::PanelStyleCommand+kStyles){
@@ -190,11 +190,11 @@ struct MomentsSession::Impl{
             const auto r=AddButton();
             if(covered)canvas.Rounded(r,r.height/2,0x000000,pressed?.7f:hover?.6f:.48f);
             else canvas.Rounded(r,r.height/2,0xffffff,pressed?.3f:hover?.22f:.14f);
-            canvas.Text(L"添加照片或视频",{r.x,r.y+6,r.width,r.height-12},12,0xffffff,.95f,true,WidgetTextAlign::Center);
+            canvas.Text(L"Добавить фото или видео",{r.x,r.y+6,r.width,r.height-12},12,0xffffff,.95f,true,WidgetTextAlign::Center);
             return;
         }
         if(frame)return;
-        if(player.Failed())canvas.Text(L"无法显示这个文件",{8,(h-18)/2,w-16,18},12,0xffffff,.8f,false,WidgetTextAlign::Center);
+        if(player.Failed())canvas.Text(L"Не удалось отобразить этот файл",{8,(h-18)/2,w-16,18},12,0xffffff,.8f,false,WidgetTextAlign::Center);
     }
     bool ButtonShown()const{return !covered||inside||pressed;}
     // Nothing is decoded while the widget is closed or out of view.

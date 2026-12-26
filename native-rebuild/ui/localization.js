@@ -1,6 +1,6 @@
 import {Converter} from './vendor/opencc-js.js';
 
-let language = "zh-CN";
+let language = "en";
 const convertTraditional = Converter({from:"cn",to:"tw"});
 const traditionalCache = new Map();
 

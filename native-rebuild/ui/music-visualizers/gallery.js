@@ -60,7 +60,7 @@ export function mountGallery(host,initialState) {
   const boundary=element('section','MusicGalleryBoundary',main,'data-gallery-lyrics-boundary');
   boundary.dataset.galleryLyrics='true';boundary.setAttribute('aria-label','歌词');
   const rail=element('div','MusicGalleryRail',boundary,'data-monet-lyrics-viewport');
-  const empty=element('p','MusicGalleryEmpty',rail,'data-gallery-empty');empty.textContent='暂无歌词';empty.setAttribute('role','status');
+  const empty=element('p','MusicGalleryEmpty',rail,'data-gallery-empty');empty.textContent='Нет текста песни';empty.setAttribute('role','status');
 
   function listen(target,type,fn,options) {
     target?.addEventListener?.(type,fn,options);

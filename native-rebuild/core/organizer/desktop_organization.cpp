@@ -13,9 +13,9 @@ Collection* Role(State& state,DesktopRole role){
 }
 State DesktopDefaults(){
     auto state=Defaults();auto& desktop=state.collections.front();
-    desktop.title=u8"桌面";desktop.desktopRole=DesktopRole::Applications;
+    desktop.title=u8"Рабочий стол";desktop.desktopRole=DesktopRole::Applications;
     desktop.bounds=Bounds{0,0,260,680};
-    Collection files;files.id=FilesId;files.title=u8"文件";files.desktopRole=DesktopRole::Files;
+    Collection files;files.id=FilesId;files.title=u8"Файлы";files.desktopRole=DesktopRole::Files;
     files.parent=DefaultCollectionId;state.collections.push_back(std::move(files));
     Collection fresh;fresh.id=NewEntriesDefaultCollectionId;fresh.title=NewEntriesTitle;
     fresh.parent=DefaultCollectionId;state.collections.push_back(std::move(fresh));
@@ -29,10 +29,10 @@ bool EnsureDesktopCollections(State& state){
     for(const auto role:{DesktopRole::Applications,DesktopRole::Files}){
         if(Role(state,role))continue;
         if(role==DesktopRole::Applications?state.applicationsRetired:state.filesRetired)continue;
-        const auto title=role==DesktopRole::Applications?u8"桌面":u8"文件";
+        const auto title=role==DesktopRole::Applications?u8"Рабочий стол":u8"Файлы";
         auto found=std::find_if(state.collections.begin(),state.collections.end(),[&](const auto& collection){
-            return collection.desktopRole==DesktopRole::None&&(collection.title==title||
-                (role==DesktopRole::Applications&&collection.id==DefaultCollectionId&&collection.title==u8"桌面收纳"));
+            return collection.desktopRole==DesktopRole::None&&(collection.title==title||collection.title==(role==DesktopRole::Applications?u8"桌面":u8"文件")||
+                (role==DesktopRole::Applications&&collection.id==DefaultCollectionId&&(collection.title==u8"Органайзер"||collection.title==u8"桌面收纳")));
         });
         if(found==state.collections.end()){
             if(state.collections.size()>=MaxCollections)continue;
@@ -42,7 +42,7 @@ bool EnsureDesktopCollections(State& state){
             found=state.collections.end()-1;
         }
         found->desktopRole=role;
-        if(role==DesktopRole::Applications&&found->title==u8"桌面收纳")found->title=title;
+        if(role==DesktopRole::Applications&&(found->title==u8"Органайзер"||found->title==u8"桌面收纳"))found->title=title;
         changed=true;desktopRolesChanged=true;
     }
     if(desktopRolesChanged){
@@ -56,6 +56,17 @@ bool EnsureDesktopCollections(State& state){
                 changed=true;
             }
         }
+    }
+    // Migrate old stock titles only; keep IDs, tab order, icons and custom names.
+    for(auto& collection:state.collections){
+        const auto old=collection.title;
+        if(collection.desktopRole==DesktopRole::Applications&&(old==u8"桌面"||old==u8"桌面收纳"))collection.title=u8"Рабочий стол";
+        else if(collection.desktopRole==DesktopRole::Files&&old==u8"文件")collection.title=u8"Файлы";
+        else if((collection.id==NewEntriesDefaultCollectionId||collection.id==state.newEntries.collection)&&old==u8"新增")collection.title=NewEntriesTitle;
+        else if(collection.id==state.newEntries.collection&&old==u8"新增图标")collection.title=NewEntriesFallbackTitle;
+        else if(old==u8"新建收纳")collection.title=u8"Новая группа";
+        else if(collection.id==DefaultCollectionId&&old==u8"桌面收纳")collection.title=u8"Органайзер";
+        if(collection.title!=old)changed=true;
     }
     auto& fresh=state.newEntries;
     if(fresh.collection.empty()){

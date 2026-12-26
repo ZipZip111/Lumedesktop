@@ -23,11 +23,11 @@ function clockNotice(state,options) {
   // Keep timing in settingsNotice and translate only its fixed copy.
   const feedback=settingsNotice(state.status,{...options,error:state.error});
   return {
-    '桌面时钟启动失败，请检查字体和安装文件':t('桌面时钟启动失败，请检查字体和安装文件','Could not start the desktop clock. Check the fonts and installation files.'),
-    '时钟恢复失败，请重新启用组件':t('时钟恢复失败，请重新启用组件','Could not restore the clock. Enable the widget again.'),
-    '保存失败，已恢复此前设置，请重试':t('保存失败，已恢复此前设置，请重试','Could not save. Previous settings restored. Please try again.'),
-    '宿主未连接，设置未保存':t('宿主未连接，设置未保存','Host disconnected. Settings were not saved.'),
-    '已应用并保存':t('已应用并保存','Applied and saved'),
+    '桌面时钟启动失败，请检查字体和安装文件':t('桌面时钟启动失败，请检查字体和安装文件',"Не удалось запустить десктопные часы. Проверьте шрифты и установочные файлы."),
+    '时钟恢复失败，请重新启用组件':t('时钟恢复失败，请重新启用组件',"Не удалось восстановить часы. Включить виджет снова."),
+    '保存失败，已恢复此前设置，请重试':t('保存失败，已恢复此前设置，请重试',"Не удалось сохранить. Предыдущие настройки восстановлены. Пожалуйста, попробуйте еще раз."),
+    '宿主未连接，设置未保存':t('宿主未连接，设置未保存',"Хост отключен, настройки не сохранены."),
+    '已应用并保存':t('已应用并保存',"Применяется и сохраняется"),
   }[feedback]||feedback;
 }
 

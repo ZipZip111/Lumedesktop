@@ -108,14 +108,14 @@ struct UpdatePresenter::Impl : std::enable_shared_from_this<Impl> {
     }
     bool OnThread() const { return thread == GetCurrentThreadId(); }
     std::wstring Title() const {
-        if (notice.version.empty()) return english ? L"Check for updates" : L"\u68c0\u67e5\u66f4\u65b0";
-        return (english ? L"New version " : L"\u65b0\u7248\u672c ") + notice.version;
+        if (notice.version.empty()) return english ? L"Проверить обновления" : L"\u68c0\u67e5\u66f4\u65b0";
+        return (english ? L"Новая версия " : L"\u65b0\u7248\u672c ") + notice.version;
     }
     std::wstring Detail() const {
         if (notice.detail.empty() && notice.version.empty())
-            return english ? L"Visit the official website for update information." :
+            return english ? L"Посетите официальный сайт для обновления информации." :
                 L"\u8bf7\u524d\u5f80\u5b98\u7f51\u67e5\u770b\u66f4\u65b0\u4fe1\u606f\u3002";
-        return notice.detail.empty() ? (english ? L"A new version of Lume is available." :
+        return notice.detail.empty() ? (english ? L"Доступна новая версия Lume." :
                L"Lume \u65b0\u7248\u672c\u5df2\u53ef\u7528\u3002") : notice.detail;
     }
     RECT WorkArea(UINT& selectedDpi) const {
@@ -208,8 +208,8 @@ struct UpdatePresenter::Impl : std::enable_shared_from_this<Impl> {
                     g.DrawRectangle(&pen, r.X + 3, r.Y + 3, r.Width - 6, r.Height - 6);
                 }
             };
-            button(1, websiteRect, english ? L"Visit website" : L"\u67e5\u770b\u5b98\u7f51");
-            button(2, laterRect, english ? L"Later" : L"\u7a0d\u540e");
+            button(1, websiteRect, english ? L"Посетите веб-сайт" : L"\u67e5\u770b\u5b98\u7f51");
+            button(2, laterRect, english ? L"Позже" : L"\u7a0d\u540e");
             if (hover == 3 || pressed == 3 || (GetFocus() == window && focused == 3))
                 Rounded(g, closeRect, 5.f, Gdiplus::Color(60, 255, 255, 255));
             Gdiplus::Pen cross(Gdiplus::Color(255, 255, 255, 255), 1.5f);

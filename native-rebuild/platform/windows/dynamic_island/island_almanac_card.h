@@ -66,8 +66,8 @@ inline void DrawIslandAlmanacCard(WidgetCanvas& c,WidgetRect card,const IslandAl
     line(68,30,68,54);line(140,30,140,54);
     line(51,54,51,150);line(157,54,157,150);
     for(float at:{55.5f,104.f,152.5f})line(at,174,at,201);
-    static constexpr const wchar_t* months[]={L"",L"一月 Jan",L"二月 Feb",L"三月 Mar",L"四月 Apr",L"五月 May",L"六月 Jun",
-        L"七月 Jul",L"八月 Aug",L"九月 Sep",L"十月 Oct",L"十一月 Nov",L"十二月 Dec"};
+    static constexpr const wchar_t* months[]={L"",L"Январь",L"Февраль",L"Март",L"Апрель",L"Май",L"Июнь",
+        L"Июль",L"Август",L"Сентябрь",L"Октябрь",L"Ноябрь",L"Декабрь"};
     const auto month=std::clamp(day.date.month,1,12);
     print(months[month],r(69,30,70,24),12,ink,WidgetTextWeight::Bold);
     const auto sun=[&](float left,const std::wstring& value,bool rise){
@@ -88,16 +88,16 @@ inline void DrawIslandAlmanacCard(WidgetCanvas& c,WidgetRect card,const IslandAl
             print(value,r(left+2,84+static_cast<float>(i)*15,40,15),size,ink,WidgetTextWeight::Bold);
         }
     };
-    activities(7,L"宜",day.yi);activities(157,L"忌",day.ji);
+    activities(7,L"Рекомендуется",day.yi);activities(157,L"Не рекомендуется",day.ji);
     print(std::to_wstring(day.date.day),r(52,52,104,98),82,ink,WidgetTextWeight::Bold);
-    static constexpr const wchar_t* zhWeek[]={L"周日",L"周一",L"周二",L"周三",L"周四",L"周五",L"周六"};
+    static constexpr const wchar_t* zhWeek[]={L"Вс",L"Пн",L"Вт",L"Ср",L"Чт",L"Пт",L"Сб"};
     static constexpr const wchar_t* enWeek[]={L"Sun",L"Mon",L"Tue",L"Wed",L"Thu",L"Fri",L"Sat"};
     const auto weekday=calendar::IsValidDate(day.date)?calendar::Weekday(day.date):0;
-    const auto lunar=day.available?day.lunar:L"农历暂无数据";
+    const auto lunar=day.available?day.lunar:L"Данные лунного календаря недоступны";
     const auto footer=std::to_wstring(day.date.year)+L" · "+(day.available?day.year:L"—")+L" · "+lunar+L" · "+
         (english?enWeek[weekday]:zhWeek[weekday]);
     print(footer,r(8,150,192,24),9.1f,ink,WidgetTextWeight::Bold);
-    static constexpr const wchar_t* labels[]={L"财神",L"喜神",L"福神",L"阳贵"};
+    static constexpr const wchar_t* labels[]={L"Бог богатства",L"Бог радости",L"Бог удачи",L"Благоприятное направление"};
     for(unsigned i=0;i<4;++i){
         const float left=7+static_cast<float>(i)*48.5f;
         print(labels[i],r(left,175,48.5f,12),8.5f,0x788477);

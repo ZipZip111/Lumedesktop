@@ -31,7 +31,7 @@ function selectedLines(source, start, end) {
 function emphasis(source, start, end, kind, placeholders) {
   const bit = kind === "bold" ? 2 : 1;
   if (start === end) {
-    const body = placeholders[kind] ?? (kind === "bold" ? "粗体" : "斜体"), marker = "*".repeat(bit);
+    const body = placeholders[kind] ?? (kind === "bold" ? "Смелый" : "итальянский"), marker = "*".repeat(bit);
     return result(start, end, marker + body + marker, start + bit, start + bit + body.length);
   }
   const spans = selectedLines(source, start, end).map((span) => {
@@ -108,7 +108,7 @@ function block(source, start, end, body, delimiter) {
 }
 
 function code(source, start, end, placeholders) {
-  const body = source.slice(start, end) || (placeholders.code ?? "代码");
+  const body = source.slice(start, end) || (placeholders.code ?? "Код");
   if (start !== end) {
     const opening = source.slice(0, start).match(/(^|\n)(`{3,})\n$/);
     const closing = source.slice(end).match(/^(\n?)(`{3,})(?=\n|$)/);

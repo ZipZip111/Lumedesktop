@@ -16,13 +16,13 @@ std::wstring PerformanceSpeed(std::optional<double> value){
     if(!value||!std::isfinite(*value))return L"--";
     auto amount=std::max(0.,*value);unsigned unit=0;
     while(amount>=1024&&unit<3){amount/=1024;++unit;}
-    const wchar_t* units[]={L"B/s",L"KB/s",L"MB/s",L"GB/s"};
+    const wchar_t* units[]={L"Б/с",L"КБ/с",L"МБ/с",L"ГБ/с"};
     return Fixed(amount,amount<10&&unit?1:0)+L" "+units[unit];
 }
 std::wstring PerformanceMemory(const performance::Snapshot& s){
     if(!s.totalMemory)return L"--";
     constexpr double gib=1024.*1024*1024;
-    return Fixed(s.usedMemory/gib,1)+L" / "+Fixed(s.totalMemory/gib,1)+L" GB";
+    return Fixed(s.usedMemory/gib,1)+L" / "+Fixed(s.totalMemory/gib,1)+L" ГБ";
 }
 namespace {
 // Three ring gauges (CPU, memory, GPU) with the network rates on a line below.
@@ -53,7 +53,7 @@ void DrawGauges(WidgetCanvas& c,float width,float height,const performance::Snap
         if(!caption.empty())c.Text(caption,{cx-50*k,cy+radius+3*k,100*k,13*k},9*k,0xffffff,.62f*alpha,false,WidgetTextAlign::Center);
     };
     gauge(0,L"CPU",s.cpu,L"");
-    gauge(1,L"内存",s.memory,PerformanceMemory(s));
+    gauge(1,L"Память",s.memory,PerformanceMemory(s));
     gauge(2,L"GPU",s.gpu,L"");
     c.Text(L"↓ "+PerformanceSpeed(s.download)+L"    ↑ "+PerformanceSpeed(s.upload),{left+16*k,top+125*k,288*k,15*k},10.5f*k,0xffffff,.82f*alpha,
         false,WidgetTextAlign::Center);
@@ -87,7 +87,7 @@ void DrawRings(WidgetCanvas& c,float width,float height,const performance::Snaps
         c.Text(label,{left+68*k,y+1.5f*k,70*k,13*k},9.5f*k,rgb,.72f*ink);
     };
     ring(0,s.cpu);ring(1,s.memory);ring(2,s.gpu);
-    row(0,L"CPU",s.cpu);row(1,L"内存",s.memory);row(2,L"GPU",s.gpu);
+    row(0,L"CPU",s.cpu);row(1,L"Память",s.memory);row(2,L"GPU",s.gpu);
 }
 }
 void DrawPerformance(WidgetCanvas& c,float width,float height,const std::optional<performance::Snapshot>& snapshot,bool failed,float alpha,
@@ -101,9 +101,9 @@ void DrawPerformance(WidgetCanvas& c,float width,float height,const std::optiona
         // readings in two rows, each a label, its value, a meter and a caption.
         const float pad=18,gap=22,column=(width-2*pad-gap)/2,top=13,title=18,rowGap=8;
         const float first=top+title+7,row=(height-first-12-rowGap)/2;
-        c.Text(L"性能",{pad,top,column,title},12,0xffffff,alpha,true);
-        c.Text(failed?L"暂不可用":snapshot?L"实时":L"采样中",{width-pad-84,top,84,title},10,0xffffff,.64f*alpha,false,WidgetTextAlign::Right);
-        const float statusWidth=failed?40.f:snapshot?20.f:30.f;
+        c.Text(L"Производительность",{pad,top,column,title},12,0xffffff,alpha,true);
+        c.Text(failed?L"Нет данных":snapshot?L"Сейчас":L"Сбор данных",{width-pad-84,top,84,title},10,0xffffff,.64f*alpha,false,WidgetTextAlign::Right);
+        const float statusWidth=failed?52.f:snapshot?38.f:60.f;
         c.Rounded({width-pad-statusWidth-9,top+7,4,4},2,failed?0xffb875:0x79e6b3,alpha);
         const auto metric=[&](const wchar_t* label,std::optional<double> value,const std::wstring& detail,float x,float y,std::uint32_t color){
             y+=std::max(0.f,(row-42)/2);
@@ -115,12 +115,12 @@ void DrawPerformance(WidgetCanvas& c,float width,float height,const std::optiona
             c.Text(detail,{x,y+31,column,11},9,0xffffff,.65f*alpha);
         };
         const float x2=pad+column+gap,y2=first+row+rowGap;
-        metric(L"CPU",s.cpu,L"处理器使用率",pad,first,0x58b3ff);
-        metric(L"GPU",s.gpu,L"显卡使用率",x2,first,0xffb488);
-        metric(L"内存",s.memory,PerformanceMemory(s),pad,y2,0x79e6b3);
+        metric(L"CPU",s.cpu,L"Загрузка процессора",pad,first,0x58b3ff);
+        metric(L"GPU",s.gpu,L"Загрузка видеокарты",x2,first,0xffb488);
+        metric(L"Память",s.memory,PerformanceMemory(s),pad,y2,0x79e6b3);
         const float networkY=y2+std::max(0.f,(row-42)/2);
         constexpr auto weight=static_cast<WidgetTextWeight>(550);
-        c.Text(L"网络",{x2,networkY,column,14},11,0xffffff,.82f*alpha);
+        c.Text(L"Сеть",{x2,networkY,column,14},11,0xffffff,.82f*alpha);
         c.Text(L"↓",{x2,networkY+15,column,13},10,0x8bcaff,alpha);
         c.Text(PerformanceSpeed(s.download),{x2+12,networkY+15,column-12,13},11,0xffffff,alpha,weight,WidgetTextAlign::Right);
         c.Text(L"↑",{x2,networkY+29,column,13},10,0x9be5cb,alpha);
@@ -129,9 +129,9 @@ void DrawPerformance(WidgetCanvas& c,float width,float height,const std::optiona
     }
     // The original #widget keeps its 1 DIP transparent border in native-glass mode.
     const float gap=30,column=(width-42-gap)/2,row=(height-38-20-16-16)/2;
-    c.Text(L"性能",{21,19,column,20},13,0xffffff,alpha,true);
-    c.Text(failed?L"暂不可用":snapshot?L"实时":L"采样中",{width-105,19,84,20},10,0xffffff,.64f*alpha,false,WidgetTextAlign::Right);
-    const float statusWidth=failed?40.f:snapshot?20.f:30.f;
+    c.Text(L"Производительность",{21,19,column,20},13,0xffffff,alpha,true);
+    c.Text(failed?L"Нет данных":snapshot?L"Сейчас":L"Сбор данных",{width-105,19,84,20},10,0xffffff,.64f*alpha,false,WidgetTextAlign::Right);
+    const float statusWidth=failed?52.f:snapshot?38.f:60.f;
     c.Rounded({width-21-statusWidth-9,27,4,4},2,failed?0xffb875:0x79e6b3,alpha);
     const auto metric=[&](const wchar_t* label,std::optional<double> value,const std::wstring& detail,float x,float y,std::uint32_t color){
         // CSS content: 23.1px label, 7px gap, 4px meter, 7px gap, 12px detail.
@@ -145,12 +145,12 @@ void DrawPerformance(WidgetCanvas& c,float width,float height,const std::optiona
         c.Text(detail,{x,y+41.1f,column,12},10,0xffffff,.65f*alpha);
     };
     const float x2=21+column+gap,y2=55+row+16;
-    metric(L"CPU",s.cpu,L"处理器使用率",21,55,0x58b3ff);
-    metric(L"GPU",s.gpu,L"显卡使用率",x2,55,0xffb488);
-    metric(L"内存",s.memory,PerformanceMemory(s),21,y2,0x79e6b3);
+    metric(L"CPU",s.cpu,L"Загрузка процессора",21,55,0x58b3ff);
+    metric(L"GPU",s.gpu,L"Загрузка видеокарты",x2,55,0xffb488);
+    metric(L"Память",s.memory,PerformanceMemory(s),21,y2,0x79e6b3);
     const float networkY=y2+std::max(0.f,(row-55.8f)/2);
     constexpr auto rateWeight=static_cast<WidgetTextWeight>(550);
-    c.Text(L"网络",{x2,networkY,column,16},12,0xffffff,.82f*alpha);
+    c.Text(L"Сеть",{x2,networkY,column,16},12,0xffffff,.82f*alpha);
     c.Text(L"↓",{x2,networkY+22,column,14.4f},11,0x8bcaff,alpha);
     c.Text(PerformanceSpeed(s.download),{x2+12,networkY+22,column-12,14.4f},12,0xffffff,alpha,rateWeight,WidgetTextAlign::Right);
     c.Text(L"↑",{x2,networkY+41.4f,column,14.4f},11,0x9be5cb,alpha);

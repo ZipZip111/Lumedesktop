@@ -75,22 +75,22 @@ std::vector<std::wstring> NotesWidgetView::Wrap(WidgetCanvas &c, const std::wstr
 }
 void NotesWidgetView::Draw(WidgetCanvas &c, float width, float height) {
     const float pad = 18, badge = 22;
-    c.Text(L"便签", {pad, 16, 80, badge}, 13, 0xffffff, .85f);
+    c.Text(L"Заметки", {pad, 16, 80, badge}, 13, 0xffffff, .85f);
     if (!date_.empty())
         c.Text(date_, {width - pad - 120, 16, 120, badge}, 12, 0xffffff, .6f, false, WidgetTextAlign::Right);
     const float inner = std::max(1.f, width - pad * 2);
     if (!any_) {
-        c.Text(L"还没有便签", {pad, 54, inner, 24}, 17, 0xffffff, .9f, WidgetTextWeight::Semibold);
-        c.Text(L"双击编辑，写下第一条", {pad, 84, inner, 20}, 13, 0xffffff, .65f);
+        c.Text(L"Заметок пока нет", {pad, 54, inner, 24}, 17, 0xffffff, .9f, WidgetTextWeight::Semibold);
+        c.Text(L"Дважды щёлкните, чтобы создать первую заметку", {pad, 84, inner, 20}, 13, 0xffffff, .65f);
         return;
     }
     const float titleSize = 17;
-    const auto title = Wrap(c, title_.empty() ? std::wstring(L"无标题笔记") : title_, inner, titleSize, 1);
+    const auto title = Wrap(c, title_.empty() ? std::wstring(L"Заметка без названия") : title_, inner, titleSize, 1);
     c.Text(title.empty() ? std::wstring{} : title.front(), {pad, 50, inner, 26}, titleSize, 0xffffff, 1,
            WidgetTextWeight::Semibold);
     const float bodySize = 13, lineHeight = 21, top = 84;
     const auto available = static_cast<std::size_t>(std::max(0.f, (height - top - 14) / lineHeight));
-    const auto lines = Wrap(c, body_.empty() ? std::wstring(L"空白笔记") : body_, inner, bodySize, available);
+    const auto lines = Wrap(c, body_.empty() ? std::wstring(L"Пустая заметка") : body_, inner, bodySize, available);
     for (std::size_t i = 0; i < lines.size(); ++i)
         c.Text(lines[i], {pad, top + i * lineHeight, inner, lineHeight}, bodySize, 0xffffff, body_.empty() ? .5f : .82f);
 }
