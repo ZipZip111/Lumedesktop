@@ -3,6 +3,11 @@ import {dockAnimationDurationDefault,dockReflectionDefaults,dockSummonModeDefaul
 import {initialSystemFeatureState,reduceSystemFeatureState,unavailableSystemFeatureState} from './system-feature-state.js';
 export {taskbarDisplayedPreferences} from './system-feature-state.js';
 
+const wallpaperSortModes=["catalog","name-asc","name-desc","resolution-desc","resolution-asc","size-desc","size-asc"];
+function savedWallpaperSort(source){
+  try{const value=globalThis.localStorage?.getItem("lume.ru.wallpaper-sort."+source);return wallpaperSortModes.includes(value)?value:"catalog";}
+  catch{return "catalog";}
+}
 const emptyWallpaperEngagement = (revision = -1) => ({
   revision,id:"",status:"idle",likes:null,downloads:null,liked:false,canLike:false,busy:false,error:"",
 });
@@ -74,7 +79,7 @@ export const initialState = () => ({
   wallpaperStatus:"loading",wallpaperRequestRevision:null,wallpaperCatalogRequested:false,
   wallpaperEngagement:emptyWallpaperEngagement(),
   wallpaperAccount:{revision:-1,status:"signed-out",id:""},
-  wallpaperBrowse:{local:{kind:"all",query:"",page:1},official:{kind:"video",query:"",page:1}},
+  wallpaperBrowse:{local:{kind:"all",query:"",page:1,sort:savedWallpaperSort("local")},official:{kind:"video",query:"",page:1,sort:savedWallpaperSort("official")}},
   wallpaperSelection:null,wallpaperDisplay:"",wallpaperSearchPage:1,wallpaperPanel:null,wallpaperApplyTarget:"display",
   status: "loading",
   visible: true,
@@ -143,7 +148,8 @@ export function reduce(state, event) {
       const current=state.wallpaperBrowse[key];
       const kind=["all","video","image"].includes(event.kind) ? event.kind : current.kind;
       const query=typeof event.query === "string" ? event.query : current.query;
-      return {...state,wallpaperBrowse:{...state.wallpaperBrowse,[key]:{kind,query,page:1}}};
+      const sort=wallpaperSortModes.includes(event.sort)?event.sort:(current.sort||"catalog");
+      return {...state,wallpaperBrowse:{...state.wallpaperBrowse,[key]:{kind,query,sort,page:1}}};
     }
     case "wallpaper-page": {
       if (!Number.isSafeInteger(event.page) || event.page < 1) return state;

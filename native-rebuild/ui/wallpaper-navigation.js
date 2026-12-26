@@ -3,8 +3,8 @@ function listContext(state) {
     return {view:state.view,key:JSON.stringify([state.query,state.wallpaperSearchPage])};
   const source={wallpaperLocal:"local",wallpaperOfficial:"official"}[state.view];
   if (!source) return null;
-  const {kind,query,page}=state.wallpaperBrowse[source];
-  return {view:state.view,key:JSON.stringify([kind,query,page])};
+  const {kind,query,page,sort="catalog"}=state.wallpaperBrowse[source];
+  return {view:state.view,key:JSON.stringify([kind,query,page,sort])};
 }
 
 export function createWallpaperScrollMemory() {

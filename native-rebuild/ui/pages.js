@@ -254,10 +254,15 @@ function wallpaperLibraryFooter(state,collection) {
   const pagination=collection.total ? wallpaperPagination(collection.page,collection.pages,collection.total) : "";
   return `${pagination}${feedback ? `<span class="wallpaper-inline-notice${catalogError ? " error" : ""}" role="status">${h(feedback)}</span>` : ""}`;
 }
+const wallpaperSortOptions=[
+  ["catalog","По умолчанию"],["name-asc","Название: А–Я"],["name-desc","Название: Я–А"],
+  ["resolution-desc","Разрешение: выше"],["resolution-asc","Разрешение: ниже"],
+  ["size-desc","Размер: больше"],["size-asc","Размер: меньше"]
+];
 export function library(state) {
   const collection=wallpaperCollection(state);
   const dropZone=collection.source==="local" ? ' data-wallpaper-drop-zone="local"' : "";
-  return `<div class="ExperienceRoot wallpaper-library" data-wallpaper-library>${toolbar(state.view,collection.query,collection.kind)}<div class="MarketShell"><section class="WallpaperLibraryLayout"${dropZone}><div class="wallpaper-grid" role="region" aria-label="${collection.source==="official"?t("Официальные обои","Официальные обои"):t("我的壁纸","Мои обои")}">${wallpaperGrid(state,collection)}</div><div class="wallpaper-library-footer">${wallpaperLibraryFooter(state,collection)}</div></section></div></div>`;
+  return `<div class="ExperienceRoot wallpaper-library" data-wallpaper-library>${toolbar(state.view,collection.query,collection.kind)}<div class="MarketShell"><section class="WallpaperLibraryLayout"${dropZone}><div class="wallpaper-sort-row"><span>Сортировка</span>${wallpaperSelect("wallpaper-sort",collection.sort,wallpaperSortOptions,"Сортировка обоев")}</div><div class="wallpaper-grid" role="region" aria-label="${collection.source==="official"?t("Официальные обои","Официальные обои"):t("我的壁纸","Мои обои")}">${wallpaperGrid(state,collection)}</div><div class="wallpaper-library-footer">${wallpaperLibraryFooter(state,collection)}</div></section></div></div>`;
 }
 export function search(state) {
   const local=state.wallpaper.library.map(item=>({...item,source:"local"}));
@@ -300,6 +305,8 @@ function wallpaperApplyLabel(state,item) {
     return wallpaperTransferProgress(download);
   if (state.wallpaper.downloadQueue.includes(item.officialId || item.id)) return t("等待下载…","Ожидание загрузки…");
   if (!item.libraryItem) return t("下载并应用","Скачать и применить");
+  if(state.wallpaper.displays.length>1&&state.wallpaper.displays.some(display=>wallpaperDisplayApplied(display,item)))
+    return "Выбрать экраны";
   return state.wallpaper.displays.some(display=>wallpaperDisplayApplied(display,item)) ?
     t("取消应用","Отменить применение") : t("应用","Применить");
 }
@@ -309,9 +316,13 @@ function wallpaperDisplayApplied(display,item) {
 }
 function wallpaperApplyTargets(state,item,canApply) {
   const id=item.libraryItem?.id || item.id,open=state.wallpaperPanel==="targets";
-  return `<div class="wallpaper-detail-target-menu glass" id="wallpaper-target-menu" data-wallpaper-overlay="targets" role="menu" aria-label="${t("选择屏幕","Выбрать экран")}"${open?"":" hidden"}>${state.wallpaper.displays.map((display,index)=>{
+  const multiple=state.wallpaper.displays.length>1;
+  const allApplied=multiple&&state.wallpaper.displays.every(display=>wallpaperDisplayApplied(display,item));
+  const allButton=multiple?`<button role="menuitem" class="${allApplied?"is-cancel":""}" ${allApplied?
+    'data-wallpaper-action="stopAll"':`data-wallpaper-action="applyAll" data-wallpaper-id="${h(id)}"`}${disabled(!canApply)}>${allApplied?"Убрать со всех экранов":"На все экраны"}</button>`:"";
+  return `<div class="wallpaper-detail-target-menu glass" id="wallpaper-target-menu" data-wallpaper-overlay="targets" role="menu" aria-label="${t("选择屏幕","Выбрать экран")}"${open?"":" hidden"}>${allButton}${state.wallpaper.displays.map((display,index)=>{
     const applied=wallpaperDisplayApplied(display,item);
-    const label=t(`屏幕${index+1}`,`Экран ${index+1}`);
+    const label=t(`屏幕${index+1}`,`Экран ${index+1}`)+(display.primary?" (основной)":"");
     return `<button role="menuitem" class="${applied?"is-cancel":""}" ${applied ?
       `data-wallpaper-action="stop" data-wallpaper-display="${h(display.id)}"` :
       `data-wallpaper-action="apply" data-wallpaper-id="${h(id)}" data-wallpaper-display="${h(display.id)}"`} title="${h(`${applied?t("取消应用","Отменить применение"):t("应用","Применить")} ${label}`)}"${disabled(!canApply)}>${applied?t(`取消屏幕${index+1}`,`Убрать с экрана ${index+1}`):label}</button>`;
@@ -344,7 +355,8 @@ function wallpaperDetailControls(state) {
   const settingsOpen=state.wallpaperPanel==="settings";
   const applied=state.wallpaper.displays.some(display=>wallpaperDisplayApplied(display,item));
   const singleDirect=state.wallpaper.displays.length===1 && applied;
-  const primary=`<div class="wallpaper-detail-apply-wrap"><button class="wallpaper-apply${applied ? " glass is-cancel" : ""}" ${singleDirect ? `data-wallpaper-action="stop" data-wallpaper-display="${h(state.wallpaper.displays[0].id)}"` : `data-wallpaper-panel="targets" aria-haspopup="menu" aria-expanded="${state.wallpaperPanel==="targets"}" aria-controls="wallpaper-target-menu"`}${applyBlock ? ` title="${h(applyBlock)}"` : ""}${disabled(!canApply)}><span>${wallpaperApplyLabel(state,item)}</span></button>${singleDirect ? "" : wallpaperApplyTargets(state,item,canApply)}</div>`;
+  const allApplied=state.wallpaper.displays.length>0&&state.wallpaper.displays.every(display=>wallpaperDisplayApplied(display,item));
+  const primary=`<div class="wallpaper-detail-apply-wrap"><button class="wallpaper-apply${allApplied ? " glass is-cancel" : ""}" ${singleDirect ? `data-wallpaper-action="stop" data-wallpaper-display="${h(state.wallpaper.displays[0].id)}"` : `data-wallpaper-panel="targets" aria-haspopup="menu" aria-expanded="${state.wallpaperPanel==="targets"}" aria-controls="wallpaper-target-menu"`}${applyBlock ? ` title="${h(applyBlock)}"` : ""}${disabled(!canApply)}><span>${wallpaperApplyLabel(state,item)}</span></button>${singleDirect ? "" : wallpaperApplyTargets(state,item,canApply)}</div>`;
   const transferError=download.id===id && download.status==="failed" ? wallpaperError(download.error) : "";
   const note=transferError || wallpaperNotice(state) || applyBlock || wallpaperEngagementError(engagement?.error);
   const preview=item.kind==="video" ? `<button class="wallpaper-preview-button" data-wallpaper-action="preview" aria-label="${t("播放预览","Воспроизвести предпросмотр")}" title="${t("播放预览","Воспроизвести предпросмотр")}" aria-pressed="false"${disabled(item.missing || state.wallpaperStatus==="unavailable")}>${wallpaperIcon("play")}</button>` : "";

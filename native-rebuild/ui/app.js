@@ -641,7 +641,8 @@ function wallpaperAction(button) {
     requestWallpaper(action,{display:button.dataset.wallpaperDisplay || state.wallpaperDisplay});
   }
   else if (action==="pauseFullscreen") requestWallpaper(action,{value:!state.wallpaper.pauseFullscreen});
-  else if (["refresh","import","stopAll","cancel"].includes(action)) requestWallpaper(action);
+  else if (action==="stopAll") {setWallpaperPanel(null,{restoreFocus:true});requestWallpaper(action);}
+  else if (["refresh","import","cancel"].includes(action)) requestWallpaper(action);
 }
 function request(scope, key, ...values) {
   if ((scope === 'clock' ? state.status : state[`${scope}Status`]) === 'saving') return;
@@ -839,6 +840,11 @@ content.addEventListener("change", (event) => {
   if(componentCommands.change(event.target))return;
   if (event.target.id === "wallpaper-kind") {
     dispatch({type:"wallpaper-filter",kind:event.target.value});
+  }
+  if (event.target.id === "wallpaper-sort") {
+    const source=state.view==="wallpaperOfficial"?"official":"local";
+    dispatch({type:"wallpaper-filter",sort:event.target.value});
+    try{globalThis.localStorage?.setItem("lume.ru.wallpaper-sort."+source,state.wallpaperBrowse[source].sort);}catch{}
   }
   if (event.target.id==="wallpaper-page-jump") {
     const value=event.target.valueAsNumber;

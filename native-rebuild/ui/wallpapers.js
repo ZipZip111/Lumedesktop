@@ -187,9 +187,22 @@ export function wallpaperCollection(state) {
   const query=filter.query.trim().toLocaleLowerCase();
   const filtered=all.filter(item=>(filter.kind === "all" || item.kind === filter.kind) &&
     item.title.toLocaleLowerCase().includes(query));
+  const sort=filter.sort||"catalog";
+  const name=new Intl.Collator("ru",{numeric:true,sensitivity:"base"});
+  const value=(item,mode)=>mode.startsWith("resolution")?Number(item.width)*Number(item.height):Number(item.bytes);
+  const known=n=>Number.isFinite(n)&&n>0;
+  if(sort==="name-asc"||sort==="name-desc")
+    filtered.sort((a,b)=>(sort==="name-asc"?1:-1)*name.compare(a.title,b.title));
+  else if(/^(resolution|size)-(asc|desc)$/.test(sort))
+    filtered.sort((a,b)=>{
+      const x=value(a,sort),y=value(b,sort);
+      if(known(x)!==known(y))return known(x)?-1:1;
+      if(!known(x))return 0;
+      return (sort.endsWith("-asc")?1:-1)*(x-y);
+    });
   const pages=Math.max(1,Math.ceil(filtered.length/wallpaperPageSize));
   const page=Math.min(filter.page,pages);
-  return {source,...filter,page,pages,total:filtered.length,
+  return {source,...filter,sort,page,pages,total:filtered.length,
     items:filtered.slice((page-1)*wallpaperPageSize,page*wallpaperPageSize)};
 }
 
